@@ -26,6 +26,9 @@ import { CompetitionArt } from '@/src/features/competition/CompetitionArt';
 import { played, useArenaRecords } from '@/src/features/arena/records';
 import { ARENA_TINT, ArenaArt } from '@/src/features/arena/ui/parts';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
+import { ProBadge } from '@/src/features/monetization/ProGate';
+import { gameLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { useStagedCount } from '@/src/utils/useStagedCount';
 
 function openGame(id: GameId) {
@@ -356,6 +359,7 @@ function ArenaCard({ id }: { id: ArenaGameId }) {
   const record = useArenaRecords((s) => s.games[id]);
   const n = played(record);
   const tally = record && n ? `${record.w}–${record.l}${record.d ? `–${record.d}` : ''}` : null;
+  const locked = gameLocked(useAccess(), 'arena', id);
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/arena/[gameId]', params: { gameId: id } })}
@@ -369,6 +373,7 @@ function ArenaCard({ id }: { id: ArenaGameId }) {
             {g.title}
           </AppText>
           {tally ? <Badge label={tally} /> : null}
+          {locked ? <ProBadge /> : null}
         </View>
         <AppText variant="caption" color={ARENA_TINT[id].fg} numberOfLines={2}>
           {g.question}
@@ -381,6 +386,7 @@ function ArenaCard({ id }: { id: ArenaGameId }) {
 
 function GameCard({ id, featured }: { id: GameId; featured: boolean }) {
   const g = GAMES[id];
+  const locked = gameLocked(useAccess(), 'classic', id);
   return (
     <Pressable
       onPress={() => openGame(id)}
@@ -394,6 +400,7 @@ function GameCard({ id, featured }: { id: GameId; featured: boolean }) {
             {g.title}
           </AppText>
           {featured ? <Badge label="This week" tone="amber" /> : null}
+          {locked ? <ProBadge /> : null}
         </View>
         <AppText variant="caption" color={GAME_TINT[id].fg} numberOfLines={2}>
           {g.concept}

@@ -43,6 +43,9 @@ import { RepeatDone, RepeatPanel } from '@/src/features/repeat/RepeatPanel';
 import { useRepeat } from '@/src/features/repeat/useRepeat';
 import { CLASSIC_REPEAT } from '@/src/repeat/classic';
 import { NO_REPEAT } from '@/src/repeat/plan';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { gameLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { MAX_CONTENT_WIDTH, colors, space } from '@/src/theme/tokens';
 
 /** `t`: a tournament match id (src/features/tournament): the result is recorded there and its reveal shown. */
@@ -56,6 +59,7 @@ type Params = { game?: string; bot?: string; difficulty?: string; opponent?: str
 export default function PlayScreen() {
   const p = useLocalSearchParams<Params>();
   const guest = useIsGuest();
+  const access = useAccess();
   // Competition and friend-challenge matches are scored on the server under the player's account.
   if (guest && ((p.mode === 'competition' && p.competitionId) || (p.mode === 'challenge' && p.token)))
     return (
@@ -73,6 +77,10 @@ export default function PlayScreen() {
   const bot = mystery ? null : p.bot!;
   const tournament = typeof p.t === 'string' && p.t ? p.t : undefined;
   const gauntlet = typeof p.g === 'string' && p.g ? p.g : undefined;
+  // Practice from the library only: Tournament matches and Gauntlet bouts are governed by their stage.
+  if (!tournament && !gauntlet && gameLocked(access, 'classic', p.game)) {
+    return <ProLockedScreen feature="game" itemId={p.game} kicker="Practice" title={GAMES[p.game].title} body="The starter games are free to practise. Pro opens every game and every rival, at every level." />;
+  }
   const target: SaveTarget = { system: 'classic', game: p.game, context: contextOf(p), params: cleanParams({ game: p.game, bot: mystery ? undefined : p.bot, opponent: mystery ? 'mystery' : undefined, difficulty: p.difficulty, t: p.t, r: p.r, g: p.g }) };
   return <Practice key={`${p.game}:${bot ?? 'mystery'}:${p.difficulty}`} target={target} game={p.game} bot={bot} difficulty={p.difficulty} tournament={tournament} replay={p.r === '1'} gauntlet={gauntlet} />;
 }

@@ -57,12 +57,12 @@ describe('event catalogue', () => {
     for (const k of Object.keys(ERROR_CONTEXT)) assert.ok(!isBannedKey(k), `error context ${k} is a banned name`);
   });
 
-  it('every event documents its trigger and privacy class; reserved billing events cannot be sent', () => {
+  it('every event documents its trigger and privacy class; billing events are sendable now that billing exists', () => {
     for (const [name, spec] of Object.entries(EVENTS)) {
       assert.ok(spec.trigger.length > 5, `${name} has no trigger`);
       assert.ok(['behaviour', 'account', 'performance', 'reserved'].includes(spec.privacy));
     }
-    for (const n of ['paywall_viewed', 'plan_selected', 'checkout_started', 'checkout_result', 'purchase_restored']) assert.equal(isSendable(n), false);
+    for (const n of ['paywall_viewed', 'plan_selected', 'checkout_started', 'checkout_result', 'purchase_restored', 'pro_gate_hit']) assert.equal(isSendable(n), true);
     assert.equal(isSendable('lesson_started'), true);
     assert.equal(isSendable('made_up_event'), false);
     assert.equal(isSendable('__proto__'), false);
@@ -76,6 +76,7 @@ describe('event catalogue', () => {
       'mind_check_completed', 'purchase_restored', 'reflection_link_opened', 'scenario_completed', 'sign_in_finished', 'sign_in_invite_dismissed',
       'sign_in_started', 'signed_out', 'story_finished', 'story_started', 'tournament_check_submitted', 'tournament_match_finished',
       'tournament_match_skipped', 'tournament_rival_defeated', 'tournament_stage_opened',
+      'paywall_dismissed', 'pro_gate_hit', 'subscription_state_changed',
     ].sort());
   });
 });
@@ -211,10 +212,9 @@ describe('telemetry engine', () => {
     assert.equal(named('step').length, 1);
   });
 
-  it('refuses unknown and reserved events, and drops bad properties with a development warning', () => {
+  it('refuses unknown events, and drops bad properties with a development warning', () => {
     const { t, named, warnings } = onTelemetry();
     t.track('not_an_event' as EventName);
-    t.track('paywall_viewed', { placement: 'learn' });
     t.track('game_started', { game_id: 'rps', ...({ nickname: 'Tanmay' } as object) });
     assert.deepEqual(named('capture'), [['capture', 'game_started', { game_id: 'rps' }]]);
     assert.ok(warnings.some((w) => w.includes('nickname')));

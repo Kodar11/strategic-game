@@ -142,3 +142,7 @@ export { default as LogOut } from 'lucide-react-native/icons/log-out';
 export { default as History } from 'lucide-react-native/icons/calendar-clock';
 export { default as Moon } from 'lucide-react-native/icons/moon';
 export { default as Sun } from 'lucide-react-native/icons/sun';
+export { default as Bell } from 'lucide-react-native/icons/bell';
+export { default as Copy } from 'lucide-react-native/icons/copy';
+export { default as CreditCard } from 'lucide-react-native/icons/credit-card';
+export { default as InfinityIcon } from 'lucide-react-native/icons/infinity';

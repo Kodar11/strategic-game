@@ -13,6 +13,9 @@ import { AreaList, Disclosure, LinkRow, ProgressBar, SeriesChart, SplitBar, Conf
 import { Note, ReportSection, ScreenHeader, StatRow } from '@/src/features/learning/ui/ProfileParts';
 import { useJourney } from '@/src/features/learning/useProfile';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { featureLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -25,7 +28,11 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export default function ReportScreen() {
   const insets = useSafeAreaInsets();
   const { hydrated, profile, summary, journey } = useJourney();
+  const access = useAccess();
   if (!hydrated) return <MessageScreen loading />;
+  if (featureLocked(access)) {
+    return <ProLockedScreen feature="report" itemId="report" kicker="Your profile" title="The detailed report" body="How your first reads compare with the model, area by area, and how that is changing. Your profile summary stays free." />;
+  }
 
   const { progress, accuracy, calibration, series, areas } = journey;
   const { practice, trend, insights } = profile;

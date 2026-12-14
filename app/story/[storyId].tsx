@@ -5,6 +5,9 @@ import { MessageScreen } from '@/src/components/ui/MessageScreen';
 import { CrossingStory } from '@/src/features/stories/crossing/CrossingStory';
 import { MeridianStory } from '@/src/features/stories/meridian/MeridianStory';
 import { useStories } from '@/src/features/stories/store';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { featureLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { track } from '@/src/observability';
 import { STORY_IDS, type StoryId, isStoryId } from '@/src/stories/save';
 
@@ -15,7 +18,11 @@ export function generateStaticParams() {
 /** One story, full screen. Every step is saved as it happens, so Back (or closing the app) never loses a place. */
 export default function StoryScreen() {
   const { storyId } = useLocalSearchParams<{ storyId: string }>();
+  const access = useAccess();
   if (!isStoryId(storyId)) return <MessageScreen title="Story not found" body="This link doesn’t match any story." />;
+  if (featureLocked(access)) {
+    return <ProLockedScreen feature="story" itemId={storyId} kicker="Stories" title={storyId === 'crossing' ? 'The Distance Between Us' : 'The Rules of the Game'} body="Long-form decisions where every choice carries forward. Stories are part of Tactiqo Pro." />;
+  }
   return (
     <>
       <StoryOpened id={storyId} />

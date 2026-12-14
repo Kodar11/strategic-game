@@ -22,6 +22,9 @@ import { StoriesSection } from '@/src/features/stories/StoriesSection';
 import { KeyCardTag } from '@/src/features/tournament/ui/KeyCardTag';
 import { type LessonRuntime, useProgress } from '@/src/store/progress';
 import { MAX_CONTENT_WIDTH, colors, radius, shadow, space } from '@/src/theme/tokens';
+import { ProBadge } from '@/src/features/monetization/ProGate';
+import { lessonLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { useMotionReduced } from '@/src/utils/feedback';
 import { useStagedCount } from '@/src/utils/useStagedCount';
 
@@ -362,13 +365,14 @@ const LessonCard = memo(function LessonCard({ lesson, done }: { lesson: LessonMe
   const run = useProgress((s) => s.runtime[lesson.id]);
   const inProgress = !!run && run.step > 0;
   const action = inProgress ? 'Resume' : done ? 'Replay' : 'Start';
+  const locked = lessonLocked(useAccess(), lesson.number, done);
 
   return (
     <View style={[styles.card, shadow.card]}>
       <Pressable
         onPress={() => openLesson(lesson.id)}
         accessibilityRole="button"
-        accessibilityLabel={`Lesson ${lesson.number}: ${lesson.title}. ${lesson.description} About ${lesson.minutes} minutes. ${done ? 'Completed.' : inProgress ? 'In progress.' : 'Not started.'}`}>
+        accessibilityLabel={`Lesson ${lesson.number}: ${lesson.title}. ${lesson.description} About ${lesson.minutes} minutes. ${done ? 'Completed.' : inProgress ? 'In progress.' : 'Not started.'}${locked ? ' Pro.' : ''}`}>
         <View>
           <LessonArt lesson={lesson.id} height={104} />
           <View style={styles.cardNumber}>
@@ -388,6 +392,7 @@ const LessonCard = memo(function LessonCard({ lesson, done }: { lesson: LessonMe
         <View style={styles.cardBody}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Badge label={lesson.concept} tone={lesson.accent} />
+            {locked ? <ProBadge /> : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 'auto' }}>
               <Clock size={13} color={colors.textMuted} />
               <AppText variant="caption" color={colors.textMuted}>

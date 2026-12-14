@@ -42,6 +42,7 @@ export type ErrorKind =
   | 'delete_account_failed'
   | 'ranked_move_failed'
   | 'audio_failed'
+  | 'billing_failed'
   | 'render_error';
 
 export type ErrorLevel = 'fatal' | 'error' | 'warning';

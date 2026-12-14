@@ -7,6 +7,9 @@ import { ChevronDown, Lock, Star } from '@/src/components/ui/icons';
 import { DOSSIER_PAGE } from '@/src/mastery/dossiers';
 import { type MasterySystem, type RivalStars, STAR_KINDS, STAR_LABEL, type StarKind, gameKey, gameStars, starCount } from '@/src/mastery/rules';
 import { colors, radius, space } from '@/src/theme/tokens';
+import { ProLockedCard } from '@/src/features/monetization/ProGate';
+import { featureLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { dossierFor, rivalsOf } from './dossier';
 import { useMastery } from './store';
 
@@ -30,11 +33,15 @@ export function RivalDossiers({ system, game }: { system: MasterySystem; game: s
   const map = useMastery((s) => s.stars);
   const [open, setOpen] = useState(false);
   const [rival, setRival] = useState<string | null>(null);
+  const access = useAccess();
   useEffect(() => {
     void useMastery.getState().load();
   }, []);
   const rivals = rivalsOf(system, game);
   if (!rivals.length) return null;
+  if (featureLocked(access)) {
+    return <ProLockedCard feature="dossier" itemId={game} title="Rival dossiers" body="What each rival hides, page by page as you master them. Stars you earn are kept." />;
+  }
   const total = gameStars(map, system, game, rivals.map((r) => r.id));
 
   return (

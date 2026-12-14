@@ -1,8 +1,12 @@
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
 import { CircleCheck, ScanSearch } from '@/src/components/ui/icons';
+import { ProLockedCard } from '@/src/features/monetization/ProGate';
+import { reviewLocked } from '@/src/monetization/rules';
+import { localDay, markReviewUsed, useAccess, useBilling } from '@/src/monetization/store';
 import type { MatchReview, StepMark } from '@/src/review/review';
 import { colors, radius, space } from '@/src/theme/tokens';
 
@@ -19,6 +23,21 @@ const DOT: Record<StepMark, { bg: string; border: string; label: string }> = {
  * The engine replays the match exactly (src/review/review.ts), so every "would have" here is a real result.
  */
 export function GameReview({ review, unit }: { review: MatchReview; unit?: string }) {
+  // One free review a day (src/monetization/rules.ts): the first match reviewed today stays visible; later ones lock.
+  const access = useAccess();
+  const used = useBilling((s) => s.review);
+  const matchKey = `${review.unit}:${review.final}:${review.steps.map((s) => s.mark[0]).join('')}`;
+  const locked = reviewLocked(access, used, localDay(), matchKey);
+  useEffect(() => {
+    if (!locked && access.enforced && !access.pro) markReviewUsed(matchKey);
+  }, [locked, access.enforced, access.pro, matchKey]);
+  if (locked) {
+    return <ProLockedCard feature="game_review" title="Game review" body="Today’s free review is used. Pro reviews every match: the turning point and every move." />;
+  }
+  return <ReviewCard review={review} unit={unit} />;
+}
+
+function ReviewCard({ review, unit }: { review: MatchReview; unit?: string }) {
   const u = unit ?? review.unit;
   const key = review.key;
   return (

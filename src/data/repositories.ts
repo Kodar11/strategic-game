@@ -56,7 +56,8 @@ export type RpcName =
   | 'get_competition_history'
   | 'get_champions_leaderboard'
   | 'submit_crowd_answer'
-  | 'get_crowd_result';
+  | 'get_crowd_result'
+  | 'get_billing_state';
 
 export interface Rpc {
   /** Resolve with the function's JSON result, or throw the database / network error. */

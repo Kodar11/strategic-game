@@ -16,6 +16,9 @@ import { LinkRow, ProgressBar, RESULT, RecommendationCard } from '@/src/features
 import { EvidenceCaption, ScreenHeader, openLesson } from '@/src/features/learning/ui/ProfileParts';
 import { useJourney } from '@/src/features/learning/useProfile';
 import { MAX_CONTENT_WIDTH, colors, space } from '@/src/theme/tokens';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { featureLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 
 /** Recent first attempts shown here; the rest are one tap away in the answer history. */
 const RECENT = 5;
@@ -35,6 +38,7 @@ export default function AreaReportScreen() {
   const insets = useSafeAreaInsets();
   const { skill } = useLocalSearchParams<{ skill: string }>();
   const { hydrated, profile, attempts, completed, inProgress, journey } = useJourney();
+  const access = useAccess();
   const known = allSkills().some((s) => s.id === skill);
   const area = skill as SkillArea;
   const extra = useMemo(
@@ -51,6 +55,9 @@ export default function AreaReportScreen() {
   );
 
   if (!hydrated) return <MessageScreen loading />;
+  if (featureLocked(access)) {
+    return <ProLockedScreen feature="report" itemId="report_area" kicker="Your profile" title="The detailed report" body="How your first reads compare with the model, area by area, and how that is changing. Your profile summary stays free." />;
+  }
   const card = journey.areas.find((a) => a.id === skill);
   if (!extra?.detail || !card) return <MessageScreen title="Area not found" body="This skill area doesn’t exist." />;
   const { detail, trend, next, recent } = extra;

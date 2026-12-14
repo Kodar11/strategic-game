@@ -123,6 +123,8 @@ export const ERROR_CONTEXT: Readonly<Record<string, PropSpec>> = {
   sync_phase: 'id',
   stuck_minutes: 'int',
   attempt_number: 'int',
+  /** Billing: which step failed (configure, offerings, purchase, restore, login, state). */
+  billing_op: 'id',
 };
 
 /**

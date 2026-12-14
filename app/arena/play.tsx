@@ -44,6 +44,9 @@ import { RepeatDone, RepeatPanel } from '@/src/features/repeat/RepeatPanel';
 import { useRepeat } from '@/src/features/repeat/useRepeat';
 import { ARENA_REPEAT } from '@/src/repeat/arena';
 import { NO_REPEAT } from '@/src/repeat/plan';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { gameLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { MAX_CONTENT_WIDTH, colors, space } from '@/src/theme/tokens';
 
 /** `t`: a tournament match id (src/features/tournament): the result is recorded there and its reveal shown. */
@@ -62,8 +65,13 @@ const NO_STRIP: ReadonlySet<ArenaGameId> = new Set(['mole', ...TEAM_GAMES]);
  */
 export default function ArenaPlayScreen() {
   const p = useLocalSearchParams<Params>();
+  const access = useAccess();
   const valid = isArenaId(p.game) && typeof p.persona === 'string' && (p.persona === MYSTERY || arenaEngine(p.game).opponents.includes(p.persona)) && isLevel(p.level) && isLength(p.length) && arenaEngine(p.game).variants.includes(p.variant);
   if (!valid) return <MessageScreen title="Game not found" body="That game, opponent or setting isn’t available." />;
+  // Practice from the library only: Tournament matches and Gauntlet bouts are governed by their stage.
+  if (!p.t && !p.g && gameLocked(access, 'arena', p.game!)) {
+    return <ProLockedScreen feature="game" itemId={p.game} kicker="Practice" title={ARENA[p.game as ArenaGameId].title} body="The starter games are free to practise. Pro opens every game and every rival, at every level." />;
+  }
   const target: SaveTarget = { system: 'arena', game: p.game as ArenaGameId, context: contextOf(p), params: cleanParams({ game: p.game, persona: p.persona, level: p.level, length: p.length, variant: p.variant, t: p.t, r: p.r, g: p.g }) };
   return <Rematches key={`${p.game}:${p.persona}:${p.level}:${p.length}:${p.variant}`} target={target} game={p.game as ArenaGameId} persona={p.persona!} level={p.level as Level} length={p.length as MatchLength} variant={p.variant!} tournament={typeof p.t === 'string' && p.t ? p.t : undefined} replay={p.r === '1'} gauntlet={typeof p.g === 'string' && p.g ? p.g : undefined} />;
 }

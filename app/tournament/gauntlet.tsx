@@ -19,6 +19,9 @@ import { useLoadTournament, useTournamentStatus } from '@/src/features/tournamen
 import { GAUNTLET_BOUTS, boutLevel, boutsWon } from '@/src/tournament/gauntlet';
 import { findMatch, seasonCleared } from '@/src/tournament/progress';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { stageLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 
 /**
  * The Gauntlet: six bouts in a row, one life, a perk after each win. Open once the season's bracket is cleared.
@@ -30,11 +33,15 @@ export default function GauntletScreen() {
   const t = useTournamentStatus();
   const loaded = useTournament((s) => s.loaded);
   const g = useGauntlet();
+  const access = useAccess();
   useEffect(() => {
     void useGauntlet.getState().load(t.season);
   }, [t.season]);
 
   if (!loaded || !g.loaded) return <MessageScreen loading />;
+  if (stageLocked(access, null)) {
+    return <ProLockedScreen feature="tournament_stage" itemId="gauntlet" kicker={t.season.title} title="The Gauntlet" body="Every rival of the season, back to back. The Gauntlet is part of Tactiqo Pro." />;
+  }
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const open = seasonCleared(t.season, t.progress);
   const run = g.run;

@@ -18,6 +18,9 @@ import { useLoadTournament, useTournamentStatus } from '@/src/features/tournamen
 import { track } from '@/src/observability';
 import { cleared, mainStages, matchOpen, recordOf, stars } from '@/src/tournament/progress';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { FREE_MAIN_STAGES, stageLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 
 /** One stage of the bracket: its rival, the intro scene the first time, the key card, and its matches. */
 export default function StageScreen() {
@@ -28,6 +31,7 @@ export default function StageScreen() {
   const loaded = useTournament((s) => s.loaded);
   const status = t.stages.find((s) => s.stage.id === stageId);
   const tracked = useRef(false);
+  const access = useAccess();
   const firstVisit = !!status && !t.progress.seen.includes(status.stage.id);
 
   useEffect(() => {
@@ -43,6 +47,9 @@ export default function StageScreen() {
   const rival = rivalOf(t.doc, stage.rival);
   const tone = toneColors(rival.tone);
   const main = mainStages(t.season);
+  if (stageLocked(access, stage.kind === 'side' ? null : main.indexOf(stage))) {
+    return <ProLockedScreen feature="tournament_stage" itemId={stage.id} kicker={t.season.title} title={`${rival.name} is waiting`} body={`The first ${FREE_MAIN_STAGES} stages are free. Pro opens the rest of the season, the side stages and the Gauntlet.`} />;
+  }
   const previous = stage.kind === 'side' ? main[0] : (main[main.indexOf(stage) - 1] ?? null);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 

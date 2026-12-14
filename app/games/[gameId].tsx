@@ -10,7 +10,10 @@ import { RivalDossiers } from '@/src/features/mastery/RivalDossiers';
 import { ContinueMatchCard, discardPractice } from '@/src/features/resume/ContinueMatchCard';
 import { Card, SectionLabel } from '@/src/components/ui/Card';
 import { ChoiceCard } from '@/src/components/ui/ChoiceCard';
-import { ArrowLeft, ChevronDown, CircleCheck, CircleX, Play, Target, UserPlus } from '@/src/components/ui/icons';
+import { ArrowLeft, ChevronDown, CircleCheck, CircleX, Crown, Play, Target, UserPlus } from '@/src/components/ui/icons';
+import { GateHit, openPaywall } from '@/src/features/monetization/ProGate';
+import { gameLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
 import { Segmented } from '@/src/components/ui/Segmented';
 import { gamesRepo, useGames } from '@/src/data/games-session';
@@ -57,6 +60,7 @@ export default function GameScreen() {
   const [customOpen, setCustomOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
+  const access = useAccess();
 
   useEffect(() => {
     void useSeenRules.getState().load();
@@ -74,12 +78,15 @@ export default function GameScreen() {
   const close = () => (router.canGoBack() ? router.back() : router.replace('/games'));
 
   const mystery = bot === null;
+  const locked = gameLocked(access, 'classic', gameId);
   const play = () => {
+    if (locked) return openPaywall('game_setup');
     markSeen(gameId);
     discardPractice('classic', gameId);
     router.push({ pathname: '/games/play', params: mystery ? { game: gameId, opponent: 'mystery', difficulty } : { game: gameId, bot, difficulty } });
   };
   const practise = (h: HistoryItem) => {
+    if (locked) return openPaywall('game_setup');
     markSeen(gameId);
     discardPractice('classic', gameId);
     router.push({ pathname: '/games/play', params: { game: gameId, bot: h.bot, difficulty: h.difficulty } });
@@ -166,7 +173,8 @@ export default function GameScreen() {
           </Card>
 
           <ContinueMatchCard system="classic" game={gameId} />
-          <Button label={bot === null ? `Play · ${MYSTERY_NAME.toLowerCase()}` : `Play vs ${personality(gameId, bot)?.name ?? bot}`} icon={Play} onPress={play} />
+          <Button label={locked ? 'Unlock with Pro' : bot === null ? `Play · ${MYSTERY_NAME.toLowerCase()}` : `Play vs ${personality(gameId, bot)?.name ?? bot}`} icon={locked ? Crown : Play} onPress={play} />
+          {locked ? <GateHit id={gameId} /> : null}
           <AppText variant="caption" color={colors.textMuted} align="center">
             {DIFFICULTY_LABEL[difficulty]} · {ENGINES[gameId].rounds} rounds
           </AppText>

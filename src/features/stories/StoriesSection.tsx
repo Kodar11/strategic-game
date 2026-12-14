@@ -11,6 +11,9 @@ import { ENDING_TITLE, SCENE_TITLE, beatAt, ending } from '@/src/stories/crossin
 import { STEPS, STEP_TITLE } from '@/src/stories/meridian/run';
 import type { StoryId } from '@/src/stories/save';
 import { colors, radius, space } from '@/src/theme/tokens';
+import { ProBadge } from '@/src/features/monetization/ProGate';
+import { featureLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 
 function openStory(id: StoryId) {
   router.push({ pathname: '/story/[storyId]', params: { storyId: id } });
@@ -84,15 +87,19 @@ export function StoriesSection() {
 }
 
 function StoryCard({ kicker, title, body, status, accent, art, onPress }: { kicker: string; title: string; body: string; status: string; accent: string; art: React.ReactNode; onPress: () => void }) {
+  const locked = featureLocked(useAccess());
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${body} ${status}.`} style={({ pressed }) => [styles.card, pressed && { opacity: 0.92 }]}>
       <View style={{ height: 150, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden pointerEvents="none">
         {art}
       </View>
       <View style={{ padding: space.lg, gap: space.xs }}>
-        <AppText variant="overline" color={accent}>
-          {kicker}
-        </AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <AppText variant="overline" color={accent}>
+            {kicker}
+          </AppText>
+          {locked ? <ProBadge /> : null}
+        </View>
         <AppText variant="heading">{title}</AppText>
         <AppText variant="small" color={colors.textBody}>
           {body}

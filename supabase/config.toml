@@ -23,6 +23,13 @@ entrypoint = "./functions/arena-match/index.ts"
 # Account deletion: deletes deleted accounts' PostHog persons, events and recordings (docs/ACCOUNT_DELETION.md).
 # Called by pg_cron, not by users, so there is no user JWT to verify; the function refuses every request that lacks
 # the DELETION_WORKER_SECRET header before doing any work.
+# Billing: RevenueCat's webhook (docs/MONETIZATION.md). RevenueCat is the caller, not a user, so there is no user JWT;
+# the function refuses every request whose Authorization header isn't the REVENUECAT_WEBHOOK_AUTH secret.
+[functions.revenuecat-webhook]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/revenuecat-webhook/index.ts"
+
 [functions.posthog-deletion]
 enabled = true
 verify_jwt = false

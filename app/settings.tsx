@@ -21,6 +21,9 @@ import { type ShareOutcome, isShareFailure, shareOutcomeMessage } from '@/src/fe
 import { useNickname } from '@/src/features/profile/nickname';
 import { Sensitive } from '@/src/observability';
 import { LINKS, versionLabel } from '@/src/features/settings/about';
+import { BillingSection } from '@/src/features/monetization/BillingSection';
+import { isPro } from '@/src/monetization/plan';
+import { usePlan } from '@/src/monetization/store';
 import { openPage } from '@/src/features/settings/ui';
 import { appVersion } from '@/src/features/settings/version';
 import { disableReminders, enableReminders, remindersSupported, useReminders } from '@/src/features/reminders/reminders';
@@ -50,6 +53,7 @@ export default function SettingsScreen() {
           </View>
 
           <ProfileSection />
+          <BillingSection />
           <ExperienceSection />
           <LearningDataSection onReset={close} />
           <ProgressSection />
@@ -587,6 +591,9 @@ function SignOutDialog({ open, onClose }: { open: boolean; onClose: () => void }
 function DeleteDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const plan = usePlan();
+  // A renewing subscription lives in Google Play, not in the account: deleting the account doesn't stop it.
+  const subscribed = isPro(plan) && plan.willRenew;
 
   const close = () => {
     if (busy) return;
@@ -623,6 +630,11 @@ function DeleteDialog({ open, onClose }: { open: boolean; onClose: () => void })
       <AppText variant="small" color={colors.textBody}>
         Usage and crash data linked to your account is deleted by a background process, which can take a few weeks to finish.
       </AppText>
+      {subscribed ? (
+        <AppText variant="small" color={colors.rivalText}>
+          Deleting your account doesn’t cancel your Google Play subscription. Cancel it in Settings → Membership → Manage subscription first, or you’ll keep being charged.
+        </AppText>
+      ) : null}
       <AppText variant="caption" color={colors.textMuted}>
         Only want to leave this phone? Sign out instead. Want a copy first? Use Export data.
       </AppText>

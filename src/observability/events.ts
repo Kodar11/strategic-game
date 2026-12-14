@@ -33,7 +33,9 @@ const GAME_SYSTEM = ['classic', 'arena'] as const;
 const GAME_MODE = ['practice', 'ranked', 'friend', 'tournament'] as const;
 const OUTCOME = ['win', 'draw', 'loss'] as const;
 const SCORE_BAND = ['0-39', '40-59', '60-79', '80-100'] as const;
-const PERIOD = ['monthly', 'annual'] as const;
+const PERIOD = ['monthly', 'annual', 'lifetime'] as const;
+/** A player's plan as billing analytics sees it (src/monetization/plan.ts `planState`). */
+const PLAN_STATE = ['free', 'trial', 'trial_cancelled', 'pro', 'pro_cancelled', 'billing_issue', 'founder'] as const;
 
 /** The properties that describe a match, shared by the game_* events. */
 const MATCH = {
@@ -206,17 +208,36 @@ export const EVENTS = {
     props: { total_ms: 'int', catalog_ms: 'int', categories_ms: 'int', result: ['ready', 'error'], error_kind: 'id', signed_in: 'bool', onboarded: 'bool', content_source: ['cache', 'network', 'bundled'], session_verified: 'bool' },
   },
 
-  // ── Billing: reserved. Defined so the schema is reviewed now; never sent until billing exists. Purchases,
-  // renewals, cancellations and refunds must come from the store/RevenueCat on the server, not from the app. ─────────
-  paywall_viewed: { trigger: 'Reserved.', privacy: 'reserved', props: { placement: 'id', trigger: 'id' } },
-  plan_selected: { trigger: 'Reserved.', privacy: 'reserved', props: { product_id: 'id', period: PERIOD } },
-  checkout_started: { trigger: 'Reserved.', privacy: 'reserved', props: { product_id: 'id', period: PERIOD } },
-  checkout_result: {
-    trigger: 'Reserved. The store’s answer as the app saw it — never the source of truth for revenue.',
-    privacy: 'reserved',
-    props: { product_id: 'id', period: PERIOD, result: ['success', 'cancelled', 'failed'], reason: 'id' },
+  // ── Billing (src/monetization, docs/MONETIZATION.md). Behaviour around the paywall only: revenue, trials,
+  // renewals, cancellations and refunds come from RevenueCat, which is the source of truth for money. ──────────────
+  paywall_viewed: {
+    trigger: 'The Pro screen opens. `placement`: where it was opened from; `trigger`: why (a locked feature, the lesson 5 win, Settings, the badge).',
+    privacy: 'behaviour',
+    props: { placement: 'id', trigger: 'id', trial_eligible: 'bool', founder: 'bool' },
   },
-  purchase_restored: { trigger: 'Reserved.', privacy: 'reserved', props: {} },
+  paywall_dismissed: {
+    trigger: 'The Pro screen closes without a purchase. `seconds`: how long it was open.',
+    privacy: 'behaviour',
+    props: { placement: 'id', seconds: 'int', selected: PERIOD },
+  },
+  plan_selected: { trigger: 'A plan card is tapped on the Pro screen.', privacy: 'behaviour', props: { product_id: 'id', period: PERIOD } },
+  checkout_started: { trigger: 'The buy button hands over to Google Play.', privacy: 'behaviour', props: { product_id: 'id', period: PERIOD, trial: 'bool', placement: 'id' } },
+  checkout_result: {
+    trigger: 'The store’s answer as the app saw it — never the source of truth for revenue. `pending`: a UPI or bank payment not confirmed yet.',
+    privacy: 'behaviour',
+    props: { product_id: 'id', period: PERIOD, result: ['success', 'cancelled', 'pending', 'failed'], reason: 'id', trial: 'bool', placement: 'id' },
+  },
+  purchase_restored: { trigger: 'Restore purchases finishes. `found`: an active Pro was found for this Google account.', privacy: 'behaviour', props: { found: 'bool' } },
+  pro_gate_hit: {
+    trigger: 'A free player reaches something locked to Pro (opening it, or tapping its lock). Once per screen visit.',
+    privacy: 'behaviour',
+    props: { feature: ['lesson', 'game', 'tournament_stage', 'story', 'report', 'dossier', 'game_review'], item_id: 'id', source: 'id' },
+  },
+  subscription_state_changed: {
+    trigger: 'On launch or a store update, the plan differs from the last one this device saw (trial started, trial cancelled, renewed, lapsed…).',
+    privacy: 'behaviour',
+    props: { from: PLAN_STATE, to: PLAN_STATE, trial_day: 'int' },
+  },
 } as const satisfies Record<string, EventSpec>;
 
 export type EventName = keyof typeof EVENTS;
@@ -226,9 +247,9 @@ type ValueOf<S> = S extends 'id' ? string : S extends 'int' ? number : S extends
 /** The properties an event accepts, all optional: a value that isn't known is simply left out. */
 export type EventProps<E extends EventName> = { [K in keyof (typeof EVENTS)[E]['props']]?: ValueOf<(typeof EVENTS)[E]['props'][K]> };
 
-/** Events the app may send today (reserved billing events are refused until billing exists). */
+/** Events the app may send today (an event marked `reserved` is defined for review but refused until its feature exists). */
 export function isSendable(name: string): name is EventName {
-  return Object.prototype.hasOwnProperty.call(EVENTS, name) && EVENTS[name as EventName].privacy !== 'reserved';
+  return Object.prototype.hasOwnProperty.call(EVENTS, name) && (EVENTS[name as EventName].privacy as PrivacyClass) !== 'reserved';
 }
 
 /** Normalized screen names: the only values a `$screen` event or a `source` property can carry. */
@@ -273,6 +294,7 @@ export const SCREENS = [
   'profile_history',
   'nickname',
   'sign_in',
+  'paywall',
 ] as const;
 
 export type ScreenName = (typeof SCREENS)[number];

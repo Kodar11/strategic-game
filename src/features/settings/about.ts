@@ -57,6 +57,16 @@ export function deviceLabel(input: { osName: string | null; osVersion: string | 
   return parts.length ? parts.join(' · ') : input.fallback;
 }
 
+/**
+ * A billing question (a refund, a charge, Pro not showing): the support ID (the account id RevenueCat and Supabase
+ * both use) is in the body, so support can find the purchase without asking for anything else.
+ */
+export function billingMailto(supportId: string | null, v: VersionInfo, platform: string): string {
+  const subject = 'Tactiqo: subscription question';
+  const body = `What happened?\n\n(If you have it, the Google Play order number from your receipt email starts with GPA.)\n\n—\nSupport ID ${supportId ?? 'not signed in'}\nApp ${versionLabel(v)} · ${platform}`;
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 /** A mailto link with a subject and the version in the body, so a report says which build it's about. */
 export function supportMailto(kind: 'problem' | 'feedback', v: VersionInfo, platform: string): string {
   const subject = kind === 'problem' ? 'Tactiqo: problem report' : 'Tactiqo: feedback';

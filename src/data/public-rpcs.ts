@@ -21,4 +21,6 @@ export const PUBLIC_RPCS: ReadonlySet<string> = new Set([
   'get_competition',
   'get_competition_history',
   'get_champions_leaderboard',
+  // Billing: the paywall switch and the Founder window (signed in, also the caller's own Pro record).
+  'get_billing_state',
 ]);

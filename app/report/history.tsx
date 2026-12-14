@@ -19,6 +19,9 @@ import { ScreenHeader, openLesson } from '@/src/features/learning/ui/ProfilePart
 import { useProfile } from '@/src/features/learning/useProfile';
 import { haptic } from '@/src/utils/feedback';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { featureLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 
 type Filter = 'all' | 'matched' | 'other' | 'not-compared';
 const FILTERS: { value: Filter; label: string }[] = [
@@ -39,6 +42,7 @@ export default function AnswerHistoryScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ skill?: string }>();
   const { hydrated, profile, attempts } = useProfile();
+  const access = useAccess();
   const skill = allSkills().find((s) => s.id === params.skill);
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
@@ -46,6 +50,9 @@ export default function AnswerHistoryScreen() {
   const shown = useMemo(() => rows.filter((r) => inFilter(r, filter)), [rows, filter]);
 
   if (!hydrated) return <MessageScreen loading />;
+  if (featureLocked(access)) {
+    return <ProLockedScreen feature="report" itemId="report_history" kicker="Your profile" title="The detailed report" body="How your first reads compare with the model, area by area, and how that is changing. Your profile summary stays free." />;
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

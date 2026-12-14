@@ -14,6 +14,7 @@ import { DAILY_MIX_KEY, useDailyMix } from '@/src/features/daily-mix/store';
 import { GAUNTLET_KEY, useGauntlet } from '@/src/features/tournament/gauntlet-store';
 import { ARENA_UPLOADS_KEY, arenaUploads } from './arena-session';
 import { GUEST_PROGRESS_KEY } from './guest-progress';
+import { resetBillingAccountData } from '@/src/monetization/store';
 
 /**
  * Everything this app keeps on the device (AsyncStorage on native, localStorage on web; the session in the OS secure
@@ -53,6 +54,7 @@ export const DEVICE_DATA = [
   { key: MASTERY_KEY, scope: 'account', what: 'Rival mastery: which stars (beat, beat on Hard, named in a mystery match) each opponent has given you' },
   { key: RESUME_KEY, scope: 'account', what: 'Matches left mid-way: the setup, seed and moves so far (kept for a day, removed when finished)' },
   { key: ARENA_RECORDS_KEY, scope: 'account', what: 'Arena records: results per game and opponent, recent matches, reads, last setup, coach tips seen' },
+  { key: 'tactiqo/billing/v1', scope: 'account', what: 'Billing: the paywall switch and Founder window last fetched for this account, the server’s copy of Pro, today’s free Game Review, when the paywall last opened by itself, the last plan seen (no payment details; purchases live with Google Play and RevenueCat)' },
   { key: 'tactiqo/stories/v1', scope: 'account', what: 'Stories progress: positions, choices, endings seen' },
   { key: 'tactiqo/story-audio/v1', scope: 'account', what: 'Story sound levels' },
   { key: GAMES_SEEN_KEY, scope: 'account', what: 'Which classic games’ rules have been read' },
@@ -93,6 +95,7 @@ export async function clearAccountDeviceData(): Promise<void> {
     useStories.getState().reset(),
     resetStoryAudioPrefs(),
     useSeenRules.getState().reset(),
+    resetBillingAccountData(),
     AsyncStorage.removeItem(GUEST_PROGRESS_KEY).catch(() => undefined),
     AsyncStorage.removeItem('strategic-game/outbox').catch(() => undefined),
     AsyncStorage.removeItem('strategic-game/progress').catch(() => undefined),

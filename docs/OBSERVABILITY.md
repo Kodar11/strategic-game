@@ -123,7 +123,7 @@ Full definitions, triggers and property types are in `src/observability/events.t
 | Social | `challenge_link_created`, `challenge_link_opened`, `nickname_set` | Challenge create, link open, nickname save |
 | Account | `sign_in_started`, `sign_in_finished`, `sign_in_invite_dismissed`, `signed_out`, `account_deleted` | `SignInPanel`, `src/data/session.ts`, invite, Settings toggle |
 | Performance | `app_ready` | Cold start finished: `total_ms`, `catalog_ms`, `categories_ms`, result, `content_source` (cache / network / bundled), `session_verified` |
-| Billing (reserved) | `paywall_viewed`, `plan_selected`, `checkout_started`, `checkout_result`, `purchase_restored` | **Refused until billing exists.** Revenue must come from RevenueCat's server integration, not the app |
+| Billing | `paywall_viewed`, `paywall_dismissed`, `plan_selected`, `checkout_started`, `checkout_result`, `purchase_restored`, `pro_gate_hit`, `subscription_state_changed`; common properties `plan`, `trial_day`, `paywall_on` | Behaviour around the paywall only, under the same consent as everything else. Revenue, trial conversion, renewals and refunds come from RevenueCat (its dashboard is the source of truth). RevenueCat's own PostHog integration is deliberately **not** enabled: it would send data for players who never opted in. Handled billing errors are `billing_failed` with `billing_op` (docs/MONETIZATION.md) |
 | SDK | `Application Installed/Updated/Opened/Became Active/Backgrounded`, `$screen`, `$exception` | Lifecycle, the screen allow-list, errors |
 
 **Design decisions:**
@@ -323,4 +323,5 @@ Filter every insight on `environment = production` and exclude the "Team" cohort
 | Account deletion of PostHog data | **PARTIALLY DONE** | Queue, worker and schedule implemented and tested against PGlite and a fake PostHog API; not deployed; needs secrets (docs/ACCOUNT_DELETION.md) |
 | Privacy policy and Data Safety | **BLOCKED** (owner) | §8 text drafted; the website is not changed |
 | Dashboards and alerts | **NOT IMPLEMENTED** | No project access; definitions in §11 |
-| Website analytics, billing events | **NOT IMPLEMENTED** | Phase 2 / future, by design |
+| Website analytics | **NOT IMPLEMENTED** | Phase 2 / future, by design |
+| Billing events | **IMPLEMENTED** | 2026-11-17, src/monetization; unit-tested, not yet exercised on a device |

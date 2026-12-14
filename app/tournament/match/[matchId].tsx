@@ -14,7 +14,10 @@ import { useTournament } from '@/src/features/tournament/store';
 import { Kicker, RivalMark, StarRow, toneColors } from '@/src/features/tournament/ui/parts';
 import { useLoadTournament, useTournamentStatus } from '@/src/features/tournament/useStatus';
 import { useTournamentStats } from '@/src/features/tournament/sync';
-import { SKIP_AFTER, canSkip, findMatch, matchOpen, recordOf, replayStatus, share, stars } from '@/src/tournament/progress';
+import { SKIP_AFTER, canSkip, findMatch, mainStages, matchOpen, recordOf, replayStatus, share, stars } from '@/src/tournament/progress';
+import { ProLockedScreen } from '@/src/features/monetization/ProGate';
+import { FREE_MAIN_STAGES, stageLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
 
 /** Before a tournament match: what the rival does in this game, what beats it, and the stars still to earn. */
@@ -26,6 +29,7 @@ export default function MatchIntelScreen() {
   const loaded = useTournament((s) => s.loaded);
   const found = matchId ? findMatch(t.season, matchId) : null;
   const stats = useTournamentStats((s) => (matchId ? s.stats[matchId] : undefined));
+  const access = useAccess();
 
   if (!loaded) return <MessageScreen loading />;
   if (!found) return <MessageScreen title="Match not found" body="This match isn’t part of the current Tournament." />;
@@ -33,6 +37,9 @@ export default function MatchIntelScreen() {
   const { stage, match } = found;
   const status = t.stages[found.index];
   const rival = rivalOf(t.doc, stage.rival);
+  if (stageLocked(access, stage.kind === 'side' ? null : mainStages(t.season).indexOf(stage))) {
+    return <ProLockedScreen feature="tournament_stage" itemId={stage.id} kicker={t.season.title} title={`${rival.name} is waiting`} body={`The first ${FREE_MAIN_STAGES} stages are free. Pro opens the rest of the season, the side stages and the Gauntlet.`} />;
+  }
   const tone = toneColors(rival.tone);
   const rec = recordOf(t.progress, match.id);
   const open = matchOpen(status, match);

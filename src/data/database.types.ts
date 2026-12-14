@@ -48,6 +48,7 @@ export interface Database {
       get_champions_leaderboard: { Args: { request: Json }; Returns: Json };
       submit_crowd_answer: { Args: { request: Json }; Returns: Json };
       get_crowd_result: { Args: { request: Json }; Returns: Json };
+      get_billing_state: { Args: Record<string, never>; Returns: Json };
     };
     Enums: { content_status: 'draft' | 'published' };
     CompositeTypes: Record<string, never>;

@@ -19,6 +19,9 @@ import type { ClipId } from '@/src/features/audio/clips';
 import { useNarrateOnMount } from '@/src/features/audio/useNarration';
 import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
+import { openPaywall } from '@/src/features/monetization/ProGate';
+import { PAYWALL_LESSON } from '@/src/monetization/rules';
+import { claimUnpromptedPaywall, currentAccess } from '@/src/monetization/store';
 import { useEnter } from './motion';
 
 /**
@@ -66,6 +69,17 @@ export function Completion({
   useEffect(() => {
     haptic.success();
   }, []);
+
+  // The lesson 5 win offers Pro once (src/monetization/rules.ts): after the celebration has landed, at most once a
+  // day, only while the paywall switch is on and the player doesn't have Pro.
+  useEffect(() => {
+    if (lesson.number !== PAYWALL_LESSON) return;
+    const timer = setTimeout(() => {
+      const a = currentAccess();
+      if (a.enforced && !a.pro && claimUnpromptedPaywall()) openPaywall(`lesson_${PAYWALL_LESSON}`, 'lesson_win');
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, [lesson.number]);
 
   return (
     <View style={{ gap: space.xl }}>

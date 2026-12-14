@@ -57,6 +57,7 @@ const ROUTES: Readonly<Record<string, RouteSpec>> = {
   'report/history': { screen: 'profile_history' },
   nickname: { screen: 'nickname' },
   'sign-in': { screen: 'sign_in' },
+  pro: { screen: 'paywall' },
 };
 
 export interface ScreenView {

@@ -17,6 +17,7 @@ import { FontsReadyContext } from '@/src/components/ui/AppText';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
 import { SyncIndicator } from '@/src/components/ui/SyncIndicator';
 import { startAppData, useAppData } from '@/src/data/session';
+import { startBilling } from '@/src/monetization/store';
 import { startObservability, useScreenTracking } from '@/src/observability';
 import { useMotionReduced } from '@/src/utils/feedback';
 import { colors } from '@/src/theme/tokens';
@@ -51,6 +52,8 @@ export default function RootLayout() {
     // Telemetry starts alongside, never before or instead: it can't delay or break start-up (src/observability).
     startObservability();
     void startAppData();
+    // Billing follows the account once start-up knows it; never blocks or breaks start-up (src/monetization).
+    startBilling();
   }, []);
 
   useEffect(() => {
@@ -146,6 +149,7 @@ function AppStack({ reduced }: { reduced: boolean }) {
       <Stack.Screen name="challenge/[token]" />
       <Stack.Screen name="nickname" options={{ presentation: 'modal', animation: reduced ? 'fade' : 'slide_from_bottom' }} />
       <Stack.Screen name="sign-in" options={{ presentation: 'modal', animation: reduced ? 'fade' : 'slide_from_bottom' }} />
+      <Stack.Screen name="pro" options={{ presentation: 'modal', animation: reduced ? 'fade' : 'slide_from_bottom' }} />
       <Stack.Screen name="auth-callback" options={{ animation: 'none' }} />
     </Stack>
     {/* After the Stack, so a screen's own effects still run before the new screen is recorded (as before). */}

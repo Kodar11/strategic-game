@@ -10,7 +10,10 @@ import { RivalDossiers } from '@/src/features/mastery/RivalDossiers';
 import { ContinueMatchCard, discardPractice } from '@/src/features/resume/ContinueMatchCard';
 import { Card, SectionLabel } from '@/src/components/ui/Card';
 import { ChoiceCard } from '@/src/components/ui/ChoiceCard';
-import { ArrowLeft, ChevronDown, CircleHelp, Lock, Play } from '@/src/components/ui/icons';
+import { ArrowLeft, ChevronDown, CircleHelp, Crown, Lock, Play } from '@/src/components/ui/icons';
+import { GateHit, openPaywall } from '@/src/features/monetization/ProGate';
+import { gameLocked } from '@/src/monetization/rules';
+import { useAccess } from '@/src/monetization/store';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
 import { Segmented } from '@/src/components/ui/Segmented';
 import { ARENA, LENGTH_LABEL, LEVEL_HINT, LEVEL_LABEL, opponentName } from '@/src/arena/catalog';
@@ -58,6 +61,7 @@ export default function ArenaGameScreen() {
 
   // Once records load, start from the last setup used for this game.
   const [applied, setApplied] = useState(false);
+  const access = useAccess();
   if (loaded && !applied) {
     setApplied(true);
     if (prefs) {
@@ -83,7 +87,9 @@ export default function ArenaGameScreen() {
 
   const playLabel = persona === MYSTERY ? `Play · mystery ${who}` : `Play ${team ? 'with' : 'vs'} ${opponentName(gameId, persona)}`;
   const setupSummary = [LEVEL_LABEL[level], `${LENGTH_LABEL[length]} · ${g.rounds(length)} ${g.roundWord}`, g.variants.find((v) => v.id === mode)?.name].join(' · ');
+  const locked = gameLocked(access, 'arena', gameId);
   const play = () => {
+    if (locked) return openPaywall('game_setup');
     useArenaRecords.getState().savePrefs(gameId, { persona, level, length, variant: mode });
     discardPractice('arena', gameId);
     router.push({ pathname: '/arena/play', params: { game: gameId, persona, level, length, variant: mode } });
@@ -156,7 +162,8 @@ export default function ArenaGameScreen() {
           </Card>
 
           <ContinueMatchCard system="arena" game={gameId} roundWord={g.roundWord === 'lots' ? 'Lot' : g.roundWord === 'turns' ? 'Turn' : 'Round'} />
-          <Button label={playLabel} icon={Play} onPress={play} />
+          <Button label={locked ? 'Unlock with Pro' : playLabel} icon={locked ? Crown : Play} onPress={play} />
+          {locked ? <GateHit id={gameId} /> : null}
           <AppText variant="caption" color={colors.textMuted} align="center">
             {setupSummary}
           </AppText>
