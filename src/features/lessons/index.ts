@@ -10,7 +10,7 @@ import StrategyDetective from './strategy-detective/StrategyDetective';
 
 /**
  * The five original lessons keep their own components (each adds its paired scenarios before completion).
- * The other seventeen share the curriculum runner, driven by `curriculum/specs.ts`, `curriculum/labs.ts` and the
+ * The other eighteen share the curriculum runner, driven by `curriculum/specs.ts`, `curriculum/labs.ts` and the
  * scenario specs.
  */
 export const LESSON_COMPONENTS: Record<LessonId, ComponentType<{ lesson: LessonMeta }>> = {
@@ -36,4 +36,5 @@ export const LESSON_COMPONENTS: Record<LessonId, ComponentType<{ lesson: LessonM
   voting: CurriculumLesson,
   brinkmanship: CurriculumLesson,
   'strategic-practice': CurriculumLesson,
+  'change-the-game': CurriculumLesson,
 };

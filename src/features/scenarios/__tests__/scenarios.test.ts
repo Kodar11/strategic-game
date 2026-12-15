@@ -38,13 +38,13 @@ function playThrough(spec: ScenarioSpec, seed: number): { inputs: Input[]; state
 }
 
 describe('Paired scenarios — curriculum coverage', () => {
-  it('has exactly 66 scenarios with unique ids', () => {
-    assert.equal(allScenarios().length, 66);
-    assert.equal(new Set(allScenarios().map((s) => s.id)).size, 66);
+  it('has exactly 69 scenarios with unique ids', () => {
+    assert.equal(allScenarios().length, 69);
+    assert.equal(new Set(allScenarios().map((s) => s.id)).size, 69);
   });
 
-  it('gives every one of the 22 lessons exactly one A, one B and one C', () => {
-    assert.equal(allLessons().length, 22);
+  it('gives every one of the 23 lessons exactly one A, one B and one C', () => {
+    assert.equal(allLessons().length, 23);
     for (const l of allLessons()) {
       const list = scenariosFor(l.id);
       assert.deepEqual(

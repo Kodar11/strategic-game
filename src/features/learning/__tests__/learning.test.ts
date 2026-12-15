@@ -165,7 +165,7 @@ describe('Strategic Thinking Profile', () => {
 
   it('a new user gets honest empty states and a first lesson to try', () => {
     const p = buildProfile(empty);
-    assert.deepEqual(p.progress, { completed: 0, total: 22, inProgress: 0, predictions: 0, challengesTried: 0, challengesTotal: 15, dailyCounted: 0 });
+    assert.deepEqual(p.progress, { completed: 0, total: 23, inProgress: 0, predictions: 0, challengesTried: 0, challengesTotal: 15, dailyCounted: 0 });
     assert.equal(p.primary, null);
     assert.ok(p.skills.every((s) => s.status === 'not-started'));
     assert.equal(p.confidence.ready, false);
@@ -271,7 +271,7 @@ describe('Learning data export', () => {
     assert.equal(parsed.format, EXPORT_FORMAT);
     assert.equal(parsed.schemaVersion, 3);
     assert.equal(parsed.exportedAt, '2026-10-26T12:00:00.000Z');
-    assert.equal(parsed.lessons.length, 22);
+    assert.equal(parsed.lessons.length, 23);
     assert.deepEqual(parsed.lessons[0], {
       id: 'cooperation-trap',
       number: 1,

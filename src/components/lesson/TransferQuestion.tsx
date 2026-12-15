@@ -47,6 +47,7 @@ export function TransferQuestion({
   onPick,
   onCheck,
   analogy,
+  analogyLabels = { holds: 'What carries over:', differs: 'Where the analogy stops:' },
 }: {
   question: string;
   options: TransferOption[];
@@ -55,6 +56,8 @@ export function TransferQuestion({
   onPick: (id: string) => void;
   onCheck: () => void;
   analogy?: Analogy;
+  /** Headings for the two analogy lines (the "Change the game" step uses its own). */
+  analogyLabels?: { holds: string; differs: string };
 }) {
   const chosen = options.find((o) => o.id === picked);
   const strongest = options.find((o) => o.verdict === 'strong');
@@ -87,13 +90,13 @@ export function TransferQuestion({
             <View style={{ gap: space.sm, paddingTop: space.xs }}>
               <AppText variant="small">
                 <AppText variant="small" weight="semibold" color={colors.insight}>
-                  What carries over:{' '}
+                  {analogyLabels.holds}{' '}
                 </AppText>
                 {analogy.holds}
               </AppText>
               <AppText variant="small">
                 <AppText variant="small" weight="semibold" color={colors.rivalText}>
-                  Where the analogy stops:{' '}
+                  {analogyLabels.differs}{' '}
                 </AppText>
                 {analogy.differs}
               </AppText>

@@ -85,6 +85,9 @@ export function buildCatalog(raw: unknown, engines: readonly ScenarioEngine[] = 
     needLesson(`curriculum spec ${s.lesson}`, s.lesson);
     if (s.spec.transfer.options.filter((o) => o.verdict === 'strong').length !== 1) problem(`curriculum spec ${s.lesson} needs exactly one strong transfer option`);
     for (const d of duplicates(s.spec.transfer.options.map((o) => o.id))) problem(`curriculum spec ${s.lesson} repeats transfer option ${d}`);
+    const gc = s.spec.gameChanger;
+    if (gc && gc.options.filter((o) => o.verdict === 'strong').length !== 1) problem(`curriculum spec ${s.lesson} needs exactly one strong game-changer option`);
+    if (gc) for (const d of duplicates(gc.options.map((o) => o.id))) problem(`curriculum spec ${s.lesson} repeats game-changer option ${d}`);
   }
   for (const s of doc.labs) {
     needLesson(`lab ${s.lesson}`, s.lesson);

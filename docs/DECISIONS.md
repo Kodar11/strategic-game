@@ -30,6 +30,8 @@ Status words: **Rejected** (not doing it) · **Postponed** (maybe later, after a
 | Copying scripts, characters or scenes from films, games or Nicky Case's work | Copyright. Stories and modes are original works that are only inspired by those sources | 2026-10-30 | — |
 | Mixkit stock music | Its licence excludes video games; Story music is composed in code | 2026-10-30 | — |
 | "Ghost" opponents built from real players' recorded play | Too much for what it adds; the bots and The Crowd are enough | 2026-11-09 | — |
+| Story Three "The Market Square" (rule-maker story from McAdams' *Game-Changer*) | The user wants the book in lessons only, with no new story | 2026-12-15 | — |
+| Game-Changer game variants (Commons "Harbour rules", Market "Posted prices", "what rule would change this game?" debrief lines) | No game changes needed for the book; it goes into lessons only | 2026-12-15 | — |
 | Improving the current one-screen Host onboarding step by step | The user wants it thrown out and rebuilt from scratch as the best possible first session, not patched | 2026-11-09 | — |
 
 ## Postponed
@@ -75,6 +77,7 @@ Status words: **Rejected** (not doing it) · **Postponed** (maybe later, after a
 
 | Question | Options | Raised |
 |---|---|---|
+| Play with friends (user wants it, 2026-12-15, reshaping the rejected real-time multiplayer row). Party mode (one phone) goes first and is made generic: one seat-based contract, 13 games in waves (plan in docs/PARTY_MODE_PLAN.md). Online rooms and public matchmaking are left for a separate discussion later | Approve the plan; bot seats; resume after the app closes; optional timer | 2026-12-15 |
 | Analytics consent default | On with a disclosed opt-out (current code) or off until asked | 2026-11-05 |
 | PostHog data on account deletion | Keep pseudonymous data, or delete it through an Edge Function and queue (built, not deployed) | 2026-11-05 |
 

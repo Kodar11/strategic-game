@@ -6,7 +6,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { addUser, as, createDatabase, failure, pgRpc, seedDocument } from './pg.ts';
 
 /**
- * Daily Challenge v2 against the real migrations and the real 66 scenarios: India-time days, the hybrid content
+ * Daily Challenge v2 against the real migrations and the real 69 scenarios: India-time days, the hybrid content
  * source (manual first, else an automatic scenario pick), cooldown and lesson spread, idempotent and concurrent
  * activation, recovery when the scheduled job didn't run, answer-key secrecy for adapted scenarios, scoring, the
  * leaderboard, history, and the lesson content left untouched.
@@ -63,10 +63,10 @@ describe('the product day', () => {
 });
 
 describe('the scenario pool', () => {
-  it('holds all 66 lesson scenarios, every one adaptable as a standalone challenge', async () => {
+  it('holds all 69 lesson scenarios, every one adaptable as a standalone challenge', async () => {
     const doc = seedDocument() as { scenarios: { id: string }[] };
-    const pool = await rows<{ scenario_id: string }>('select scenario_id from public.daily_scenario_pool');
-    assert.equal(pool.length, 66);
+    const pool = await rows<{ scenario_id: string }>('select scenario_id from public.daily_scenario_pool where enabled');
+    assert.equal(pool.length, 69);
     assert.deepEqual(pool.map((p) => p.scenario_id).sort(), doc.scenarios.map((s) => s.id).sort());
     assert.deepEqual(await rows('select * from content_admin.validate_scenario_pool()'), []);
   });
@@ -110,7 +110,7 @@ describe('automatic selection', () => {
     assert.ok(c.format && c.concept && c.source_scenario_id);
   });
 
-  it('spreads 66 days over all 66 scenarios and all 22 lessons, respects the cooldown, then reuses', async () => {
+  it('spreads the days over all 69 scenarios and all 23 lessons, respects the cooldown, then reuses', async () => {
     const start = '2032-02-01';
     for (let i = 0; i < 80; i++) await ensure(addDays(start, i));
     const used = await rows<{ d: string; s: string; l: string; diff: number }>(
@@ -122,7 +122,7 @@ describe('automatic selection', () => {
     assert.equal(used.length, 80);
     // The first 66 days: 66 different scenarios (2032-01-01 used one already, so 65 fresh + it after cooldown).
     assert.ok(new Set(used.slice(0, 65).map((u) => u.s)).size === 65);
-    assert.equal(new Set(used.slice(0, 22).map((u) => u.l)).size, 22, 'the first 22 days cover all 22 lessons');
+    assert.equal(new Set(used.slice(0, 23).map((u) => u.l)).size, 23, 'the first 23 days cover all 23 lessons');
     // No scenario twice within the 30-day cooldown.
     for (let i = 0; i < used.length; i++) for (let j = i + 1; j < Math.min(used.length, i + 30); j++) assert.notEqual(used[i].s, used[j].s, `${used[i].d} and ${used[j].d}`);
     // No lesson within 7 days of itself while the pool allows it.

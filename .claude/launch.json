@@ -4,15 +4,45 @@
     {
       "name": "web",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["expo", "start", "--web", "--port", "8081"],
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8081"
+      ],
       "port": 8081
     },
     {
       "name": "web-8090",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["expo", "start", "--web", "--port", "8090"],
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8090"
+      ],
       "port": 8090,
       "autoPort": false
+    },
+    {
+      "name": "web-offline",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8092"
+      ],
+      "port": 8092,
+      "autoPort": false,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "http://127.0.0.1:9",
+        "EXPO_PUBLIC_POSTHOG_ENABLED": "false",
+        "CI": "1"
+      }
     }
   ]
 }

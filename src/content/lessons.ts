@@ -33,6 +33,7 @@ export const LESSON_IDS = [
   'voting',
   'brinkmanship',
   'strategic-practice',
+  'change-the-game',
 ] as const;
 
 /** The five original lessons are hand-built components; the rest share the curriculum runner. */

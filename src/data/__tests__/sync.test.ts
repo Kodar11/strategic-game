@@ -114,7 +114,7 @@ describe('Change batches', () => {
       batches.push(diffProgress(before, s.state));
     };
     record(() => s.saveRuntime('cooperation-trap', 2));
-    record(() => s.playScenario('l1.b.shared-project', '0', [0], 2000));
+    record(() => s.playScenario('l1.b.flying-wedge', '0.5', [0], 2000));
     record(() => s.saveRuntime('cooperation-trap', 5));
     record(() => s.complete('cooperation-trap'));
     record(() => s.setGoal('coordination'));
@@ -151,7 +151,7 @@ describe('Saving and loading progress', () => {
     s.setGoal('uncertainty');
     s.saveRuntime('cooperation-trap', 3);
     s.playScenario('l1.a.classic-dilemma', 'confess', ['confess'], 1000);
-    s.playScenario('l1.b.shared-project', '10', [7], 1100);
+    s.playScenario('l1.b.flying-wedge', '2.5', [2.5], 1100);
     s.answerChallenge('l1.c1.discount-war', 'both-discount', 1200);
     s.saveRuntime('cooperation-trap', 9);
     s.complete('cooperation-trap');
@@ -168,7 +168,7 @@ describe('Saving and loading progress', () => {
       loaded.learning.map((a) => [a.prediction, a.attempt]),
       [
         ['l1.a.classic-dilemma', 1],
-        ['l1.b.shared-project', 1],
+        ['l1.b.flying-wedge', 1],
         ['l1.c1.discount-war', 1],
       ],
     );
@@ -209,8 +209,8 @@ describe('Saving and loading progress', () => {
 
   it('loads the content catalog through the content repository', async () => {
     const c = await contentRepository(pgRpc(db, null)).fetchCatalog();
-    assert.equal(c.scenarios.length, 66);
-    assert.equal(c.lessons.length, 22);
+    assert.equal(c.scenarios.length, 69);
+    assert.equal(c.lessons.length, 23);
   });
 });
 

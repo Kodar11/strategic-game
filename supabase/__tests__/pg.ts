@@ -11,7 +11,7 @@ import { PGlite, type Transaction } from '@electric-sql/pglite';
 
 const ROOT = join(import.meta.dirname, '..');
 
-const SUPABASE_SHIM = `
+export const SUPABASE_SHIM = `
   create role anon nologin noinherit;
   create role authenticated nologin noinherit;
   create role service_role nologin noinherit bypassrls;

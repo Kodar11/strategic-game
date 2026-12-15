@@ -73,13 +73,21 @@ describe('Compare your options', () => {
       return view.rows.filter((r) => num(r.value) === top).map((r) => r.input);
     };
     assert.deepEqual(best('l6.a.cournot', 3), [4]);
-    assert.deepEqual(best('l1.b.shared-project', 5), [0]);
     assert.deepEqual(best('l8.c.first-offer', 5), [3]);
     assert.deepEqual(best('l14.c.reasoning-depth', 19), [18]);
     assert.deepEqual(best('l17.a.first-price', 50), [30]);
     assert.deepEqual(best('l10.a.sales-commission', 50), [25]);
-    const tip = alternatives(getScenario('l7.c.rare-invader')!, runWith(getScenario('l7.c.rare-invader')!, 2))!;
-    assert.ok(num(tip.rows.find((r) => r.input === 5)!.value) < 50 && num(tip.rows.find((r) => r.input === 7)!.value) > 50, 'tipping point near 1/17');
+    // The flying wedge: the fine first solves the dilemma just above 2, after a stag-hunt band above 1.
+    const wedge = alternatives(getScenario('l1.b.flying-wedge')!, runWith(getScenario('l1.b.flying-wedge')!, 0))!;
+    assert.equal(wedge.stat, 'What the fine creates');
+    assert.deepEqual(
+      wedge.rows.map((r) => [r.input, r.value]),
+      [[0, 'Still a dilemma'], [0.5, 'Still a dilemma'], [1, 'Still a dilemma'], [1.5, 'A stag hunt'], [2, 'A stag hunt'], [2.5, 'Dilemma solved'], [3, 'Dilemma solved'], [3.5, 'Dilemma solved'], [4, 'Dilemma solved']],
+    );
+    // The resistant strain fades only when it spreads less than the susceptible one.
+    const strain = alternatives(getScenario('l7.c.resistant-strain')!, runWith(getScenario('l7.c.resistant-strain')!, 'same-drug'))!;
+    const resistant = Object.fromEntries(strain.rows.map((r) => [r.input, num(r.value)]));
+    assert.ok(resistant['same-drug'] > 50 && resistant['no-drugs'] < 10 && resistant['test-first'] < 10, JSON.stringify(resistant));
   });
 
   it('is off for multi-step games and allocations', () => {

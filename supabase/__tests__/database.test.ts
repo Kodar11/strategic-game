@@ -52,13 +52,13 @@ describe('Content seed', () => {
   it('imports the complete catalog and validates clean', async () => {
     const counts = Object.fromEntries((await db.query<{ entity: string; total: number }>('select * from content_admin.content_counts()')).rows.map((r) => [r.entity, Number(r.total)]));
     const seed = seedDocument() as Record<string, any[]>;
-    assert.equal(counts.lessons, 22);
-    assert.equal(counts.scenarios, 66);
+    assert.equal(counts.lessons, 23);
+    assert.equal(counts.scenarios, 69);
     assert.equal(counts.challenges, 15);
     assert.equal(counts.assessments, 7);
     assert.equal(counts.modules, seed.modules.length);
-    assert.equal(counts['curriculum specs'], 17);
-    assert.equal(counts.labs, 17);
+    assert.equal(counts['curriculum specs'], 18);
+    assert.equal(counts.labs, 18);
     assert.equal(counts['scenario options'], seed.scenarios.reduce((n, s) => n + s.predict.options.length, 0));
     assert.equal(counts['assessment items'], seed.assessments.reduce((n, a) => n + a.items.length, 0));
     assert.deepEqual((await db.query('select * from content_admin.validate_content()')).rows, []);
@@ -82,7 +82,7 @@ describe('Content seed', () => {
     const doc = structuredClone(seedDocument()) as Record<string, any[]>;
     doc.lessons[0].revision = 3;
     doc.lessons[0].title = 'Shipped from the repository';
-    doc.scenarios[0].revision = 2;
+    doc.scenarios[0].revision += 1;
     doc.scenarios[0].predict.options = doc.scenarios[0].predict.options.slice().reverse();
     const actions = await importContent(db, doc);
     assert.equal(actions.find((r) => r.entity === 'lesson' && r.id === 'cooperation-trap')!.action, 'updated');
@@ -93,7 +93,7 @@ describe('Content seed', () => {
     // Put the original back for the remaining tests.
     const restore = structuredClone(seedDocument()) as Record<string, any[]>;
     restore.lessons[0].revision = 4;
-    restore.scenarios[0].revision = 3;
+    restore.scenarios[0].revision += 2;
     await importContent(db, restore);
   });
 
@@ -101,8 +101,9 @@ describe('Content seed', () => {
     const fresh = await createDatabase({ seed: false });
     try {
       const results = await fresh.exec(readFileSync(new URL('../seed.sql', import.meta.url), 'utf8'));
-      assert.ok(results[0].rows.every((r) => r.action === 'inserted'), 'first run inserts everything');
-      assert.deepEqual(results[1].rows, [], 'validate_content reports no problems');
+      // results[0] retires replaced scenarios (none in a fresh database).
+      assert.ok(results[1].rows.every((r) => r.action === 'inserted'), 'first run inserts everything');
+      assert.deepEqual(results[2].rows, [], 'validate_content reports no problems');
       const doc = await as(fresh, null, (tx) => tx.query<{ d: unknown }>('select public.get_published_content() as d'));
       assert.deepStrictEqual(doc.rows[0].d, seedDocument(), 'seed.sql is in step with content.json (run npm run content:seed-sql)');
     } finally {
@@ -113,12 +114,34 @@ describe('Content seed', () => {
   it('refuses a document that is not a content document', async () => {
     await assert.rejects(importContent(db, { format: 'something-else' }), /Not a strategic-game-content document/);
   });
+
+  it('retires a replaced scenario to draft so its replacement can take the slot (2026-12-15 update)', async () => {
+    // As in the live database before the update: the old scenario published in slot B, the new one not yet there.
+    await db.query(`update public.content_scenarios set status = 'draft' where id = 'l1.b.flying-wedge'`);
+    await db.query(`insert into public.content_scenarios
+      select (jsonb_populate_record(s, '{"id": "l1.b.shared-project", "status": "published"}'::jsonb)).*
+      from public.content_scenarios s where s.id = 'l1.b.flying-wedge'`);
+    await db.query(`insert into public.content_scenario_options
+      select (jsonb_populate_record(o, '{"scenario_id": "l1.b.shared-project"}'::jsonb)).*
+      from public.content_scenario_options o where o.scenario_id = 'l1.b.flying-wedge'`);
+    // One published scenario per slot.
+    await assert.rejects(db.query(`update public.content_scenarios set status = 'published' where id = 'l1.b.flying-wedge'`), /duplicate key|unique/);
+    const retired = await db.query<{ n: number }>('select content_admin.retire_replaced_scenarios() as n');
+    assert.equal(retired.rows[0].n, 1);
+    assert.equal((await db.query<{ n: number }>('select content_admin.retire_replaced_scenarios() as n')).rows[0].n, 0, 'idempotent');
+    await db.query(`update public.content_scenarios set status = 'published' where id = 'l1.b.flying-wedge'`);
+    const scenarios = (await published()).scenarios as { id: string }[];
+    assert.ok(scenarios.some((s) => s.id === 'l1.b.flying-wedge') && !scenarios.some((s) => s.id === 'l1.b.shared-project'));
+    assert.deepEqual((await db.query('select * from content_admin.validate_content()')).rows, []);
+    // The retired row stays (learners' history references it) but is never served.
+    await db.query(`delete from public.content_scenarios where id = 'l1.b.shared-project'`);
+  });
 });
 
 describe('Content access', () => {
   it('lets anonymous and signed-in clients read published content, and nobody write it', async () => {
-    assert.equal(((await published(null)) as Record<string, unknown[]>).scenarios.length, 66);
-    assert.equal(((await published(ALICE)) as Record<string, unknown[]>).scenarios.length, 66);
+    assert.equal(((await published(null)) as Record<string, unknown[]>).scenarios.length, 69);
+    assert.equal(((await published(ALICE)) as Record<string, unknown[]>).scenarios.length, 69);
     assert.match((await failure(db, ALICE, `update public.content_lessons set title = 'x'`))!, /permission denied/);
     assert.match((await failure(db, null, `insert into public.content_goals (id, position, label) values ('none', 99, 'x')`))!, /permission denied/);
     assert.match((await failure(db, ALICE, `delete from public.content_scenario_options`))!, /permission denied/);
@@ -227,7 +250,7 @@ describe('Learner progress', () => {
 
   it('rejects malformed records as a whole batch (nothing half-applied)', async () => {
     const before = await progressOf(ALICE);
-    await assert.rejects(apply(ALICE, { lessonsCompleted: ['voting'], attempts: [attempt('l1.b.shared-project', 9, 1, { confidence: 9 })] }), /check constraint/);
+    await assert.rejects(apply(ALICE, { lessonsCompleted: ['voting'], attempts: [attempt('l1.b.flying-wedge', 9, 1, { confidence: 9 })] }), /check constraint/);
     assert.deepEqual(await progressOf(ALICE), before, 'the valid part of the failed batch was rolled back');
   });
 

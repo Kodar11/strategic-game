@@ -384,6 +384,53 @@ function populationResult(g: PopulationGame, x0: number, generations: number, na
   return { path, bars: marks.map((t) => ({ label: `Generation ${t}`, value: path[t], tone: 'blue' as const })), final: path[path.length - 1], nameA };
 }
 
+/**
+ * The resistant strain (adapted from McAdams, *Game-Changer*, File 6). Strains don't choose; the health authority
+ * chooses the treatment policy, and that changes which strain spreads. Numbers are this app's:
+ * - 60 % of carriers see a doctor. An untreated susceptible carrier infects 10 people per generation; a resistant one
+ *   infects 9 (resistance has a small cost). A working drug halves how many a treated carrier infects.
+ * - "Same drug for everyone": the first-line drug works on susceptible carriers only.
+ * - "Stop antibiotics": nobody is treated.
+ * - "Test first": a rapid test sends resistant carriers to a second-line drug, so both strains are treated.
+ * Each strain's spread rate is its fitness; shares follow the replicator dynamics of Lesson 7.
+ */
+export const RESISTANCE_POLICIES = [
+  { id: 'same-drug', label: 'Give everyone the usual first-line drug' },
+  { id: 'no-drugs', label: 'Stop prescribing antibiotics' },
+  { id: 'test-first', label: 'Test first, then give the drug that works' },
+] as const;
+export type ResistancePolicy = (typeof RESISTANCE_POLICIES)[number]['id'];
+export const RESISTANT_START = 0.1;
+export const RESISTANCE_GENERATIONS = 30;
+const SEE_DOCTOR = 0.6;
+
+function spread(base: number, treated: boolean): number {
+  return treated ? (1 - SEE_DOCTOR) * base + SEE_DOCTOR * (base / 2) : base;
+}
+
+/** Spread per carrier: [resistant, susceptible]. */
+export function resistanceFitness(policy: ResistancePolicy): [number, number] {
+  if (policy === 'no-drugs') return [spread(9, false), spread(10, false)];
+  if (policy === 'same-drug') return [spread(9, false), spread(10, true)];
+  return [spread(9, true), spread(10, true)];
+}
+
+export function resistanceGame(policy: ResistancePolicy): PopulationGame {
+  const [r, s] = resistanceFitness(policy);
+  return { names: ['Resistant', 'Susceptible'], payoff: [[r, r], [s, s]], background: 0 };
+}
+
+/** Share of patients who see a doctor and get a drug that works on their strain, at the start. */
+export function treatedShare(policy: ResistancePolicy): number {
+  if (policy === 'no-drugs') return 0;
+  if (policy === 'same-drug') return SEE_DOCTOR * (1 - RESISTANT_START);
+  return SEE_DOCTOR;
+}
+
+export function resistantAfter(policy: ResistancePolicy): number {
+  return simulatePopulation(resistanceGame(policy), RESISTANT_START, RESISTANCE_GENERATIONS)[RESISTANCE_GENERATIONS];
+}
+
 const L7: ScenarioEngine[] = [
   defineEngine({
     id: 'l7.a.hawk-dove',
@@ -423,6 +470,39 @@ const L7: ScenarioEngine[] = [
     }),
     solve: () => (longRunShare(DRIVING, 0.55) === 1 ? 'all-right' : 'other'),
   }),
+  defineEngine({
+    id: 'l7.c.resistant-strain',
+    version: 1,
+    play: choicePlay({ kind: 'choice', prompt: 'Which treatment policy does the health authority adopt?', options: RESISTANCE_POLICIES.map((p) => ({ id: p.id, label: p.label })), cta: `Run ${RESISTANCE_GENERATIONS} generations` }, (choice) => {
+      const policy = choice as ResistancePolicy;
+      const path = simulatePopulation(resistanceGame(policy), RESISTANT_START, RESISTANCE_GENERATIONS);
+      const final = path[RESISTANCE_GENERATIONS];
+      const [r, s] = resistanceFitness(policy);
+      const marks = [0, 5, 10, 20, RESISTANCE_GENERATIONS];
+      return {
+        headline: final > RESISTANT_START ? `Resistance spreads: ${pct(final, 1)} of cases after ${RESISTANCE_GENERATIONS} generations.` : `Resistance fades: ${pct(final, 1)} of cases after ${RESISTANCE_GENERATIONS} generations.`,
+        stats: [
+          { label: `Resistant after ${RESISTANCE_GENERATIONS}`, value: pct(final, 1), tone: 'blue' },
+          { label: 'Patients given a working drug', value: pct(treatedShare(policy)), tone: 'amber' },
+        ],
+        lines: [
+          `Each resistant carrier passes it on to ${fmt(r, 1)} people; each susceptible carrier to ${fmt(s, 1)}. The strain that spreads more grows its share.`,
+          policy === 'same-drug'
+            ? 'The usual drug slows only the susceptible strain, so the policy itself hands the resistant strain its advantage.'
+            : policy === 'no-drugs'
+              ? 'With no drugs, resistance only carries its cost, so it fades — but no patient is treated at all.'
+              : 'Testing first means the resistant strain is treated too. Its small cost now decides the race, and it loses.',
+        ],
+        bars: marks.map((t) => ({ label: `Generation ${t}`, value: path[t], tone: 'blue' as const })),
+      };
+    }),
+    solve: () => {
+      const fades = RESISTANCE_POLICIES.filter((p) => resistantAfter(p.id) < RESISTANT_START);
+      const best = fades.reduce<(typeof fades)[number] | null>((a, p) => (!a || treatedShare(p.id) > treatedShare(a.id) ? p : a), null);
+      return best?.id ?? 'none';
+    },
+  }),
+  // Retired 2026-12-15 (replaced by l7.c.resistant-strain). Kept so content published before the change still loads.
   defineEngine({
     id: 'l7.c.rare-invader',
     version: 1,

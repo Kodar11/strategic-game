@@ -201,6 +201,46 @@
       "voice": "en-IN-Chirp3-HD-Sadaltager",
       "bytes": 18240
     },
+    "change-the-game.concept.line": {
+      "hash": "dd883b632ab35565",
+      "voice": "en-IN-Chirp3-HD-Sadaltager",
+      "bytes": 45120
+    },
+    "change-the-game.done.takeaway": {
+      "hash": "b74098dfc08305a6",
+      "voice": "en-IN-Chirp3-HD-Sadaltager",
+      "bytes": 45600
+    },
+    "change-the-game.intro.heading": {
+      "hash": "d951820c0e484b3a",
+      "voice": "en-IN-Chirp3-HD-Sadaltager",
+      "bytes": 40032
+    },
+    "change-the-game.intro.line-1": {
+      "hash": "ddd48db7e4717feb",
+      "voice": "en-IN-Chirp3-HD-Sadaltager",
+      "bytes": 30432
+    },
+    "change-the-game.intro.line-2": {
+      "hash": "4666ba49539aceee",
+      "voice": "en-IN-Chirp3-HD-Umbriel",
+      "bytes": 15552
+    },
+    "change-the-game.transfer.solo": {
+      "hash": "dbdd2ad55d92bc39",
+      "voice": "en-IN-Chirp3-HD-Sadaltager",
+      "bytes": 29952
+    },
+    "change-the-game.transfer.speech": {
+      "hash": "4222fd0dc8766ded",
+      "voice": "en-IN-Chirp3-HD-Sadaltager",
+      "bytes": 25632
+    },
+    "change-the-game.transfer.visible": {
+      "hash": "2d31d53eb6818168",
+      "voice": "en-IN-Chirp3-HD-Sadaltager",
+      "bytes": 29952
+    },
     "coalitions.concept.line": {
       "hash": "6f791f40e5bfb5e8",
       "voice": "en-IN-Chirp3-HD-Sadaltager",
@@ -1287,9 +1327,9 @@
       "bytes": 8544
     },
     "evolution.transfer.fade": {
-      "hash": "94830cec19b0c4e9",
+      "hash": "36041edaf80b8e83",
       "voice": "en-IN-Chirp3-HD-Sadaltager",
-      "bytes": 30912
+      "bytes": 29952
     },
     "evolution.transfer.half": {
       "hash": "11b9a22720e64e0c",

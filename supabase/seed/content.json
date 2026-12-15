@@ -825,6 +825,41 @@
       },
       "lesson": "strategic-practice",
       "revision": 1
+    },
+    {
+      "lesson": "change-the-game",
+      "revision": 1,
+      "spec": {
+        "kind": "param",
+        "prompt": "One dilemma, three levers. Fine the cheater, give the relationship a future, and decide how fast cheating is noticed. Which settings make cooperating the best move?",
+        "sliders": [
+          {
+            "id": "fine",
+            "label": "Fine for cheating",
+            "min": 0,
+            "max": 3,
+            "step": 0.5,
+            "initial": 0
+          },
+          {
+            "id": "meet",
+            "label": "Chance of another round",
+            "min": 0,
+            "max": 90,
+            "step": 10,
+            "initial": 0,
+            "unit": "%"
+          },
+          {
+            "id": "delay",
+            "label": "Rounds before cheating is noticed",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "initial": 0
+          }
+        ]
+      }
     }
   ],
   "goals": [
@@ -1180,6 +1215,19 @@
       "position": 21,
       "revision": 1,
       "description": "Unfamiliar situations. No hints about which idea applies."
+    },
+    {
+      "id": "change-the-game",
+      "position": 22,
+      "number": 23,
+      "module": "m6",
+      "title": "Change the Game",
+      "concept": "Game design",
+      "description": "When the game is broken, stop playing it better. Change the rules.",
+      "minutes": 10,
+      "scene": "policy",
+      "accent": "amber",
+      "revision": 1
     }
   ],
   "modules": [
@@ -1304,7 +1352,8 @@
       },
       "explain": [
         "Each suspect compares their own sentence across the other’s two possible answers. Confessing is shorter in both cases, so it is a dominant strategy.",
-        "When both follow that logic they get 5 years each — worse for both than staying silent (1 year each). Individually sensible choices produce a collectively worse outcome."
+        "When both follow that logic they get 5 years each — worse for both than staying silent (1 year each). Individually sensible choices produce a collectively worse outcome.",
+        "Real case: the interrogator built this trap on purpose. Competition authorities use the same idea to break up price-fixing cartels; Lesson 23 shows how."
       ],
       "predict": {
         "basis": "calculable",
@@ -1333,69 +1382,124 @@
       },
       "purpose": "The classic Prisoner’s Dilemma: the same trap as the price war, in its original story.",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "A choice can be best for each person and still leave everyone worse off. That gap between individual and collective incentives is the trap."
     },
     {
-      "id": "l1.b.shared-project",
-      "slot": "B",
-      "rules": [
-        "You choose 0–10 hours. Nina has already chosen hers.",
-        "Your points = hours you keep + 0.75 × (your hours + Nina’s hours).",
-        "Nina’s points are worked out the same way."
-      ],
-      "setup": "You and Nina share a project. Each of you has 10 free hours this week. Every hour either of you puts in earns the project 1.5 points, shared equally — so 0.75 points to each of you. Every hour you keep is worth 1 point to you.",
-      "skill": "incentives",
-      "title": "How many hours?",
-      "formal": {
-        "source": "original",
-        "timing": "Simultaneous: Nina’s hours are fixed but hidden until you choose.",
-        "actions": "Hours contributed, a whole number from 0 to 10.",
-        "payoffs": "(10 − own hours) + 0.75 × total hours.",
-        "players": "You and Nina.",
-        "opponent": "Nina contributes 5 hours (a fixed choice, revealed afterwards).",
-        "solution": "Dominant strategy: each hour you give costs you 1 and returns only 0.75 to you.",
-        "sourceNote": "A two-person linear public-goods game designed for this app.",
-        "information": "You know the payoff rule; you don’t know Nina’s hours."
-      },
+      "id": "l1.b.flying-wedge",
       "lesson": "cooperation-trap",
-      "explain": [
-        "Each hour you contribute raises the pair’s total by 0.5 (1.5 project points minus the 1 hour lost), but lowers your own score by 0.25. The best amount for you is 0 whatever Nina does, while the best amount for the pair is 10 each.",
-        "Turning a yes/no choice into “how much” doesn’t remove the trap: the incentive at the margin — every single hour — still points towards giving less."
-      ],
-      "predict": {
-        "basis": "calculable",
-        "options": [
-          {
-            "id": "0",
-            "label": "0 hours",
-            "verdict": "match",
-            "feedback": "Each hour you give costs you 1 point and brings back 0.75 — a loss of 0.25 per hour, whatever Nina does."
-          },
-          {
-            "id": "match",
-            "label": "The same as Nina",
-            "verdict": "misconception",
-            "feedback": "Nina’s hours add the same 0.75 per hour to your points whatever you do. They don’t change what your own hours are worth to you."
-          },
-          {
-            "id": "10",
-            "label": "10 hours — more hours, more points",
-            "verdict": "misconception",
-            "feedback": "More hours means more points for the pair, but each of your hours returns only 0.75 to you for the 1 it costs."
-          }
-        ],
-        "question": "How many hours give you the most points, if you only count your own points?",
-        "modelAnswer": "0 hours — whatever Nina does."
-      },
-      "purpose": "The choice is no longer yes/no: you decide how much to contribute.",
-      "speaker": {
-        "line": "I’ve already decided how many hours I’m putting in. I’m not telling you yet!",
-        "character": "nina"
-      },
+      "slot": "B",
       "version": 1,
       "revision": 1,
-      "takeaway": "Look at what one more unit of effort is worth to you versus to the group. When they point in opposite directions, expect under-contribution."
+      "title": "The flying wedge",
+      "purpose": "Same trap, but now you set the rules: change the payoffs instead of the players.",
+      "setup": "In the 1890s, college football teams discovered the flying wedge: players locked arms and charged in a V. It wins ground against a team that plays clean, but when both teams use it, both lose players to injury. You run the league. You can’t make teams play nicely, but you can fine every wedge play.",
+      "speaker": {
+        "character": "sen",
+        "line": "Telling teams to play nicely never worked. Changing what each play pays did."
+      },
+      "rules": [
+        "The table shows each team’s payoff per game before any fine (yours first).",
+        "You set a fine from 0 to 4 points. A team that uses the wedge loses that many points.",
+        "Each team then picks whichever play pays it more against each possible choice of the other."
+      ],
+      "formal": {
+        "players": "Two teams, and you, the league, who set the rule.",
+        "actions": "Each team: clean play or the wedge. You: a fine from 0 to 4 in steps of 0.5.",
+        "timing": "You set the fine first; then the teams choose at the same time.",
+        "information": "Both teams know the fine and the payoffs.",
+        "payoffs": "Before the fine: both clean 3, 3; wedge against clean 4, 0; both wedge 2, 2. The fine is taken from each team that uses the wedge.",
+        "opponent": "Both teams play a dominant strategy when there is one. When the fine creates two stable outcomes, both are shown.",
+        "solution": "Clean is dominant when 3 > 4 − f and 0 > 2 − f, so for f > 2. For 1 < f ≤ 2 the game is a stag hunt; for f ≤ 1 it stays a Prisoner’s Dilemma.",
+        "source": "adapted",
+        "sourceNote": "After the flying-wedge episode in early American college football, as told in D. McAdams, Game-Changer (2014), ch. 2. The payoffs are this app’s."
+      },
+      "visual": {
+        "kind": "matrix",
+        "game": {
+          "rows": [
+            "clean",
+            "wedge"
+          ],
+          "cols": [
+            "clean",
+            "wedge"
+          ],
+          "payoffs": [
+            [
+              [
+                3,
+                3
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                0
+              ],
+              [
+                2,
+                2
+              ]
+            ]
+          ]
+        },
+        "rowName": "You",
+        "colName": "Rival",
+        "rowLabels": {
+          "clean": "Play clean",
+          "wedge": "Use the wedge"
+        },
+        "colLabels": {
+          "clean": "Play clean",
+          "wedge": "Use the wedge"
+        }
+      },
+      "predict": {
+        "question": "What is the smallest fine that makes both teams play clean, whatever the other does?",
+        "basis": "calculable",
+        "modelAnswer": "2.5: anything above 2.",
+        "options": [
+          {
+            "id": "0.5",
+            "label": "Any fine at all, even 0.5",
+            "verdict": "misconception",
+            "feedback": "At 0.5 the wedge still pays 3.5 against a clean team (more than 3) and 1.5 against a wedge team (more than 0). Nothing changes."
+          },
+          {
+            "id": "1.5",
+            "label": "Just over 1, so the wedge no longer beats clean play",
+            "verdict": "defensible",
+            "feedback": "Above 1, clean play beats the wedge against a clean rival. But against a wedge rival the wedge still pays more until the fine passes 2. You get a stag hunt, not a solution."
+          },
+          {
+            "id": "2.5",
+            "label": "More than 2: on this scale, 2.5",
+            "verdict": "match",
+            "feedback": "Clean must beat the wedge in both columns: 3 > 4 − f needs f > 1, and 0 > 2 − f needs f > 2. The smallest such fine here is 2.5."
+          },
+          {
+            "id": "4",
+            "label": "4: it must cancel everything the wedge gains",
+            "verdict": "misconception",
+            "feedback": "The fine only has to tip both comparisons, not cancel every point the wedge earns. 2.5 already does it."
+          }
+        ]
+      },
+      "explain": [
+        "The fine doesn’t ask teams to be nicer. It changes what each play pays, and that changes the best reply. Clean play has to win both comparisons: against a clean rival (3 > 4 − f) and against a wedge rival (0 > 2 − f).",
+        "A half-strength fine (above 1 but not above 2) fixes only the first comparison. Each team then wants to match the other: the dilemma becomes a stag hunt (Lesson 4).",
+        "Real case: in 1905, after a season of deaths and injuries, the US president called college leaders to the White House to demand reform. New rules followed, and the body that became the NCAA. They changed the game, not the players."
+      ],
+      "takeaway": "When a dilemma traps everyone, change the payoffs. A rule works when it flips the best reply in every case, and once it works, nobody has to pay it.",
+      "skill": "incentives",
+      "explore": {
+        "stat": "What the fine creates"
+      }
     },
     {
       "id": "l1.c.community-fund",
@@ -1536,7 +1640,8 @@
       },
       "explain": [
         "To test for dominance, compare one action with another column by column. Radio beats flyers (5 > 4, 7 > 6) and beats no advertising (5 > 3, 7 > 5) in every column, so it is strictly dominant.",
-        "The rival faces the same test: radio pays it 5, 6 or 7 depending on your row, flyers only 3, 4 or 5 — so radio is dominant for the rival too."
+        "The rival faces the same test: radio pays it 5, 6 or 7 depending on your row, flyers only 3, 4 or 5 — so radio is dominant for the rival too.",
+        "Real case: in 1943 a Japanese convoy had to cross the Bismarck Sea by a northern or a southern route, while US aircraft chose where to search. The northern route was never worse for the convoy, whatever the search, and searching north was the best reply to it. Both sides chose north."
       ],
       "predict": {
         "basis": "calculable",
@@ -1565,7 +1670,7 @@
       },
       "purpose": "Spot an action that beats every alternative against every rival choice.",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "If one action is better against every possible choice of the other side, you don’t need to predict them at all."
     },
     {
@@ -2575,7 +2680,8 @@
       },
       "explain": [
         "Matching Pennies has no pure equilibrium: whatever you are known to favour, the other side plays the opposite. The only stable plan is to make each side equally likely, so your opponent’s choice can’t matter.",
-        "A mixed strategy is a probability, not a pattern. “Alternate” has the right proportions but is perfectly predictable round by round."
+        "A mixed strategy is a probability, not a pattern. “Alternate” has the right proportions but is perfectly predictable round by round.",
+        "Real case: male side-blotched lizards play rock-paper-scissors. Orange-throated males beat blue-throated ones, blue beat yellow, and yellow beat orange. No type wins for good, so their shares cycle from year to year."
       ],
       "predict": {
         "basis": "calculable",
@@ -2608,7 +2714,7 @@
         "character": "maya"
       },
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "Against someone who profits from reading you, make your choice genuinely unpredictable — in the right proportions."
     },
     {
@@ -3162,71 +3268,69 @@
       "takeaway": "Conventions get locked in by history: the payoffs say a convention will form, not which one."
     },
     {
-      "id": "l7.c.rare-invader",
-      "slot": "C",
-      "rules": [
-        "Ten-round totals: Reciprocator–Reciprocator 30 each; Defector–Defector 10 each.",
-        "Reciprocator–Defector: the Reciprocator gets 9, the Defector 14.",
-        "Partners are matched at random; the better-earning type grows."
-      ],
-      "setup": "A population of Defectors plays 10-round partnerships. Reciprocators cooperate first and then copy their partner’s last move. You decide how large a group of Reciprocators arrives.",
-      "skill": "uncertainty",
-      "title": "Can a small group spread?",
-      "formal": {
-        "source": "adapted",
-        "timing": "Random matching for 10-round Prisoner’s Dilemmas each generation.",
-        "actions": "Inherited strategy.",
-        "payoffs": "Axelrod stage payoffs (5, 3, 1, 0) summed over 10 rounds.",
-        "players": "A large population: residents (Defectors) and invaders (Reciprocators).",
-        "solution": "Both pure populations are ESS. Reciprocators spread only if they start above 1/17 ≈ 5.9%.",
-        "sourceNote": "Invasion analysis in the spirit of Axelrod & Hamilton (1981); payoffs computed from 10 rounds.",
-        "information": "Not applicable."
-      },
+      "id": "l7.c.resistant-strain",
       "lesson": "evolution",
-      "explain": [
-        "A strategy is evolutionarily stable if a small group of alternatives can’t do better against the population. Rare Reciprocators mostly meet Defectors and earn 9 instead of 10, so they fade.",
-        "Above about 5.9% they meet each other often enough that cooperation’s 30 outweighs the losses. Arriving together — in a cluster — is what lets cooperation take hold."
-      ],
-      "explore": {
-        "stat": "After 40",
-        "values": [
-          2,
-          5,
-          6,
-          7,
-          10,
-          20
-        ]
-      },
-      "predict": {
-        "basis": "calculable",
-        "options": [
-          {
-            "id": "no",
-            "label": "No — they’re too rare to find each other",
-            "verdict": "match",
-            "feedback": "At 2%, a Reciprocator earns about 9.4 and a Defector about 10.1. The invaders shrink. They need to start above about 5.9%."
-          },
-          {
-            "id": "yes",
-            "label": "Yes — cooperation pays 30 vs 10",
-            "verdict": "misconception",
-            "feedback": "30 is what they earn with each other, but at 2% almost every partner is a Defector, against whom they earn 9."
-          },
-          {
-            "id": "any",
-            "label": "Yes, any group will eventually take over",
-            "verdict": "misconception",
-            "feedback": "The Defector population resists small invasions: it is evolutionarily stable."
-          }
-        ],
-        "question": "Can a 2% group of Reciprocators spread among Defectors?",
-        "modelAnswer": "No — when rare, they mostly meet Defectors and earn less."
-      },
-      "purpose": "Test stability directly: introduce a few mutants and see if they grow.",
+      "slot": "C",
       "version": 1,
       "revision": 1,
-      "takeaway": "Ask not only “is this strategy good?” but “does it do better than the residents when it is rare?”"
+      "title": "The resistant strain",
+      "purpose": "Same population model, but you control the environment: change the game and watch a different strategy win.",
+      "setup": "An infection comes in two strains. The resistant strain shrugs off the usual first-line drug but pays a small price for it: it spreads a little less. Today 10% of cases are resistant. You set the treatment policy. The strains don’t choose anything: whichever spreads more grows.",
+      "speaker": {
+        "character": "meera",
+        "line": "The bacteria aren’t trying anything. The rules we set decide which one wins."
+      },
+      "rules": [
+        "60% of carriers see a doctor. An untreated carrier infects 10 people (susceptible strain) or 9 (resistant strain).",
+        "A drug that works halves how many people a treated carrier infects.",
+        "The usual drug works only on the susceptible strain. With a rapid test first, resistant cases get a second-line drug that works on them.",
+        "Each generation, a strain’s share grows in proportion to how many people it infects (the population model from this lesson)."
+      ],
+      "formal": {
+        "players": "Two strains in one population of cases. You set the policy.",
+        "actions": "Your policy: the usual drug for everyone, no antibiotics, or test first.",
+        "timing": "The policy is fixed; the strains’ shares then change over 30 generations.",
+        "information": "You know how far each strain spreads under each policy.",
+        "payoffs": "People infected per carrier (resistant, susceptible): usual drug 9, 7; no antibiotics 9, 10; test first 6.3, 7.",
+        "solution": "Resistance fades whenever it spreads less than the susceptible strain: with no antibiotics or with test-first. Only test-first also treats patients (60% get a drug that works).",
+        "source": "adapted",
+        "sourceNote": "After the antibiotic-resistance case in D. McAdams, Game-Changer (2014), File 6. The spread rates are this app’s simplified model, not medical data."
+      },
+      "predict": {
+        "question": "Which policy makes the resistant strain fade while patients still get a drug that works?",
+        "basis": "calculable",
+        "modelAnswer": "Test first, then give the drug that works.",
+        "options": [
+          {
+            "id": "test-first",
+            "label": "Test first, then give the drug that works",
+            "verdict": "match",
+            "feedback": "The resistant strain is treated too, so it infects 6.3 people against the susceptible strain’s 7 and fades. And 60% of patients get a drug that works."
+          },
+          {
+            "id": "no-drugs",
+            "label": "Stop prescribing antibiotics",
+            "verdict": "defensible",
+            "feedback": "Resistance does fade (9 against 10), but no patient is treated. The question asks for a policy that still treats people."
+          },
+          {
+            "id": "same-drug",
+            "label": "Give everyone the usual first-line drug",
+            "verdict": "misconception",
+            "feedback": "The usual drug slows only the susceptible strain: 7 against the resistant strain’s 9. Resistance takes over."
+          }
+        ]
+      },
+      "explain": [
+        "Nobody can persuade bacteria. But the treatment policy decides what each strain’s “strategy” earns. Give everyone the same drug and you hand the resistant strain its advantage.",
+        "Testing first treats both strains, so resistance carries only its cost, and loses. Stopping antibiotics also makes it fade, but leaves every patient untreated.",
+        "Real case: rapid genetic tests can now show within hours which drugs will work on an infection such as tuberculosis. Hospitals that test, isolate and trace resistant cases have pushed some superbugs back, a strategy that works best while resistance is still rare."
+      ],
+      "takeaway": "In an evolving population you can’t change the players, but you can change what each strategy earns. Change the environment, and you change who wins.",
+      "skill": "incentives",
+      "explore": {
+        "stat": "Resistant after 30"
+      }
     },
     {
       "id": "l8.a.stackelberg",
@@ -3648,7 +3752,8 @@
       },
       "explain": [
         "A threat is credible only if carrying it out is in the threatener’s interest when the time comes. Rohan’s fight pays him 2; sharing pays 5. Once you’re in, he won’t fight.",
-        "Backward induction exposes the empty threat: solve Rohan’s choice first, then yours. Entering earns 4 > 0."
+        "Backward induction exposes the empty threat: solve Rohan’s choice first, then yours. Entering earns 4 > 0.",
+        "Real case: when Microsoft weighed launching the Xbox against Sony’s PlayStation 2, a Sony threat of a price war mattered only if fighting would really pay Sony once the Xbox was on the shelves."
       ],
       "predict": {
         "basis": "calculable",
@@ -3681,7 +3786,7 @@
         "character": "rohan"
       },
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "Judge a threat by what it would cost the person to carry it out — not by how loudly it’s made."
     },
     {
@@ -4024,7 +4129,8 @@
       "lesson": "incentive-shift",
       "explain": [
         "Because effort is hidden, you can’t pay for it directly. You pay for something you can see — revenue — that is linked to effort. The commission must make the extra expected pay from effort cover its cost: rate × 32 ≥ 8.",
-        "This is moral hazard: a hidden action. It differs from hidden types (Lessons 15–18), where the problem is what someone is, not what they do."
+        "This is moral hazard: a hidden action. It differs from hidden types (Lessons 15–18), where the problem is what someone is, not what they do.",
+        "Real case: a study of about 100,000 Chicago home sales found that estate agents sold their own homes for about 3.7% more, after about 9.5 more days on the market. On a client’s home, an agent keeps only a small share of any extra price, so waiting for it doesn’t pay them."
       ],
       "explore": {
         "stat": "Your expected profit",
@@ -4071,7 +4177,7 @@
       },
       "purpose": "From rules between rivals to a contract with someone whose effort you can’t see.",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "When you can’t see effort, reward an observable outcome tied to it — just enough to make effort pay, and no more."
     },
     {
@@ -4200,7 +4306,8 @@
       },
       "explain": [
         "A measure becomes a target, and the agent optimises the target. Paying per call (or per quick call) rewards closing, not solving, so the agent rushes.",
-        "Measuring the goal itself is slower and costlier (checking a week later), but it lines up the agent’s incentive with what you actually want."
+        "Measuring the goal itself is slower and costlier (checking a week later), but it lines up the agent’s incentive with what you actually want.",
+        "Real case: hospitals that pay doctors on patient-satisfaction scores have found them under pressure to please patients rather than treat them well. The measured target pulled away from the real goal."
       ],
       "predict": {
         "basis": "calculable",
@@ -4229,7 +4336,7 @@
       },
       "purpose": "A different workplace: what you measure can become what people do instead of the goal.",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "Before rewarding a metric, ask how someone could raise it without delivering what you want — they probably will."
     },
     {
@@ -4616,7 +4723,8 @@
       "lesson": "repeated-cooperation",
       "explain": [
         "In a one-shot Prisoner’s Dilemma defection dominates. Repetition changes that only through the future: defecting today costs you the cooperation you would have had tomorrow.",
-        "Repetition alone doesn’t guarantee cooperation. It needs a partner whose future behaviour responds to yours, and a future that is likely enough to matter."
+        "Repetition alone doesn’t guarantee cooperation. It needs a partner whose future behaviour responds to yours, and a future that is likely enough to matter.",
+        "Real case: an economist took the same car to 40 garages. Where he said he was moving away, the inspection cost $59.75 on average; where he said he would be back, $37.70. The shadow of the future, measured."
       ],
       "predict": {
         "basis": "calculable",
@@ -4645,7 +4753,7 @@
       },
       "purpose": "The Prisoner’s Dilemma again — but now the relationship might continue.",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "Ongoing relationships can make cooperation pay — when today’s choices change tomorrow’s, and tomorrow is likely enough."
     },
     {
@@ -5729,7 +5837,8 @@
       "lesson": "market-quality",
       "explain": [
         "Raising the price attracts better cars, but it attracts the worse ones first. Because owners know quality and buyers don’t, the average car on offer is always worse than the price suggests — so buyers offer little, and good cars leave the market.",
-        "This is adverse selection: hidden information changes who participates. Signals, warranties, inspections and reputation exist largely to fight it."
+        "This is adverse selection: hidden information changes who participates. Signals, warranties, inspections and reputation exist largely to fight it.",
+        "Real case: vehicle-history reports and maker-certified used cars are two answers to this market. One adds information; the other adds a guarantee."
       ],
       "explore": {
         "stat": "Expected surplus",
@@ -5762,7 +5871,7 @@
       },
       "purpose": "Hidden quality at market scale: who stays in the market when buyers can’t tell good from bad?",
       "version": 1,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "When one side knows quality and the other doesn’t, ask who is still willing to trade at the price — the answer may be mostly lemons."
     },
     {
@@ -6411,7 +6520,8 @@
       "lesson": "brinkmanship",
       "explain": [
         "A point of no return can win a standoff by removing your option to back down — but it also removes your ability to avoid disaster if the other side did the same.",
-        "Commitment is powerful only when the other side can see it in time and still has room to respond."
+        "Commitment is powerful only when the other side can see it in time and still has room to respond.",
+        "Real case: in 1519 Cortés sank his ships so his soldiers couldn’t turn back, but kept one, so anyone who wanted to leave had to say so in front of everyone. The older story of Tariq ibn Ziyad burning his ships is probably a legend."
       ],
       "predict": {
         "basis": "calculable",
@@ -6440,65 +6550,65 @@
       },
       "purpose": "Transfer: commit irreversibly to win a standoff — unless the other side already has.",
       "version": 2,
-      "revision": 1,
+      "revision": 2,
       "takeaway": "Before burning bridges, ask whether the other side might already have burned theirs."
     },
     {
-      "id": "l22.a.startup-launch",
-      "slot": "A",
-      "rules": [
-        "Step 1: choose the model that fits.",
-        "Step 2: decide to launch now or wait.",
-        "The rival sees your choice, then picks its best reply."
-      ],
-      "setup": "Your startup and a larger rival are both ready to launch in a new market. Whoever launches first is visible to the other immediately: the rival’s team watches app-store releases daily and can launch within days. Estimated payoffs (you, rival): both launch now 1, 3; you now, rival waits 6, 4; you wait, rival launches 2, 6; both wait 3, 3.",
-      "skill": "anticipating",
-      "title": "The launch decision",
-      "formal": {
-        "source": "original",
-        "timing": "Sequential: the rival observes your choice.",
-        "actions": "Launch now or wait (each).",
-        "payoffs": "As stated (you first).",
-        "players": "You and the rival.",
-        "opponent": "The rival best-replies to the move it sees.",
-        "solution": "Backward induction: launch now; the rival waits (6, 4).",
-        "sourceNote": "Designed for this app.",
-        "information": "Perfect information about moves; payoffs are your team’s estimates."
-      },
+      "id": "l22.a.rental-listings",
       "lesson": "strategic-practice",
-      "explain": [
-        "The decisive fact wasn’t in the payoffs but in the timing: the rival can see your move. That makes this sequential, and backward induction picks out the equilibrium in which you lead.",
-        "What could change the recommendation: if the rival couldn’t see your launch in time, it would be a simultaneous game with two equilibria; if your payoff estimates are off, the rival’s reply could flip."
-      ],
-      "predict": {
-        "basis": "calculable",
-        "options": [
-          {
-            "id": "wait",
-            "label": "Wait",
-            "verdict": "match",
-            "feedback": "Against your launch, launching too gives the rival 3 and waiting 4. It waits."
-          },
-          {
-            "id": "now",
-            "label": "Launch too — it’s bigger",
-            "verdict": "misconception",
-            "feedback": "Being bigger doesn’t change its payoffs: after your launch, waiting pays it 4, launching 3."
-          },
-          {
-            "id": "unknown",
-            "label": "Impossible to say",
-            "verdict": "defensible",
-            "feedback": "Estimates can be wrong — but on the numbers given, the rival’s best reply is clear."
-          }
-        ],
-        "question": "If you launch now, what will the rival do?",
-        "modelAnswer": "Wait: 4 beats 3 for the rival."
-      },
-      "purpose": "An unfamiliar business problem. First decide what kind of game it is.",
+      "slot": "A",
       "version": 1,
       "revision": 1,
-      "takeaway": "Start by asking who moves when and who sees what. The model follows from the facts, not from the labels."
+      "title": "The rental listings",
+      "purpose": "An unfamiliar problem: first work out what is causing it, then change the rule that causes it.",
+      "setup": "You run a holiday-rental website. Guests complain that some listings are exaggerated: “two minutes from the beach” turns out to be twenty. An honest host earns 100 a stay. Exaggerating saves a host 30 on upkeep, and guests notice on arrival 80% of the time. Today, guests pay in full when they book.",
+      "rules": [
+        "Step 1: say what is really causing the problem.",
+        "Step 2: bring in one rule.",
+        "Hosts then pick whichever listing, honest or exaggerated, leaves them more."
+      ],
+      "formal": {
+        "players": "You (the website) and the hosts. Guests react to what they find.",
+        "actions": "Your rule: payment at booking (as now), payment 24 hours after check-in, star ratings, or a ban on new hosts. Hosts: an honest or an exaggerated listing.",
+        "timing": "You set the rule; hosts list; guests book, arrive and, if the rule allows, cancel.",
+        "information": "Guests can’t check a listing before they arrive.",
+        "payoffs": "Honest host: 100. Exaggerating host: 130 if paid at booking; 130 × 20% = 26 if payment waits until after check-in; 130 − 0.8 × 25 = 110 with ratings (a bad review costs 25 of future bookings); 130 if new hosts are banned.",
+        "solution": "Only paying after check-in makes exaggerating pay less than honesty (26 < 100). Moving the payment changes who moves first.",
+        "source": "adapted",
+        "sourceNote": "After the holiday-rental fraud case in D. McAdams, Game-Changer (2014), ch. 1. The numbers are this app’s."
+      },
+      "predict": {
+        "question": "Which single rule removes a host’s reason to exaggerate?",
+        "basis": "calculable",
+        "modelAnswer": "Release the payment after check-in.",
+        "options": [
+          {
+            "id": "pay-after",
+            "label": "Release the payment 24 hours after check-in",
+            "verdict": "match",
+            "feedback": "Guests now check before the host is paid. 80% of exaggerated listings are cancelled, so exaggerating keeps 26 against 100 for honesty."
+          },
+          {
+            "id": "ratings",
+            "label": "Add star ratings for hosts",
+            "verdict": "defensible",
+            "feedback": "Ratings help, but a bad review costs only 25 of future bookings, less than the 30 saved now. Ratings work only when the future is worth more than today’s gain."
+          },
+          {
+            "id": "ban-new",
+            "label": "Ban new hosts from listing",
+            "verdict": "misconception",
+            "feedback": "Established hosts can exaggerate exactly as before, and honest newcomers are shut out."
+          }
+        ]
+      },
+      "explain": [
+        "The trouble wasn’t greedy hosts or missing reviews. It was the order of moves: guests paid before they could check, so a misleading listing cost the host nothing.",
+        "Releasing the payment after check-in lets the guest check first. The same hosts, with the same motives, now list honestly: the game changed, not the players.",
+        "Real case: one large rental platform holds a guest’s payment until about a day after check-in for exactly this reason."
+      ],
+      "takeaway": "Before blaming the players, look at the order of moves. Letting the side that could be cheated check first can remove the reason to cheat.",
+      "skill": "incentives"
     },
     {
       "id": "l22.b.team-crisis",
@@ -6616,6 +6726,277 @@
       "version": 1,
       "revision": 1,
       "takeaway": "Name the features that matter — who knows what, who moves when, what delay costs — and the right model, and the right move, follow."
+    },
+    {
+      "id": "l23.a.fish-counters",
+      "lesson": "change-the-game",
+      "slot": "A",
+      "version": 1,
+      "revision": 1,
+      "title": "The fish counters",
+      "purpose": "Learn the mechanism: when information is the problem, change who sees it.",
+      "setup": "Four boats fish one bay. Scientists set next year’s catch limit from this year’s count, so a wrong count means a wrong limit. The limit is 10 fish a boat, and boats report their own catch. The same reports are used to fine anyone over the limit. This season every boat really lands 12.",
+      "speaker": {
+        "character": "meera",
+        "line": "Everyone says the boats are lying. I think the rules make lying the sensible thing to do."
+      },
+      "rules": [
+        "You make one change before the season.",
+        "Bigger fine: reports still decide who is fined.",
+        "Sonar: scientists count fish in the water and ignore the reports (costs 6 a year).",
+        "Independent counter: reports go to a counter that never passes them to the enforcers. It publishes totals and makes surprise checks where numbers look odd (costs 2 a year).",
+        "Each boat reports whatever costs it least."
+      ],
+      "formal": {
+        "players": "Four boats, the scientists, and you.",
+        "actions": "One change: a bigger fine, a sonar count, or an independent counter.",
+        "timing": "You decide before the season; boats fish, then report.",
+        "information": "Only each boat knows its true catch. Sonar sees the stock but misses about 3 fish.",
+        "payoffs": "Counting error: the gap between the true catch (48) and the count, as a share of 48. Yearly cost: fines office 1, counter 2, sonar 6.",
+        "solution": "With the independent counter, the truth costs a boat nothing, so reports are honest: error 2%. Sonar: 6%. Bigger fine: every boat reports 10, error 17%.",
+        "source": "adapted",
+        "sourceNote": "After the Newfoundland cod collapse and the separate monitoring agency proposed in D. McAdams, Game-Changer (2014), File 2. The numbers are this app’s."
+      },
+      "predict": {
+        "question": "Which change gives the scientists the most accurate count?",
+        "basis": "calculable",
+        "modelAnswer": "The independent counter.",
+        "options": [
+          {
+            "id": "independent",
+            "label": "The independent counter",
+            "verdict": "match",
+            "feedback": "Once a report can’t be used against the boat that files it, under-reporting gains nothing. The count is off by about 1 fish in 48."
+          },
+          {
+            "id": "sonar",
+            "label": "Sonar",
+            "verdict": "defensible",
+            "feedback": "Sonar sidesteps the reports and is fairly accurate (about 3 fish out), but it costs three times as much and leaves the reports useless."
+          },
+          {
+            "id": "bigger-fine",
+            "label": "A bigger fine",
+            "verdict": "misconception",
+            "feedback": "A bigger fine makes the truth even more expensive to tell. Every boat still reports exactly 10."
+          }
+        ]
+      },
+      "explain": [
+        "The data was bad because the same report fed both the science and the fines. Any boat that told the truth was punished for it.",
+        "Separating the information from the punishment removes the reason to lie. Surprise checks keep the counter credible without turning every report into evidence.",
+        "Real case: Newfoundland’s cod fishery collapsed in 1992 after decades of limits built partly on misleading catch data. Tens of thousands of jobs went with it."
+      ],
+      "takeaway": "If the people who give you information are punished by it, expect bad information. Change who sees what, and the truth can become the cheapest answer.",
+      "skill": "incentives",
+      "explore": {
+        "stat": "Counting error"
+      }
+    },
+    {
+      "id": "l23.b.superbug-teams",
+      "lesson": "change-the-game",
+      "slot": "B",
+      "version": 1,
+      "revision": 1,
+      "title": "Two hospitals, one superbug",
+      "purpose": "Change an assumption: the players can’t be persuaded, so change who decides.",
+      "setup": "Two hospitals in one city share a dangerous drug-resistant infection. A tracing team, which finds and tests everyone a patient has met, costs its hospital 4 and is worth 3 to each hospital, because it slows the infection across the whole city. The table shows each hospital’s payoff (yours first).",
+      "rules": [
+        "Each hospital decides alone whether to fund a team.",
+        "You propose one arrangement: leave it as it is; publish a thank-you list of hospitals that fund a team (a place on it is worth 0.5); or have a health authority collect 4 from each hospital and run both teams.",
+        "A hospital that still chooses picks whatever pays it more."
+      ],
+      "formal": {
+        "players": "Two hospitals. You propose the arrangement.",
+        "actions": "Each hospital: fund a team or skip. You: one of three arrangements.",
+        "timing": "Your arrangement first; then the hospitals choose at the same time.",
+        "information": "Both hospitals know all the payoffs.",
+        "payoffs": "Fund/fund 2, 2; fund/skip −1, 3; skip/fund 3, −1; skip/skip 0, 0. The thank-you list adds 0.5 to a funding hospital. The authority charges both 4 and funds both teams: 2 each.",
+        "solution": "Skipping is dominant alone and with the thank-you list (−1 + 0.5 < 0). Only the authority, which removes the choice, gets both teams funded.",
+        "source": "adapted",
+        "sourceNote": "After the free-rider problem among hospitals fighting drug-resistant infections in D. McAdams, Game-Changer (2014), File 6. The payoffs are this app’s."
+      },
+      "visual": {
+        "kind": "matrix",
+        "game": {
+          "rows": [
+            "fund",
+            "skip"
+          ],
+          "cols": [
+            "fund",
+            "skip"
+          ],
+          "payoffs": [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                -1,
+                3
+              ]
+            ],
+            [
+              [
+                3,
+                -1
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        },
+        "rowName": "You",
+        "colName": "Other hospital",
+        "rowLabels": {
+          "fund": "Fund a team",
+          "skip": "Skip"
+        },
+        "colLabels": {
+          "fund": "Fund a team",
+          "skip": "Skip"
+        }
+      },
+      "predict": {
+        "question": "Which arrangement gets both teams funded?",
+        "basis": "calculable",
+        "modelAnswer": "A health authority that runs both teams.",
+        "options": [
+          {
+            "id": "authority",
+            "label": "A health authority that runs both teams",
+            "verdict": "match",
+            "feedback": "Pooling the money takes the choice away from each hospital, so there is nothing to free-ride on. Both teams run, and each hospital ends with 2 instead of 0."
+          },
+          {
+            "id": "thanks",
+            "label": "The thank-you list",
+            "verdict": "misconception",
+            "feedback": "Praise worth 0.5 doesn’t cover a team’s net cost of 1. Skipping is still dominant."
+          },
+          {
+            "id": "alone",
+            "label": "Leave it: each hospital can see a team is worth it",
+            "verdict": "misconception",
+            "feedback": "That is the dilemma itself: a team costs 4 and returns 3 to the hospital that pays, so both skip."
+          }
+        ]
+      },
+      "explain": [
+        "Each hospital weighs only its own share of the benefit, so a team that is clearly worth it for the city isn’t worth it for any one hospital.",
+        "Merging the decision, with one body deciding for both, removes the dilemma instead of fighting it. It is the same move as rival firms merging, used here for good.",
+        "Real case: national health authorities coordinate outbreak control for exactly this reason. Israel contained one hospital superbug across the whole country by running the fight centrally."
+      ],
+      "takeaway": "When everyone free-rides on everyone else, let one decision-maker decide for all. Merging the choice removes the temptation.",
+      "skill": "incentives"
+    },
+    {
+      "id": "l23.c.leniency-letter",
+      "lesson": "change-the-game",
+      "slot": "C",
+      "version": 1,
+      "revision": 1,
+      "title": "The leniency letter",
+      "purpose": "Transfer: the same levers can break cooperation that harms everyone else.",
+      "setup": "Your firm and a rival have secretly agreed to fix prices. The cartel is worth 10 a year to each firm. This year the regulator finds it with a 40% chance and then fines each firm 30, so staying in is worth 10 − 0.4 × 30 = −2. Now the regulator sends both firms a letter: the first firm to confess pays no fine.",
+      "rules": [
+        "Confess first: no fine, but the cartel ends (0).",
+        "If the other firm confesses first, you are fined 30 (−30).",
+        "If both confess, a coin decides who was first (−15 each on average). If both stay in: −2 each."
+      ],
+      "formal": {
+        "players": "Your firm and the rival firm.",
+        "actions": "Stay in the cartel or confess.",
+        "timing": "Simultaneous: neither firm knows whether the other is already writing to the regulator.",
+        "information": "Both know the letter’s terms.",
+        "payoffs": "Stay/stay −2, −2; confess/stay 0, −30; stay/confess −30, 0; both confess −15, −15 (on average).",
+        "opponent": "The rival picks whatever pays it more, whatever you do.",
+        "solution": "Confessing is dominant (0 > −2 and −15 > −30). Both confess, and the cartel collapses.",
+        "source": "adapted",
+        "sourceNote": "After corporate leniency programmes, discussed in D. McAdams, Game-Changer (2014), ch. 6. The numbers are this app’s."
+      },
+      "visual": {
+        "kind": "matrix",
+        "game": {
+          "rows": [
+            "stay",
+            "confess"
+          ],
+          "cols": [
+            "stay",
+            "confess"
+          ],
+          "payoffs": [
+            [
+              [
+                -2,
+                -2
+              ],
+              [
+                -30,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                -30
+              ],
+              [
+                -15,
+                -15
+              ]
+            ]
+          ]
+        },
+        "rowName": "You",
+        "colName": "Rival firm",
+        "rowLabels": {
+          "stay": "Stay in",
+          "confess": "Confess"
+        },
+        "colLabels": {
+          "stay": "Stay in",
+          "confess": "Confess"
+        }
+      },
+      "predict": {
+        "question": "With the leniency letter, what will the rival firm do?",
+        "basis": "calculable",
+        "modelAnswer": "Confess: it’s dominant.",
+        "options": [
+          {
+            "id": "confess",
+            "label": "Confess",
+            "verdict": "match",
+            "feedback": "Confessing pays it more whatever you do: 0 against −2 if you stay, −15 against −30 if you confess. It’s a dominant strategy."
+          },
+          {
+            "id": "stay",
+            "label": "Stay in: the cartel is worth too much",
+            "verdict": "misconception",
+            "feedback": "With a 40% chance of a fine of 30, staying in is worth −2 even if you stay too. The letter makes staying the worse move either way."
+          },
+          {
+            "id": "depends",
+            "label": "It depends on how much the firms trust each other",
+            "verdict": "defensible",
+            "feedback": "Loyalty matters in real cartels, but on these payoffs confessing is better for the rival in every case. Trust can’t fix a dominant strategy."
+          }
+        ]
+      },
+      "explain": [
+        "Without the letter, confessing saved nothing, so silence was safe. The letter creates a Prisoner’s Dilemma on purpose, between players society wants to split apart.",
+        "It is Lesson 1’s trap used as a tool: the interrogator with two rooms was changing the game too.",
+        "Real case: competition authorities in the US, the EU and India offer leniency to the first cartel member that reports. Many large cartels have been uncovered this way."
+      ],
+      "takeaway": "Changing the game isn’t only for building cooperation. When cooperation hurts everyone else, a rule can be designed to break it.",
+      "skill": "anticipating"
     }
   ],
   "challenges": [
@@ -8453,10 +8834,37 @@
           "Find best replies in quantity (Cournot) competition.",
           "See why identical-product price (Bertrand) competition is so fierce — and when it isn’t.",
           "Apply best-reply reasoning to positioning."
-        ]
+        ],
+        "gameChanger": {
+          "title": "Escaping the price war",
+          "setup": "Two firms are stuck undercutting each other, as in the price war. Both would earn more at higher prices, but each fears being undercut.",
+          "question": "Which change ends the price war, and who gains from it?",
+          "options": [
+            {
+              "id": "ads",
+              "label": "Each firm spends more on advertising",
+              "verdict": "misconception",
+              "feedback": "An advertising race is a second dilemma, not a way out: each firm spends to keep up with the other, and both end up poorer."
+            },
+            {
+              "id": "merge",
+              "label": "The two firms merge into one",
+              "verdict": "strong",
+              "feedback": "One firm has no rival to undercut, so the dilemma disappears and prices rise. The firms gain; customers pay more. That is why competition regulators review mergers."
+            },
+            {
+              "id": "wait",
+              "label": "Each firm waits for the other to raise prices first",
+              "verdict": "defensible",
+              "feedback": "A truce can hold when moves are visible and repeated (Lesson 13). In a one-off game, the first firm to raise prices just loses its customers."
+            }
+          ],
+          "realCase": "In 1899 the four biggest US barbed-wire makers, trapped in a price war, merged into one company. And when cigarette adverts were banned from US television in 1971, tobacco firms were spared a costly advertising race: a rule meant to hurt them helped them.",
+          "sideEffect": "A change that frees the players can hurt everyone else: merged firms, and rivals who stop competing, charge customers more."
+        }
       },
       "lesson": "market-competition",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -8494,6 +8902,11 @@
               "body": "In the driving game, 50/50 is a mixed Nash equilibrium, but any tilt tips the whole population to one side. Mixed equilibrium (Lesson 5) and evolutionary stability are different tests.",
               "tone": "caution",
               "title": "Not every equilibrium is stable"
+            },
+            {
+              "tone": "info",
+              "title": "Change the environment, change the winner",
+              "body": "In the resistant-strain scenario no strain chose anything. The treatment policy decided which one earned more, so it decided which one spread."
             }
           ]
         },
@@ -8508,7 +8921,7 @@
               "id": "fade",
               "label": "It probably fades unless a large enough group switches together",
               "verdict": "strong",
-              "feedback": "Like the rare Reciprocators, a small group mostly meets people on the old app. It needs a cluster above the tipping point."
+              "feedback": "A small group mostly meets people still on the old app. It needs a cluster large enough to pass the tipping point."
             },
             {
               "id": "win",
@@ -8530,7 +8943,8 @@
           "remember": [
             "Success depends on the population you face.",
             "An ESS resists a small group of alternatives.",
-            "A mixed equilibrium can be unstable as a population mix."
+            "A mixed equilibrium can be unstable as a population mix.",
+            "Change the environment and you change which strategy wins."
           ],
           "takeaway": "What spreads is what earns more against the current mix. Stable mixes are the ones small invasions can’t break.",
           "reflection": "Which convention around you is stable mainly because everyone else follows it?"
@@ -8542,7 +8956,7 @@
         ]
       },
       "lesson": "evolution",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -8625,10 +9039,37 @@
           "Represent a sequential game as a tree.",
           "Solve it by backward induction (subgame-perfect equilibrium).",
           "Separate the formal prediction from how people often behave."
-        ]
+        ],
+        "gameChanger": {
+          "title": "When moving second wins",
+          "setup": "Moving first wins when your move commits you and the other side must react to it. But sometimes the side that waits gets to see what works.",
+          "question": "Which situation gives the advantage to whoever moves second?",
+          "options": [
+            {
+              "id": "capacity",
+              "label": "Building a big factory that the rival sees before it decides",
+              "verdict": "misconception",
+              "feedback": "That is the commitment from Scenario A: a visible move that can’t be undone pushes the rival to produce less. Here moving first wins."
+            },
+            {
+              "id": "always",
+              "label": "None: moving first is always an advantage",
+              "verdict": "misconception",
+              "feedback": "Moving first helps when it commits you and the follower must react. When the follower can learn from your move, going first can be a handicap."
+            },
+            {
+              "id": "learn",
+              "label": "A new kind of product, where the first maker’s mistakes are visible to everyone",
+              "verdict": "strong",
+              "feedback": "The second mover sees what customers liked and disliked, and builds a better version. Moving first wins only when the move commits you and the other side can’t improve on it."
+            }
+          ],
+          "realCase": "The first home computer for hobbyists, the Altair, came as a kit with switches and lights. Apple arrived later with a ready-made computer and a screen, and won the market. Kodak, Xerox and Procter & Gamble also won markets they didn’t open.",
+          "sideEffect": "Waiting has its own risk: if the first mover locks customers in, for example with a standard everyone adopts, the second mover may never catch up."
+        }
       },
       "lesson": "sequential-moves",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -8711,10 +9152,37 @@
           "Test threats with backward induction.",
           "See how a real commitment changes future incentives.",
           "Tell credible threats from empty ones in new settings."
-        ]
+        ],
+        "gameChanger": {
+          "title": "Making a promise believable",
+          "setup": "In the weekend bonus, your manager’s promise was worthless: when Monday came, paying wouldn’t be in their interest. Promises fail like threats do, but you can change the game around them.",
+          "question": "Which change would make the manager’s promise believable?",
+          "options": [
+            {
+              "id": "louder",
+              "label": "The manager repeats the promise, firmly, in front of the team",
+              "verdict": "defensible",
+              "feedback": "A public promise adds a small reputation cost to breaking it. That can help in a long relationship, but on a one-off project the temptation is still bigger."
+            },
+            {
+              "id": "escrow",
+              "label": "The bonus is paid into a held account before the weekend and released when the report arrives",
+              "verdict": "strong",
+              "feedback": "Keeping the promise is now automatic: on Monday the manager has nothing left to decide. Taking away the future choice is what makes a promise credible."
+            },
+            {
+              "id": "trust",
+              "label": "You decide to trust them this once",
+              "verdict": "misconception",
+              "feedback": "Trusting them doesn’t change the manager’s Monday choice: skipping the bonus still pays them more."
+            }
+          ],
+          "realCase": "A parent who has broken dessert promises before can rebuild trust with a costly gesture: a week of free dessert, which a trickster would never give. Firms do the same with deposits, escrow and money-back guarantees.",
+          "sideEffect": "Locking in a promise also locks in its cost: if the work turns out badly, the money is already committed. A deposit needs clear terms for what counts as done."
+        }
       },
       "lesson": "credibility",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -8969,10 +9437,37 @@
           "See how future rounds change today’s incentive to defect.",
           "Use the grim-trigger threshold δ ≥ (T − R)/(T − P).",
           "See how detection delays and costly punishment weaken cooperation."
-        ]
+        ],
+        "gameChanger": {
+          "title": "You run the comparison site",
+          "setup": "Two airlines list their fares on your price-comparison site. In the slow-audit scenario, undercutting paid because the rival noticed it two rounds late. Now you decide how fast each airline sees the other’s price changes.",
+          "question": "To give your users the lowest fares, how fast should rivals see each other’s price changes?",
+          "options": [
+            {
+              "id": "daily",
+              "label": "Once a day, at midnight",
+              "verdict": "strong",
+              "feedback": "With a one-round delay, undercutting is worth about 10.1 against 10 for keeping fares: the quiet truce breaks and fares fall. Slowing the rivals’ view helps customers."
+            },
+            {
+              "id": "instant",
+              "label": "Instantly: more transparency is always better for customers",
+              "verdict": "misconception",
+              "feedback": "Instant updates let an airline punish any cut at once: undercutting is worth only 7.3 against 10. Here transparency protects the truce, not the customers."
+            },
+            {
+              "id": "hide",
+              "label": "Hide all prices from rival airlines",
+              "verdict": "defensible",
+              "feedback": "Hidden prices would break the truce too, but customers need to see prices, and a rival can always check as a customer. A delay is the practical version."
+            }
+          ],
+          "realCase": "In 1989 two US airlines used a shared fare-publishing system to signal and match each other’s fare changes on the Dallas–Chicago route, raising return fares by as much as $138. The US Department of Justice later settled with the airlines and the system’s owner.",
+          "sideEffect": "A delay also slows honest sellers who want to react to real cost changes, and big firms can still punish a rival in other markets where they meet."
+        }
       },
       "lesson": "repeated-cooperation",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -9010,6 +9505,11 @@
               "body": "Information is worth buying only if it’s likely to change your decision by more than it costs. An 80%-accurate report was worth 0.56 — less than its price of 1.",
               "tone": "info",
               "title": "Information has a price"
+            },
+            {
+              "tone": "caution",
+              "title": "Models can fail",
+              "body": "Isaac Newton lost a fortune in the South Sea Bubble, and in 1998 a hedge fund run by Nobel-winning economists collapsed when markets stopped behaving like its models. A model is only as good as its assumptions: check them."
             }
           ]
         },
@@ -9058,7 +9558,7 @@
         ]
       },
       "lesson": "bayesian-uncertainty",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -9141,10 +9641,37 @@
           "Identify senders and receivers.",
           "Explain why a signal is credible only if it costs types differently.",
           "Distinguish signalling (the informed side moves) from screening (the uninformed side designs options)."
-        ]
+        ],
+        "gameChanger": {
+          "title": "The email that promises a fortune",
+          "setup": "An email says a government treasurer needs help moving $40 million and will pay you $4 million for it, once you send $10,000 to cover fees.",
+          "question": "Why can’t a promise in that email be believed, and what would make a stranger’s promise credible?",
+          "options": [
+            {
+              "id": "grammar",
+              "label": "The spelling and grammar give it away",
+              "verdict": "defensible",
+              "feedback": "Sometimes, but a careful scammer writes well. Look for what a dishonest sender couldn’t afford to do, not for style."
+            },
+            {
+              "id": "big",
+              "label": "The amount is too big to be real",
+              "verdict": "misconception",
+              "feedback": "Large sums do sometimes move. The problem is that nothing in the email would cost a liar anything to say."
+            },
+            {
+              "id": "costly",
+              "label": "Words cost a scammer nothing; only something costly to fake, like a refund guarantee, would be credible",
+              "verdict": "strong",
+              "feedback": "Anyone can type a promise, honest or not, so the words separate no one. A promise backed by something only an honest sender can afford, such as a guarantee, a deposit or a long track record, can."
+            }
+          ],
+          "realCase": "A seller who offers no-questions-asked returns, with the payment held until the return period ends, makes a promise a cheat can’t afford: a buyer sent a fake simply sends it back. Maker-certified used cars work the same way.",
+          "sideEffect": "A guarantee invites a new trick: dishonest buyers who swap a valuable item for a worthless one and return it. That is why guarantees suit some goods better than others."
+        }
       },
       "lesson": "signaling",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -9562,7 +10089,8 @@
           "remember": [
             "Chicken has two asymmetric equilibria and a risky mixed one.",
             "Each escalation step trades risk for pressure.",
-            "Locking in wins only if the other side can still back down."
+            "Locking in wins only if the other side can still back down.",
+            "Deterrence needs three things: the other side wants to survive, you can still strike back, and you really would."
           ],
           "takeaway": "Risk shared on purpose can force concessions — but only up to the point where the danger you add outweighs the pressure you gain.",
           "reflection": "Have you seen an argument escalate to a point neither side wanted?"
@@ -9574,7 +10102,7 @@
         ]
       },
       "lesson": "brinkmanship",
-      "revision": 1
+      "revision": 2
     },
     {
       "spec": {
@@ -9604,7 +10132,7 @@
           "title": "A checklist for any strategic situation",
           "panels": [
             {
-              "body": "In the launch case, the decisive fact was timing: the rival could see your move. That fact, not the payoffs, made it a sequential game.",
+              "body": "In the rental case, the decisive fact was timing: guests paid before they could check. Change who moves first, and the reason to exaggerate disappears.",
               "tone": "insight",
               "title": "Facts first, model second"
             },
@@ -9618,7 +10146,7 @@
         "question": "How do you analyse a strategic situation nobody has labelled for you?",
         "transfer": {
           "analogy": {
-            "holds": "Timing and observation decide the model, as in the launch.",
+            "holds": "Timing and observation decide the model, as in the rental listings.",
             "differs": "Teams meet every week, so it’s also a repeated game where coordination might emerge."
           },
           "options": [
@@ -9644,7 +10172,7 @@
           "question": "Your team and another team both want the same meeting room every Monday. Whoever books first gets it; booking opens Friday at noon and both teams see the calendar. What’s the most useful first question?"
         },
         "completion": {
-          "nextHook": "You’ve finished the curriculum. Try the final assessment to test your transfer.",
+          "nextHook": "One lesson left: what to do when the game itself is the problem.",
           "remember": [
             "The model follows from the facts, not the labels.",
             "Combine tools: timing, beliefs and incentives often all matter.",
@@ -9660,7 +10188,99 @@
         ]
       },
       "lesson": "strategic-practice",
-      "revision": 1
+      "revision": 2
+    },
+    {
+      "lesson": "change-the-game",
+      "revision": 1,
+      "spec": {
+        "intro": {
+          "title": "Don’t just play the game. Change it.",
+          "body": "Every lesson so far asked: what is the best move in this game? This one asks a bigger question: what if the game itself is the problem?",
+          "lines": [
+            {
+              "character": "sen",
+              "expression": "explaining",
+              "text": "Players respond to rules. Change what a move pays, who sees what, or who decides, and the same people make different choices."
+            },
+            {
+              "character": "aarav",
+              "expression": "curious",
+              "align": "right",
+              "text": "So instead of asking people to be better, I fix the game they’re stuck in?"
+            }
+          ]
+        },
+        "question": "When a situation keeps producing a bad outcome, how can you change the game instead of the players?",
+        "objectives": [
+          "Name the levers that change a game: payoffs, information, who decides, timing and the future.",
+          "Predict whether a rule change really flips the best reply.",
+          "Spot how players adapt to a new rule, side effects included."
+        ],
+        "concept": {
+          "title": "Five ways out of the trap",
+          "line": {
+            "character": "sen",
+            "expression": "explaining",
+            "text": "Change the payoffs, merge the decision, make moves visible so retaliation is fast, make a promise binding, or give the relationship a future. Each works only under its own condition."
+          },
+          "panels": [
+            {
+              "tone": "insight",
+              "title": "Flip the best reply",
+              "body": "A rule works when it changes each player’s best move in every case. In the flying wedge, a fine above 2 did that; a fine of 1.5 only turned the dilemma into a stag hunt."
+            },
+            {
+              "tone": "info",
+              "title": "The two levers not on the sliders",
+              "body": "Merging hands the decision to one player, as with the two hospitals. A binding promise removes a future choice, like a contract or a deposit (Lesson 9)."
+            },
+            {
+              "tone": "caution",
+              "title": "Players adapt",
+              "body": "Ban one harmful ingredient and firms may switch to a less-studied one. Every new rule is a new game: ask how the players will respond before you celebrate."
+            }
+          ]
+        },
+        "transfer": {
+          "question": "In a group project, one or two members always do little and still get the group mark. Which change is most likely to fix it?",
+          "options": [
+            {
+              "id": "speech",
+              "label": "Remind everyone that teamwork matters",
+              "verdict": "misconception",
+              "feedback": "A reminder changes no payoff. Each member’s best reply is still to let the others do the work."
+            },
+            {
+              "id": "visible",
+              "label": "Make each person’s part visible and let teammates rate it, counting towards each mark",
+              "verdict": "strong",
+              "feedback": "This changes the payoffs and the information: slacking is now seen and costs the slacker, so contributing becomes each member’s best reply."
+            },
+            {
+              "id": "solo",
+              "label": "Let one person do the whole project and share the mark",
+              "verdict": "defensible",
+              "feedback": "That merges the decision, so nobody can free-ride, but it removes the learning the project is for. A side effect worth noticing."
+            }
+          ],
+          "analogy": {
+            "holds": "Free-riding is the same trap as the two hospitals: the one who contributes pays, and everyone gains.",
+            "differs": "Peer ratings can be gamed too, with friends rating friends, so the new rule creates a new game to watch."
+          }
+        },
+        "completion": {
+          "takeaway": "When a game keeps producing a bad outcome, change the game: its payoffs, its information, who decides, the order of moves or the future. Then ask how the players will adapt.",
+          "remember": [
+            "A rule works when it flips the best reply in every case.",
+            "Separate information from punishment, and the truth gets cheaper.",
+            "Merging the decision ends free-riding; a leniency rule can break harmful cooperation.",
+            "Every new rule is a new game."
+          ],
+          "reflection": "Think of a rule at school, work or home that people get around. What game does it create, and how would you change it?",
+          "nextHook": "You’ve finished the curriculum. Try the final assessment to test your transfer."
+        }
+      }
     }
   ],
   "lessonPredictions": [

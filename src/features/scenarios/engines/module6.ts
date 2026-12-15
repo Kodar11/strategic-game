@@ -611,7 +611,94 @@ function negotiationDone(s: NegotiationState): boolean {
   return s.offers.some((o) => o >= supplierMin(s.seed)) || s.offers.length >= SUPPLIER_TYPES.rounds;
 }
 
+/**
+ * The rental listings (adapted from McAdams, *Game-Changer*, ch. 1). You run a holiday-rental site and pick one rule.
+ * A host earns 100 a stay from an honest listing. Exaggerating the listing saves the host 30 on upkeep, and guests
+ * notice on arrival 80 % of the time. What a host keeps from exaggerating depends on the rule:
+ * - guests pay in full when booking: 130, noticed or not;
+ * - payment released 24 h after check-in, and a guest who finds a mismatch cancels: 130 × 20 % = 26;
+ * - star ratings: 130 now, minus 25 of future bookings lost when a bad review lands (80 %): 110;
+ * - ban new hosts: established hosts are unaffected: 130.
+ */
+export const RENTAL = { honest: 100, saving: 30, noticed: 0.8, futureLoss: 25 } as const;
+export const RENTAL_RULES = [
+  { id: 'pay-upfront', label: 'Keep it: guests pay in full when they book' },
+  { id: 'pay-after', label: 'Release the payment 24 hours after check-in' },
+  { id: 'ratings', label: 'Add star ratings for hosts' },
+  { id: 'ban-new', label: 'Ban new hosts from listing' },
+] as const;
+export type RentalRule = (typeof RENTAL_RULES)[number]['id'];
+const RENTAL_MODELS = [
+  { id: 'timing', label: 'Who moves first: guests pay before they can check' },
+  { id: 'greed', label: 'Some hosts are simply dishonest' },
+  { id: 'prices', label: 'Prices are too high' },
+  { id: 'ratings', label: 'There aren’t enough reviews' },
+];
+
+/** What a host keeps from an exaggerated listing under a rule. */
+export function exaggeratorTake(rule: RentalRule): number {
+  const lied = RENTAL.honest + RENTAL.saving;
+  if (rule === 'pay-after') return lied * (1 - RENTAL.noticed);
+  if (rule === 'ratings') return lied - RENTAL.noticed * RENTAL.futureLoss;
+  return lied;
+}
+
+interface RentalState {
+  model: string | null;
+  rule: RentalRule | null;
+}
+const rentalPlay: ScenarioPlay<RentalState> = {
+  init: () => ({ model: null, rule: null }),
+  prompt: (s) => {
+    if (s.model === null) return { kind: 'choice', prompt: 'Step 1 · What is really causing the misleading listings?', options: RENTAL_MODELS };
+    if (s.rule !== null) return null;
+    return { kind: 'choice', prompt: 'Step 2 · Which one rule do you bring in?', options: RENTAL_RULES.map((r) => ({ id: r.id, label: r.label })), cta: 'Bring it in' };
+  },
+  apply: (s, input) => {
+    if (s.model === null) {
+      if (!RENTAL_MODELS.some((o) => o.id === input)) throw new Error('Illegal');
+      return { ...s, model: String(input) };
+    }
+    if (s.rule !== null || !RENTAL_RULES.some((r) => r.id === input)) throw new Error('Illegal');
+    return { ...s, rule: input as RentalRule };
+  },
+  log: (s) => (s.model ? [`Cause chosen: ${RENTAL_MODELS.find((o) => o.id === s.model)?.label}`] : []),
+  result: (s) => {
+    const rule = s.rule!;
+    const take = exaggeratorTake(rule);
+    const pays = take > RENTAL.honest;
+    const label = RENTAL_RULES.find((r) => r.id === rule)!.label;
+    return {
+      headline: pays ? `${label}: exaggerating still pays hosts ${fmt(take)} against ${RENTAL.honest}.` : `${label}: exaggerating now pays only ${fmt(take)} against ${RENTAL.honest}. Hosts list honestly.`,
+      stats: [
+        { label: 'Exaggerating host keeps', value: fmt(take), tone: 'orange' },
+        { label: 'Honest host keeps', value: String(RENTAL.honest), tone: 'blue' },
+      ],
+      lines: [
+        s.model === 'timing'
+          ? 'Cause: right — guests had to pay before they could see the place, so a misleading listing cost the host nothing.'
+          : 'Cause: the decisive fact is timing. Guests paid before they could check, so a misleading listing cost the host nothing.',
+        rule === 'pay-after'
+          ? 'Moving the payment after check-in lets the guest move first: 80% of exaggerated listings are now cancelled, and lying stops paying.'
+          : rule === 'ratings'
+            ? `A bad review costs a host ${RENTAL.futureLoss} of future bookings, less than the ${RENTAL.saving} saved now. Ratings work only when the future is worth more than the gain from cheating today.`
+            : rule === 'ban-new'
+              ? 'Established hosts can exaggerate exactly as before, and honest newcomers are shut out.'
+              : 'Nothing changed: the guest still pays before seeing the place.',
+        `Under the best rule, exaggerating keeps ${fmt(exaggeratorTake('pay-after'))}; under the current one, ${fmt(exaggeratorTake('pay-upfront'))}.`,
+      ],
+    };
+  },
+};
+
 const L22: ScenarioEngine[] = [
+  defineEngine({
+    id: 'l22.a.rental-listings',
+    version: 1,
+    play: rentalPlay,
+    solve: () => RENTAL_RULES.filter((r) => exaggeratorTake(r.id) < RENTAL.honest).map((r) => r.id).join('+') || 'none',
+  }),
+  // Retired 2026-12-15 (replaced by l22.a.rental-listings). Kept so content published before the change still loads.
   defineEngine({
     id: 'l22.a.startup-launch',
     version: 1,

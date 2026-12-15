@@ -104,7 +104,7 @@ const number = (id: string, date: string) => ({
 });
 
 describe('Lesson categories', () => {
-  it('seeds five categories and gives every one of the 22 lessons exactly one', async () => {
+  it('seeds five categories and gives every one of the 23 lessons exactly one', async () => {
     const r = await as(db, null, (tx) => tx.query<{ d: { categories: { id: string; position: number }[]; assignments: Record<string, string> } }>('select public.get_lesson_categories() as d'));
     const { categories, assignments } = r.rows[0].d;
     assert.deepEqual(
@@ -112,10 +112,10 @@ describe('Lesson categories', () => {
       ['strategic-foundations', 'cooperation-competition', 'incentives-decisions', 'negotiation-bargaining', 'information-uncertainty'],
     );
     const lessons = (seedDocument() as { lessons: { id: string }[] }).lessons.map((l) => l.id);
-    assert.equal(lessons.length, 22);
+    assert.equal(lessons.length, 23);
     assert.deepEqual(Object.keys(assignments).sort(), [...lessons].sort());
     const counts = Object.values(assignments).reduce<Record<string, number>>((m, c) => ({ ...m, [c]: (m[c] ?? 0) + 1 }), {});
-    assert.deepEqual(counts, { 'strategic-foundations': 5, 'cooperation-competition': 6, 'incentives-decisions': 3, 'negotiation-bargaining': 4, 'information-uncertainty': 4 });
+    assert.deepEqual(counts, { 'strategic-foundations': 5, 'cooperation-competition': 6, 'incentives-decisions': 4, 'negotiation-bargaining': 4, 'information-uncertainty': 4 });
   });
 
   it('re-seeding is idempotent and never moves an edited assignment', async () => {
@@ -139,7 +139,7 @@ describe('Lesson categories', () => {
   });
 
   it('keeps a lesson in at most one category (it is the primary key)', async () => {
-    assert.equal((await db.query<{ n: number }>(`select count(*)::int as n from public.content_lesson_categories`)).rows[0].n, 22);
+    assert.equal((await db.query<{ n: number }>(`select count(*)::int as n from public.content_lesson_categories`)).rows[0].n, 23);
     await assert.rejects(db.query(`insert into public.content_lesson_categories (lesson_id, category_id) values ('voting', 'strategic-foundations')`), /duplicate key/);
   });
 });

@@ -10,6 +10,7 @@ import type { GameTree } from '../../../game/sequential.ts';
 import { fmt, pct } from '../../scenarios/builders.ts';
 import { BUYER_MULTIPLIER, CARS } from '../../scenarios/engines/module5.ts';
 import { PROJECT } from '../../scenarios/engines/module6.ts';
+import { changeTheGameLab } from '../../scenarios/engines/change-the-game.ts';
 import type { StatLine, Tone } from '../../scenarios/types.ts';
 import { catalog } from '../../../content/catalog.ts';
 import type { LessonId } from '../../../content/lessons.ts';
@@ -75,6 +76,7 @@ export const LAB_ENGINES: Partial<Record<string, LabEngine>> = {
   'market-quality': { sliders: ['mult', 'price'], compute: ({ mult, price }) => lemonsLab(mult / 100, price) },
   coalitions: { sliders: ['A', 'B'], compute: ({ A, B }) => coreLab(A, B) },
   brinkmanship: { sliders: ['risk', 'yield'], compute: ({ risk, yield: y }) => brinkLab(risk / 100, y / 100) },
+  'change-the-game': { sliders: ['fine', 'meet', 'delay'], compute: ({ fine, meet, delay }) => changeTheGameLab(fine, meet / 100, delay) },
 };
 
 // ── Lab computations ─────────────────────────────────────────────────────────

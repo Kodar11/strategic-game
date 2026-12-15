@@ -21,21 +21,33 @@ import { LabView } from './LabView';
 import { scenarioRecap, scenarioStep } from './scenarioSteps';
 import { curriculumSpec } from './specs';
 
-const schema = z.object({ labDone: z.boolean(), transferPick: z.string().nullable(), transferChecked: z.boolean() });
+// The game-changer fields default, so progress saved before they existed still resumes.
+const schema = z.object({
+  labDone: z.boolean(),
+  transferPick: z.string().nullable(),
+  transferChecked: z.boolean(),
+  changePick: z.string().nullable().default(null),
+  changeChecked: z.boolean().default(false),
+});
 type Data = z.infer<typeof schema>;
-const INITIAL: Data = { labDone: false, transferPick: null, transferChecked: false };
+const INITIAL: Data = { labDone: false, transferPick: null, transferChecked: false, changePick: null, changeChecked: false };
+/** Steps every lesson has; a lesson with a "Change the game" question has one more. */
 const TOTAL = 7;
 
 /**
  * The shared runner for the curriculum's new lessons:
  * intro → scenario A (experience the mechanism) → lab (name the concept) → scenario B (change an assumption) →
- * scenario C (transfer) → transfer check → completion. Every gated step needs its interaction finished first.
+ * scenario C (transfer) → transfer check → [change the game] → completion. Every gated step needs its interaction
+ * finished first. The "change the game" step appears only in lessons whose content has one; it sits after the
+ * transfer check so the earlier steps keep their saved positions.
  */
 export default function CurriculumLesson({ lesson }: { lesson: LessonMeta }) {
   const spec = curriculumSpec(lesson.id)!;
   const lab = labFor(lesson.id)!;
   const [a, b, c] = scenariosFor(lesson.id);
-  const { step, data, update, goTo, restart } = useLessonFlow(lesson.id, schema, INITIAL, TOTAL);
+  const change = spec.gameChanger;
+  const total = change ? TOTAL + 1 : TOTAL;
+  const { step, data, update, goTo, restart } = useLessonFlow(lesson.id, schema, INITIAL, total);
   const done = useProgress((s) => s.scenarioDone);
   const learning = useProgress((s) => s.learning);
   const enter = useEnter();
@@ -114,6 +126,30 @@ export default function CurriculumLesson({ lesson }: { lesson: LessonMeta }) {
         </>
       ),
     },
+    ...(change
+      ? [
+          {
+            key: 'change',
+            canContinue: data.changeChecked,
+            blockedHint: 'Pick a rule change and check your reasoning.',
+            render: () => (
+              <>
+                <StepHeading kicker="Change the game" title={change.title} body={change.setup} />
+                <TransferQuestion
+                  question={change.question}
+                  options={change.options}
+                  picked={data.changePick}
+                  checked={data.changeChecked}
+                  onPick={(id) => !data.changeChecked && update({ changePick: id })}
+                  onCheck={() => update({ changeChecked: true })}
+                  analogy={{ holds: change.realCase, differs: change.sideEffect }}
+                  analogyLabels={{ holds: 'In the real world:', differs: 'What could go wrong:' }}
+                />
+              </>
+            ),
+          } satisfies StepDef,
+        ]
+      : []),
     {
       key: 'done',
       render: () => (
@@ -127,6 +163,7 @@ export default function CurriculumLesson({ lesson }: { lesson: LessonMeta }) {
             recap={[
               ...scenarioRecap(lesson.id, learning),
               ...(data.transferPick ? [`Transfer check: ${spec.transfer.options.find((o) => o.id === data.transferPick)?.verdict === 'strong' ? 'strongest reasoning' : 'worth comparing with the strongest answer'}.`] : []),
+              ...(change && data.changePick ? [`Change the game: ${change.options.find((o) => o.id === data.changePick)?.verdict === 'strong' ? 'you found the rule change that works' : 'worth comparing with the rule change that works'}.`] : []),
             ]}
             reflection={spec.completion.reflection}
             nextHook={spec.completion.nextHook}

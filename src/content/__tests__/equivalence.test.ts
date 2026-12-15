@@ -20,28 +20,36 @@ const golden = JSON.parse(readFileSync(new URL('./legacy-golden.json', import.me
   assessments: Record<string, string>;
 };
 
+/**
+ * Content added after the migration (2026-12-15, Game-Changer lesson update): three scenarios replaced the ones below,
+ * and Lesson 23 arrived with its own scenarios and lab. The rest of the catalog must still match the recording.
+ */
+const RETIRED = new Set(['l1.b.shared-project', 'l7.c.rare-invader', 'l22.a.startup-launch']);
+const ADDED_SCENARIOS = new Set(['l1.b.flying-wedge', 'l7.c.resistant-strain', 'l22.a.rental-listings', 'l23.a.fish-counters', 'l23.b.superbug-teams', 'l23.c.leniency-letter']);
+const ADDED_LABS = new Set(['change-the-game']);
+
 let c: Catalog;
 before(() => {
   c = installSeedCatalog();
 });
 
 describe('Content catalog — equivalence with the pre-migration app', () => {
-  it('has every scenario of the original catalog, in the original order', () => {
+  it('has every scenario of the original catalog that was not replaced, in the original order', () => {
     assert.deepEqual(
-      c.scenarios.map((s) => `${s.id}@${s.version}`),
-      golden.scenarios.map((t) => `${t.id}@${t.version}`),
+      c.scenarios.filter((s) => !ADDED_SCENARIOS.has(s.id)).map((s) => `${s.id}@${s.version}`),
+      golden.scenarios.filter((t) => !RETIRED.has(t.id)).map((t) => `${t.id}@${t.version}`),
     );
   });
 
   it('plays every scenario exactly as before: prompts, logs, results, comparisons and solvers', () => {
-    for (const expected of golden.scenarios) {
+    for (const expected of golden.scenarios.filter((t) => !RETIRED.has(t.id))) {
       const spec = c.scenarioById.get(expected.id)!;
       assert.deepStrictEqual(normalise(traceScenario(spec)), expected, `${expected.id} drifted from the original engine`);
     }
   });
 
   it('computes every parameter lab exactly as before', () => {
-    const param = [...c.labs].filter(([, l]) => l.kind === 'param');
+    const param = [...c.labs].filter(([id, l]) => l.kind === 'param' && !ADDED_LABS.has(id));
     assert.deepEqual(param.map(([id]) => id).sort(), Object.keys(golden.labs).sort());
     for (const [lesson, lab] of param) {
       if (lab.kind !== 'param') continue;
@@ -87,7 +95,7 @@ describe('Content catalog — validation refuses content the engines cannot run'
 
   it('refuses a lesson that lost a scenario', () => {
     const doc = seed();
-    doc.scenarios = doc.scenarios.filter((x: any) => x.id !== 'l1.b.shared-project');
+    doc.scenarios = doc.scenarios.filter((x: any) => x.id !== 'l1.b.flying-wedge');
     assert.match(problemsOf(doc).join('\n'), /cooperation-trap has 0 published scenarios in slot B/);
   });
 

@@ -110,7 +110,7 @@ describe('Rebuilding progress from queued changes', () => {
     const firstHalf = l.batches.length;
     l.step(7);
     l.complete();
-    l.scenario('l1.b.shared-project', '10', [7], 1200);
+    l.scenario('l1.b.flying-wedge', '2.5', [2.5], 1200);
     // From nothing, everything replays to the final state.
     assert.deepEqual(sanitizeProgress(l.batches.reduce(applyProgressChanges, EMPTY_PROGRESS)), sanitizeProgress(l.state));
     // A snapshot taken midway with the whole queue still pending: re-applying what it already has changes nothing.
@@ -421,7 +421,7 @@ describe('Content on the device', () => {
   it('a fresh install with no network starts from the bundled content', async () => {
     const loaded = await loadStartupDocument(kv(), { key: 'catalog', fetch: async () => Promise.reject(offline()), bundled: () => seed, validate });
     assert.equal(loaded.source, 'bundled');
-    assert.equal(loaded.value.lessons.length, 22);
+    assert.equal(loaded.value.lessons.length, 23);
   });
 
   it('caches what the server sent and uses the cache from then on, even offline', async () => {

@@ -62,12 +62,12 @@ describe('Lesson categories from the database', () => {
     const repo = categoryRepository(pgRpc(db, null));
     const { index, warnings } = await repo.fetchCategories(allLessons());
     assert.deepEqual(warnings, []);
-    assert.equal(index.byLesson.size, 22);
+    assert.equal(index.byLesson.size, 23);
     const lessons = allLessons();
     const total = index.categories.reduce((n, c) => n + lessonsInCategory(index, c.id, lessons).length, 0);
-    assert.equal(total, 22, 'every lesson appears in exactly one category');
+    assert.equal(total, 23, 'every lesson appears in exactly one category');
     assert.deepEqual(lessonsInCategory(index, 'information-uncertainty', lessons).map((l) => l.id), ['bayesian-uncertainty', 'signaling', 'auctions', 'market-quality']);
-    assert.deepEqual(lessonsInCategory(index, 'incentives-decisions', lessons).map((l) => l.id), ['credibility', 'incentive-shift', 'voting']);
+    assert.deepEqual(lessonsInCategory(index, 'incentives-decisions', lessons).map((l) => l.id), ['credibility', 'incentive-shift', 'voting', 'change-the-game']);
 
     await db.query(`update public.content_lesson_categories set category_id = 'negotiation-bargaining' where lesson_id = 'voting'`);
     const after = await repo.fetchCategories(lessons);

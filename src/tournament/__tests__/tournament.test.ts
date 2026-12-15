@@ -252,9 +252,9 @@ describe('status', () => {
     assert.equal(playStyle(season, h('s1.q.rps', 10, true)), 'reader', 'every correct read counts for The Reader');
   });
 
-  it('has 28 cards: one per lesson and one per stage rival', () => {
+  it('has 29 cards: one per lesson and one per stage rival', () => {
     const cards = cardSet(season, LESSON_IDS, ['cooperation-trap'], EMPTY_PROGRESS);
-    assert.equal(cards.length, 28);
+    assert.equal(cards.length, 29);
     assert.equal(cards.filter((c) => c.kind === 'rival').length, 6);
     assert.deepEqual(cards.filter((c) => c.owned).map((c) => c.id), ['cooperation-trap']);
     const host = cardSet(season, LESSON_IDS, [], clearStage(EMPTY_PROGRESS, 0)).find((c) => c.id === 'host')!;

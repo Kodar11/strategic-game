@@ -61,7 +61,7 @@ const sparse: ProfileInput = {
     rec('l1.penalty', 'correct', NOW - 3 * DAY + 1),
     rec('l1.a.classic-dilemma', 'misconception', NOW - 3 * DAY + 2),
     rec('l1.a.classic-dilemma', 'correct', NOW - 3 * DAY + 3, 2),
-    rec('l1.b.shared-project', 'correct', NOW - 3 * DAY + 4),
+    rec('l1.b.flying-wedge', 'correct', NOW - 3 * DAY + 4),
     rec('l1.c.community-fund', 'misconception', NOW - 3 * DAY + 5),
     rec('l1.c1.discount-war', 'correct', NOW - 2 * DAY),
   ],
@@ -93,7 +93,7 @@ describe('Scenario A · brand-new learner', () => {
     assert.equal(summary.hasActivity, false);
     assert.equal(summary.snapshot.stage, 'Getting started');
     assert.equal(summary.snapshot.firstAttempts, null);
-    assert.deepEqual(summary.snapshot.lessons, { completed: 0, total: 22, inProgress: 0 });
+    assert.deepEqual(summary.snapshot.lessons, { completed: 0, total: 23, inProgress: 0 });
     assert.equal(summary.observation, null);
     assert.deepEqual(summary.areas, [], 'no empty skill-area rows');
     assert.deepEqual(summary.report, { firstAttempts: false, feedback: false, transfer: false, confidence: false, trend: false });
@@ -110,7 +110,7 @@ describe('Scenario B · sparse data', () => {
   const { profile, summary } = view(sparse);
 
   it('reproduces the screenshot counts from the record', () => {
-    assert.deepEqual(summary.snapshot.lessons, { completed: 1, total: 22, inProgress: 0 });
+    assert.deepEqual(summary.snapshot.lessons, { completed: 1, total: 23, inProgress: 0 });
     assert.deepEqual(summary.snapshot.firstAttempts, { matched: 4, judged: 7 });
     assert.equal(profile.progress.predictions, 6);
     assert.equal(profile.progress.dailyCounted, 1);
@@ -155,7 +155,7 @@ describe('Scenario B · sparse data', () => {
 
 describe('Scenario C · substantial history', () => {
   // Two four-week periods with 6 calculable first answers each, across all four areas, mostly confident.
-  const items = ['l1.rival', 'l1.penalty', 'l1.c1.discount-war', 'l1.c2.shared-project', 'l1.c3.changed-reward', 'l1.a.classic-dilemma', 'l1.b.shared-project', 'l1.c.community-fund'];
+  const items = ['l1.rival', 'l1.penalty', 'l1.c1.discount-war', 'l1.c2.shared-project', 'l1.c3.changed-reward', 'l1.a.classic-dilemma', 'l1.b.flying-wedge', 'l1.c.community-fund'];
   const earlier = items.slice(0, 6).map((id, i) => rec(id, i % 2 ? 'correct' : 'misconception', NOW - (TREND_WINDOW_DAYS + 3 + i) * DAY, 1, 5));
   const recent = [...items.slice(6).map((id, i) => rec(id, 'correct', NOW - (2 + i) * DAY, 1, 5)), ...[1, 2, 3, 4].map((n) => daily(n, n % 2 ? 'coordination' : 'uncertainty', 'correct', NOW - (5 + n) * DAY))];
   const input: ProfileInput = { ...empty, completed: ['cooperation-trap', 'iterated-dominance'], attempts: [...earlier, ...recent.filter((a) => !a.prediction.startsWith('daily/'))], daily: recent.filter((a) => a.prediction.startsWith('daily/')) };
@@ -235,11 +235,11 @@ describe('Scenario E · optional goal', () => {
 
 describe('Observation wording', () => {
   it('describes a mixed area neutrally, and only says more once the evidence is established', () => {
-    const mixed = view({ ...empty, attempts: [rec('l1.penalty', 'correct', 1), rec('l1.a.classic-dilemma', 'misconception', 2), rec('l1.b.shared-project', 'misconception', 3)] });
+    const mixed = view({ ...empty, attempts: [rec('l1.penalty', 'correct', 1), rec('l1.a.classic-dilemma', 'misconception', 2), rec('l1.b.flying-wedge', 'misconception', 3)] });
     assert.equal(mixed.summary.observation?.title, 'Still exploring incentives');
     assert.equal(mixed.summary.observation?.body, 'Your first attempts on incentives have had mixed results so far: 1 of 3 matched.');
 
-    const many = ['l1.penalty', 'l1.a.classic-dilemma', 'l1.b.shared-project', 'l1.c.community-fund', 'l1.c3.changed-reward'].map((id, i) => rec(id, 'correct', i));
+    const many = ['l1.penalty', 'l1.a.classic-dilemma', 'l1.b.flying-wedge', 'l1.c.community-fund', 'l1.c3.changed-reward'].map((id, i) => rec(id, 'correct', i));
     const established = view({ ...empty, attempts: many });
     assert.equal(established.summary.observation?.level, 'established');
     assert.equal(established.summary.observation?.title, 'Going well: Understanding incentives');

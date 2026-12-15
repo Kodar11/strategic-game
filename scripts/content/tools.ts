@@ -74,6 +74,9 @@ if (command === 'seed-sql') {
 -- Safe to re-run: rows are inserted when missing and updated only when the seed's revision is higher.
 -- Run after the migrations, as the database owner (SQL editor, psql or \`supabase db reset\`).
 
+-- Retire scenarios that new content replaces (sets them to draft; learners keep their history).
+select content_admin.retire_replaced_scenarios() as scenarios_retired;
+
 select entity, action, count(*) as rows
 from content_admin.import_content(${tag}${doc}${tag}::jsonb)
 group by entity, action

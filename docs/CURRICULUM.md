@@ -15,7 +15,7 @@ Why sensible individual choices can leave everyone worse off. Main experience: t
 | Slot | Scenario | Source | Solution concept |
 |---|---|---|---|
 | A | Two suspects, two rooms (`l1.a.classic-dilemma`) | adapted — The story is the classic Prisoner’s Dilemma (attributed to A. W. Tucker, 1950). The sentence lengths are illustrative textbook values, not canonical numbers. | Dominant strategies: confessing is better whatever the other does. |
-| B | How many hours? (`l1.b.shared-project`) | original — A two-person linear public-goods game designed for this app. | Dominant strategy: each hour you give costs you 1 and returns only 0.75 to you. |
+| B | The flying wedge (`l1.b.flying-wedge`) | adapted — After the flying-wedge episode in early American college football, as told in D. McAdams, Game-Changer (2014), ch. 2. The payoffs are this app’s. | Clean is dominant when 3 > 4 − f and 0 > 2 − f, so for f > 2. For 1 < f ≤ 2 the game is a stag hunt; for f ≤ 1 it stays a Prisoner’s Dilemma. |
 | C | The community garden fund (`l1.c.community-fund`) | adapted — A standard linear public-goods game as used in experimental economics (e.g. Isaac & Walker, 1988); the numbers are illustrative. | Dominant strategy: each token returns 0.32 to the giver, so 0 is best for each; the group does best when everyone gives 10. |
 
 ### Lesson 2 · Strategy Detective (`iterated-dominance`)
@@ -80,7 +80,7 @@ Strategies that spread, strategies that fade, and the mixes that last. Main expe
 |---|---|---|---|
 | A | Hawks and doves (`l7.a.hawk-dove`) | canonical — Hawk–Dove game, Maynard Smith & Price (1973); discrete replicator dynamics. | Evolutionarily stable mixed population: hawk share V/C = 2/3. |
 | B | Which side of the road? (`l7.b.driving`) | adapted — Driving-convention coordination game (cf. Young, 1993); numbers are this app’s. | Two ESS (all right, all left). The 50/50 mix is a Nash equilibrium of the game but not evolutionarily stable. |
-| C | Can a small group spread? (`l7.c.rare-invader`) | adapted — Invasion analysis in the spirit of Axelrod & Hamilton (1981); payoffs computed from 10 rounds. | Both pure populations are ESS. Reciprocators spread only if they start above 1/17 ≈ 5.9%. |
+| C | The resistant strain (`l7.c.resistant-strain`) | adapted — After the antibiotic-resistance case in D. McAdams, Game-Changer (2014), File 6. The spread rates are this app’s simplified model, not medical data. | Resistance fades whenever it spreads less than the susceptible strain: with no antibiotics or with test-first. Only test-first also treats patients (60% get a drug that works). |
 
 ## Module 3 · Timing, Commitment, and Incentives
 
@@ -244,9 +244,19 @@ Unfamiliar situations. No hints about which idea applies. Main experience: scena
 
 | Slot | Scenario | Source | Solution concept |
 |---|---|---|---|
-| A | The launch decision (`l22.a.startup-launch`) | original — Designed for this app. | Backward induction: launch now; the rival waits (6, 4). |
+| A | The rental listings (`l22.a.rental-listings`) | adapted — After the holiday-rental fraud case in D. McAdams, Game-Changer (2014), ch. 1. The numbers are this app’s. | Only paying after check-in makes exaggerating pay less than honesty (26 < 100). Moving the payment changes who moves first. |
 | B | The bug before launch (`l22.b.team-crisis`) | adapted — Volunteer’s dilemma (Diekmann, 1985), with this app’s numbers. | Volunteer’s dilemma (Diekmann, 1985): symmetric mixed equilibrium; P(nobody reports) = 0.4^(n/(n−1)) rises with team size. |
 | C | Negotiating against the clock (`l22.c.negotiation-pressure`) | original — Designed for this app; combines Bayesian reasoning (Lesson 15) and delay costs (Lessons 11–12). | Open at $25, then $36 if rejected: expected 28 — better than $36 at once (24) or $30 first (25.5). |
+
+### Lesson 23 · Change the Game (`change-the-game`)
+
+When the game is broken, stop playing it better. Change the rules. Main experience: scenario A, then an interactive lab that names the concept, then B and C, then a transfer check.
+
+| Slot | Scenario | Source | Solution concept |
+|---|---|---|---|
+| A | The fish counters (`l23.a.fish-counters`) | adapted — After the Newfoundland cod collapse and the separate monitoring agency proposed in D. McAdams, Game-Changer (2014), File 2. The numbers are this app’s. | With the independent counter, the truth costs a boat nothing, so reports are honest: error 2%. Sonar: 6%. Bigger fine: every boat reports 10, error 17%. |
+| B | Two hospitals, one superbug (`l23.b.superbug-teams`) | adapted — After the free-rider problem among hospitals fighting drug-resistant infections in D. McAdams, Game-Changer (2014), File 6. The payoffs are this app’s. | Skipping is dominant alone and with the thank-you list (−1 + 0.5 < 0). Only the authority, which removes the choice, gets both teams funded. |
+| C | The leniency letter (`l23.c.leniency-letter`) | adapted — After corporate leniency programmes, discussed in D. McAdams, Game-Changer (2014), ch. 6. The numbers are this app’s. | Confessing is dominant (0 > −2 and −15 > −30). Both confess, and the cartel collapses. |
 
 ## Assessments
 

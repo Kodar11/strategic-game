@@ -703,6 +703,41 @@ function StrategicPractice({ glow }: ArtProps) {
   );
 }
 
+/**
+ * 23 · Change the game: two players (orange, slate) stuck on a board, while you (blue) stand outside it and lay down a
+ * new rule card (amber) that redraws one of the board's paths.
+ */
+function ChangeTheGame({ glow }: ArtProps) {
+  // The board in perspective: a flat rhombus with a 2 × 2 grid.
+  const board = 'M70 112 L140 82 L230 82 L170 112 Z';
+  return (
+    <G>
+      <Path d="M70 112 L170 112 L170 118 L70 118 Z" fill={C.ink} />
+      <Path d="M170 112 L230 82 L230 88 L170 118 Z" fill={C.far} />
+      <Path d={board} fill={C.mid} />
+      <G stroke={C.slate} strokeWidth={0.8} opacity={0.45}>
+        <Line x1="105" y1="97" x2="200" y2="97" />
+        <Line x1="185" y1="82" x2="120" y2="112" />
+      </G>
+      {/* The old path between the two players: crossed out */}
+      <Path d="M112 104 Q150 92 188 88" stroke={C.orange} strokeWidth={1.4} strokeDasharray="3 3" fill="none" opacity={0.6} />
+      {/* The new path the rule card opens */}
+      <Path d="M112 104 Q150 76 188 88" stroke={C.amber} strokeWidth={2} fill="none" />
+      <Person x={112} y={106} color={C.orange} s={0.8} />
+      <Person x={188} y={90} color={C.slate} s={0.75} />
+      {/* You, outside the board, placing the rule card */}
+      <Halo x={254} y={70} r={28} glow={glow} />
+      <Person x={276} y={116} color={C.blue} s={1.2} arm="up" />
+      <G transform="translate(-8 14) rotate(-14 258 52)">
+        <Rect x={244} y={40} width={28} height={22} rx={3} fill={C.amber} />
+        <Line x1="250" y1="47" x2="266" y2="47" stroke={C.ink} strokeWidth={1.4} strokeLinecap="round" />
+        <Line x1="250" y1="53" x2="261" y2="53" stroke={C.ink} strokeWidth={1.4} strokeLinecap="round" />
+      </G>
+      <Path d="M236 80 Q214 86 196 86" stroke={C.amber} strokeWidth={1.2} strokeDasharray="2 4" fill="none" opacity={0.8} />
+    </G>
+  );
+}
+
 const ART: Partial<Record<LessonId, (p: ArtProps) => ReactNode>> = {
   'cooperation-trap': CooperationTrap,
   'iterated-dominance': IteratedDominance,
@@ -726,6 +761,7 @@ const ART: Partial<Record<LessonId, (p: ArtProps) => ReactNode>> = {
   voting: Voting,
   brinkmanship: Brinkmanship,
   'strategic-practice': StrategicPractice,
+  'change-the-game': ChangeTheGame,
 };
 
 /** Lessons that have their own thumbnail (for tests and the contact sheet). */

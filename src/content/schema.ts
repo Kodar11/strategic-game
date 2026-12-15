@@ -123,6 +123,20 @@ export const curriculumSpecSchema = z.strictObject({
       analogy: z.strictObject({ holds: text, differs: text }),
     }),
     completion: z.strictObject({ takeaway: text, remember: z.array(text), reflection: text, nextHook: text }),
+    /**
+     * Optional "Change the game" step after the transfer check: instead of playing the situation better, pick the rule
+     * change that fixes it. Added 2026-12-15 (an app release is needed before content that uses it is published).
+     */
+    gameChanger: z
+      .strictObject({
+        title: text,
+        setup: text,
+        question: text,
+        options: z.array(z.strictObject({ id, label: text, feedback: text, verdict: z.enum(['strong', 'defensible', 'misconception']) })).min(2),
+        realCase: text,
+        sideEffect: text,
+      })
+      .optional(),
   }),
 });
 

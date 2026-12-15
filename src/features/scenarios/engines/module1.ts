@@ -34,6 +34,50 @@ export function publicGoodPayoff(own: number, others: readonly number[], endowme
 
 export const NEIGHBOURS = [8, 5, 3, 0] as const;
 
+/**
+ * The flying wedge (adapted from early college football, after McAdams, *Game-Changer*, ch. 2). Row = your team,
+ * column = the rival. Each team plays clean or uses the wedge; the wedge wins ground against a clean team, but when
+ * both use it both suffer injuries. A Prisoner's Dilemma: the wedge is dominant, both-wedge (2, 2) < both-clean (3, 3).
+ */
+export const WEDGE: MatrixGame = {
+  rows: ['clean', 'wedge'],
+  cols: ['clean', 'wedge'],
+  payoffs: [
+    [
+      [3, 3],
+      [0, 4],
+    ],
+    [
+      [4, 0],
+      [2, 2],
+    ],
+  ],
+};
+export const WEDGE_FINES = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4] as const;
+
+/** The league fines every wedge play by `fine`: each team's wedge payoffs fall by that much. */
+export function wedgeWithFine(fine: number): MatrixGame {
+  const f = (cell: [number, number], rowWedge: boolean, colWedge: boolean): [number, number] => [cell[0] - (rowWedge ? fine : 0), cell[1] - (colWedge ? fine : 0)];
+  return {
+    ...WEDGE,
+    payoffs: WEDGE.payoffs.map((row, i) => row.map((cell, j) => f(cell as [number, number], i === 1, j === 1))),
+  };
+}
+
+export type WedgeShape = 'dilemma' | 'coordination' | 'solved';
+
+/**
+ * What a fine turns the game into. Clean must strictly beat the wedge against a clean rival (3 > 4 − f) and against a
+ * wedge rival (0 > 2 − f) to be dominant; beating it only against a clean rival makes a coordination game (a stag hunt).
+ */
+export function wedgeShape(fine: number): WedgeShape {
+  const vsClean = 3 > 4 - fine + 1e-9;
+  const vsWedge = 0 > 2 - fine + 1e-9;
+  return vsClean && vsWedge ? 'solved' : vsClean ? 'coordination' : 'dilemma';
+}
+
+export const WEDGE_SHAPE_LABEL: Record<WedgeShape, string> = { dilemma: 'Still a dilemma', coordination: 'A stag hunt', solved: 'Dilemma solved' };
+
 const L1: ScenarioEngine[] = [
   defineEngine({
     id: 'l1.a.classic-dilemma',
@@ -54,6 +98,41 @@ const L1: ScenarioEngine[] = [
     },
     visualGame: PRISONERS,
   }),
+  defineEngine({
+    id: 'l1.b.flying-wedge',
+    version: 1,
+    play: numberPlay({ kind: 'number', prompt: 'Set the league’s fine for each wedge play', min: 0, max: 4, step: 0.5, initial: 0, unit: 'points', cta: 'Play the season' }, (fine) => {
+      const shape = wedgeShape(fine);
+      const wedgeVsClean = 4 - fine;
+      const wedgeVsWedge = 2 - fine;
+      const headline =
+        shape === 'solved'
+          ? `Fine ${fmt(fine)}: clean play is best whatever the rival does. Both teams play clean.`
+          : shape === 'coordination'
+            ? `Fine ${fmt(fine)}: clean play now answers clean play — but the wedge still answers the wedge.`
+            : `Fine ${fmt(fine)}: the wedge is still each team’s best move. Both keep using it.`;
+      return {
+        headline,
+        stats: [
+          { label: 'What the fine creates', value: WEDGE_SHAPE_LABEL[shape], tone: 'blue' },
+          { label: 'Each team gets', value: shape === 'solved' ? '3' : shape === 'coordination' ? `3 or ${fmt(wedgeVsWedge)}` : fmt(wedgeVsWedge), tone: 'orange' },
+        ],
+        lines: [
+          `Against a clean team, the wedge now pays 4 − ${fmt(fine)} = ${fmt(wedgeVsClean)}; clean pays 3.`,
+          `Against a wedge team, the wedge now pays 2 − ${fmt(fine)} = ${fmt(wedgeVsWedge)}; clean pays 0.`,
+          shape === 'solved'
+            ? 'Both comparisons favour clean play, so the dilemma is gone — and once both teams play clean, nobody ever pays the fine.'
+            : shape === 'coordination'
+              ? 'Each team now wants to match the other: both clean (3 each) and both wedge are stable. A half-strength rule turned the dilemma into a stag hunt (Lesson 4).'
+              : 'The fine is too small to change either comparison. Both teams still use the wedge and now pay for it too.',
+        ],
+      };
+    }),
+    solve: () => String(WEDGE_FINES.find((f) => wedgeShape(f) === 'solved') ?? 'none'),
+    visualGame: WEDGE,
+  }),
+  // Retired 2026-12-15 (replaced by l1.b.flying-wedge). Kept so saved runs and content published before the change
+  // still load in this app version.
   defineEngine({
     id: 'l1.b.shared-project',
     version: 1,

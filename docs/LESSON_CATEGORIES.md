@@ -35,6 +35,7 @@ update public.content_categories set title = '…', description = '…', revisio
 | 9 | Threats and Credibility (`credibility`) | Credible commitment | Incentives and Decision-Making |
 | 10 | Incentives and Hidden Actions (`incentive-shift`) | Incentive design | Incentives and Decision-Making |
 | 20 | The Politics of Voting (`voting`) | Strategic voting | Incentives and Decision-Making |
+| 23 | Change the Game (`change-the-game`) | Game design | Incentives and Decision-Making |
 | 11 | Bargaining and Fairness (`bargaining`) | Ultimatum & alternating offers | Negotiation and Bargaining |
 | 12 | The Cost of Waiting (`war-of-attrition`) | War of attrition | Negotiation and Bargaining |
 | 19 | Coalitions and Power (`coalitions`) | The core | Negotiation and Bargaining ³ |

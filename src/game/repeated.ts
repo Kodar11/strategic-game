@@ -1,5 +1,5 @@
 /**
- * Repeated Prisoner's Dilemma (Lesson 13, and the rare-invader experiment in Lesson 7).
+ * Repeated Prisoner's Dilemma (Lesson 13, and the retired rare-invader experiment in Lesson 7).
  *
  * Stage payoffs use Axelrod's values: T (temptation) 5, R (reward) 3, P (punishment) 1, S (sucker) 0.
  * After each round the game continues with probability δ ("continuation probability"), so the expected value of

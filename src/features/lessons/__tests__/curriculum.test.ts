@@ -22,7 +22,7 @@ installSeedCatalog();
 const ORIGINAL = ['cooperation-trap', 'coordination-problem', 'predictability-trap', 'incentive-shift', 'strategy-detective'];
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 
-describe('Curriculum — the approved 22 lessons', () => {
+describe('Curriculum — the approved 23 lessons', () => {
   it('lists exactly the approved titles, in order, in six modules', () => {
     assert.deepEqual(
       allLessons().map((l) => `${l.number}. ${l.title}`),
@@ -49,9 +49,10 @@ describe('Curriculum — the approved 22 lessons', () => {
         '20. The Politics of Voting',
         '21. Brinkmanship and Escalation',
         '22. Strategic Thinking in Practice',
+        '23. Change the Game',
       ],
     );
-    assert.deepEqual(allLessons().map((l) => l.module), ['m1', 'm1', 'm1', 'm2', 'm2', 'm2', 'm2', 'm3', 'm3', 'm3', 'm4', 'm4', 'm4', 'm5', 'm5', 'm5', 'm5', 'm5', 'm6', 'm6', 'm6', 'm6']);
+    assert.deepEqual(allLessons().map((l) => l.module), ['m1', 'm1', 'm1', 'm2', 'm2', 'm2', 'm2', 'm3', 'm3', 'm3', 'm4', 'm4', 'm4', 'm5', 'm5', 'm5', 'm5', 'm5', 'm6', 'm6', 'm6', 'm6', 'm6']);
     assert.equal(allModules().length, 6);
     assert.deepEqual([...LESSON_IDS], allLessons().map((l) => l.id));
   });
@@ -70,7 +71,7 @@ describe('Curriculum — the approved 22 lessons', () => {
       assert.ok(spec!.transfer.options.filter((o) => o.verdict !== 'strong').length >= 2, `${l.id}: real alternatives`);
       assert.ok(spec!.completion.remember.length >= 3, l.id);
     }
-    assert.equal(catalog().curriculum.size, 17);
+    assert.equal(catalog().curriculum.size, 18);
   });
 
   it('the shared runner declares as many steps as it renders', () => {

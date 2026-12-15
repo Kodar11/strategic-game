@@ -4,7 +4,7 @@ import { catalog } from '../../../content/catalog.ts';
 import type { LessonId } from '../../../content/lessons.ts';
 
 /**
- * Content for the curriculum lessons built on the shared lesson runner (Lessons 2, 3, 6–9, 11–13, 15–22), loaded
+ * Content for the curriculum lessons built on the shared lesson runner (Lessons 2, 3, 6–9, 11–13, 15–23), loaded
  * from the database (one validated document per lesson).
  * Each lesson: intro and strategic question → scenario A (play the mechanism) → a lab that names the concept →
  * scenario B (change an assumption) → scenario C (transfer) → a transfer check → completion.
@@ -27,6 +27,20 @@ export interface CurriculumLessonSpec {
   concept: { title: string; line: Line; panels: { tone: 'insight' | 'info' | 'caution'; title: string; body: string }[] };
   transfer: { question: string; options: TransferOption[]; analogy: Analogy };
   completion: { takeaway: string; remember: string[]; reflection: string; nextHook: string };
+  /** Optional: after the transfer check, choose the rule change that fixes the situation instead of playing it better. */
+  gameChanger?: GameChanger;
+}
+
+/** A "Change the game" question: one strong rule change, with a real case and the side effect to watch for. */
+export interface GameChanger {
+  title: string;
+  setup: string;
+  question: string;
+  options: TransferOption[];
+  /** Where something like this happened, shown once the learner has checked an answer. */
+  realCase: string;
+  /** How players could adapt to the new rule. */
+  sideEffect: string;
 }
 
 /** The lesson material for a curriculum lesson; undefined for the five original lessons, which are components. */
