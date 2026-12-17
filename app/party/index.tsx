@@ -6,6 +6,8 @@ import { AppText } from '@/src/components/ui/AppText';
 import { Button, IconButton } from '@/src/components/ui/Button';
 import { Play, Plus, Trophy, X } from '@/src/components/ui/icons';
 import { DailyFrame } from '@/src/features/daily-mix/ui';
+import { GuideOfferCard } from '@/src/features/guide/GuideOffer';
+import { isGuideId } from '@/src/guide/ids';
 import { PARTY_BOARDS } from '@/src/features/party/registry';
 import { useParty } from '@/src/features/party/store';
 import { KIND_NAME, MAX_PLAYERS, PARTY_IDS, PARTY_INFO, type PartyGameId, fits } from '@/src/party/catalog';
@@ -119,6 +121,9 @@ export default function PartySetupScreen() {
           );
         })}
       </View>
+
+      {/* Party games that share a solo game's rules offer its guided match the first time. */}
+      <GuideOfferCard id={isGuideId(game) ? game : null} />
 
       <Button label={ready ? `Start ${PARTY_INFO[game].title}` : `${PARTY_INFO[game].title} needs ${needs} players`} icon={Play} disabled={!ready} onPress={start} />
     </DailyFrame>

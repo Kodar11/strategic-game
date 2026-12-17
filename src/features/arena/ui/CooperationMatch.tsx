@@ -333,7 +333,7 @@ const TrustLine = memo(function TrustLine({ h, total }: { h: readonly CoopRound[
 });
 
 /** `locked`: a repeat is choosing for the player this round. */
-function Decision({ state, name, onCommit, locked }: { state: CoopState; name: string; onCommit: (m: CoopMove) => void; locked?: boolean }) {
+export function Decision({ state, name, onCommit, locked }: { state: CoopState; name: string; onCommit: (m: CoopMove) => void; locked?: boolean }) {
   const { width } = useWindowDimensions();
   const stacked = width < 360;
   const [picked, setPicked] = useState<CoopMove | null>(null);
@@ -393,7 +393,7 @@ function Decision({ state, name, onCommit, locked }: { state: CoopState; name: s
 }
 
 /** `hideNext`: a repeat played the final round; the screen shows the prediction and Continue instead. */
-function Reveal({ state, name, onNext, hideNext }: { state: CoopState; name: string; onNext: () => void; hideNext?: boolean }) {
+export function Reveal({ state, name, onNext, hideNext }: { state: CoopState; name: string; onNext: () => void; hideNext?: boolean }) {
   const reduced = useMotionReduced();
   const h = state.rounds;
   const r = h[h.length - 1];

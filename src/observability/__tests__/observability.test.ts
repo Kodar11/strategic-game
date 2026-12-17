@@ -76,7 +76,7 @@ describe('event catalogue', () => {
       'mind_check_completed', 'purchase_restored', 'reflection_link_opened', 'scenario_completed', 'sign_in_finished', 'sign_in_invite_dismissed',
       'sign_in_started', 'signed_out', 'story_finished', 'story_started', 'tournament_check_submitted', 'tournament_match_finished',
       'tournament_match_skipped', 'tournament_rival_defeated', 'tournament_stage_opened', 'party_game_started', 'party_game_finished',
-      'paywall_dismissed', 'pro_gate_hit', 'subscription_state_changed',
+      'paywall_dismissed', 'pro_gate_hit', 'subscription_state_changed', 'guide_started', 'guide_completed', 'guide_skipped',
     ].sort());
   });
 });

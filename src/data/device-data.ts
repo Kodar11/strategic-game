@@ -4,6 +4,7 @@ import { ARENA_RECORDS_KEY, useArenaRecords } from '@/src/features/arena/records
 import { RESUME_KEY, useResume } from '@/src/features/resume/store';
 import { MASTERY_KEY, useMastery } from '@/src/features/mastery/store';
 import { GAMES_SEEN_KEY, useSeenRules } from '@/src/features/games/seen';
+import { useGuides } from '@/src/features/guide/store';
 import { clearExportFiles } from '@/src/features/learning/shareFile';
 import { resetStoryAudioPrefs } from '@/src/features/stories/audio/session';
 import { useStories } from '@/src/features/stories/store';
@@ -58,6 +59,7 @@ export const DEVICE_DATA = [
   { key: 'tactiqo/stories/v1', scope: 'account', what: 'Stories progress: positions, choices, endings seen' },
   { key: 'tactiqo/story-audio/v1', scope: 'account', what: 'Story sound levels' },
   { key: GAMES_SEEN_KEY, scope: 'account', what: 'Which classic games’ rules have been read' },
+  { key: 'tactiqo/guides/v1', scope: 'account', what: 'Which guided first matches were finished or skipped (no moves)' },
   { key: 'strategic-game/progress', scope: 'account', what: 'Legacy pre-server progress blob (read once for its settings, then removed)' },
   { key: 'sb-<project-ref>-auth-token', scope: 'session', what: 'The Supabase session, in the OS secure store (src/auth/session-storage.ts); the old AsyncStorage copy from anonymous builds is removed at start-up' },
   { key: 'tactiqo/device-owner/v1', scope: 'device', what: 'Whose data the account-scoped items hold: guest or a user id (src/data/device-owner.ts)' },
@@ -95,6 +97,7 @@ export async function clearAccountDeviceData(): Promise<void> {
     useStories.getState().reset(),
     resetStoryAudioPrefs(),
     useSeenRules.getState().reset(),
+    useGuides.getState().reset(),
     resetBillingAccountData(),
     AsyncStorage.removeItem(GUEST_PROGRESS_KEY).catch(() => undefined),
     AsyncStorage.removeItem('strategic-game/outbox').catch(() => undefined),

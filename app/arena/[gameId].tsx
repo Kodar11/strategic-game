@@ -23,6 +23,8 @@ import { MYSTERY, READ_RULES } from '@/src/arena/reads';
 import { TEAM_GAMES } from '@/src/features/arena/ui/library';
 import { MiniMatrix } from '@/src/features/games/ui/common';
 import { played, useArenaRecords } from '@/src/features/arena/records';
+import { LearnByPlaying, playOrLearn } from '@/src/features/guide/entry';
+import { loadGuideInputs, useGuideNeeded } from '@/src/features/guide/store';
 import { RelatedGameLink } from '@/src/features/games/ui/RelatedGameLink';
 import { ARENA_TINT, ArenaArt, PERSONA_ICON } from '@/src/features/arena/ui/parts';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
@@ -57,7 +59,9 @@ export default function ArenaGameScreen() {
 
   useEffect(() => {
     void useArenaRecords.getState().load();
+    loadGuideInputs();
   }, []);
+  const guide = useGuideNeeded(isArenaId(gameId) ? gameId : null);
 
   // Once records load, start from the last setup used for this game.
   const [applied, setApplied] = useState(false);
@@ -92,7 +96,8 @@ export default function ArenaGameScreen() {
     if (locked) return openPaywall('game_setup');
     useArenaRecords.getState().savePrefs(gameId, { persona, level, length, variant: mode });
     discardPractice('arena', gameId);
-    router.push({ pathname: '/arena/play', params: { game: gameId, persona, level, length, variant: mode } });
+    // A first game of this kind starts with its guided match; the guide's end card then opens this match.
+    playOrLearn(gameId, guide.needed, { pathname: '/arena/play', params: { game: gameId, persona, level, length, variant: mode } });
   };
 
   return (
@@ -159,6 +164,7 @@ export default function ArenaGameScreen() {
                   </View>
                 ))
               : null}
+            <LearnByPlaying id={gameId} />
           </Card>
 
           <ContinueMatchCard system="arena" game={gameId} roundWord={g.roundWord === 'lots' ? 'Lot' : g.roundWord === 'turns' ? 'Turn' : 'Round'} />

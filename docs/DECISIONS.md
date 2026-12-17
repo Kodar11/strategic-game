@@ -9,7 +9,7 @@ Ideas we have already weighed, so nobody proposes them again without new evidenc
 - When the user rejects, postpones or reshapes an idea, add a row here in the same turn.
 - Keep each row to one line. Dates are absolute (YYYY-MM-DD).
 
-Status words: **Rejected** (not doing it) · **Postponed** (maybe later, after a trigger) · **Reshaped** (done, but differently from how it was first pitched) · **Open** (waiting for the user to decide).
+Status words: **Rejected** (not doing it) · **Accepted** (agreed, not built yet) · **Postponed** (maybe later, after a trigger) · **Reshaped** (done, but differently from how it was first pitched) · **Open** (waiting for the user to decide).
 
 ---
 
@@ -34,6 +34,20 @@ Status words: **Rejected** (not doing it) · **Postponed** (maybe later, after a
 | Game-Changer game variants (Commons "Harbour rules", Market "Posted prices", "what rule would change this game?" debrief lines) | No game changes needed for the book; it goes into lessons only | 2026-12-15 | — |
 | Improving the current one-screen Host onboarding step by step | The user wants it thrown out and rebuilt from scratch as the best possible first session, not patched | 2026-11-09 | — |
 
+## Accepted (agreed, not built yet)
+
+| Idea | What was agreed | Date |
+|---|---|---|
+| Spaced review through Daily (was Postponed until Daily usage data) | Brought forward by the user: past mistakes come back in Daily so players can see and fix them; part of the core-loop rethink | 2026-12-17 |
+| Strategy Puzzles ("find the best move" from engine positions) | Accepted as a Daily format, as the log already planned; part of the core-loop rethink | 2026-12-17 |
+| Puzzle rating (one number that moves after every puzzle, chess-style) | Accepted by the user; also sets puzzle difficulty. It shows progress in the app, never intelligence, ability, IQ or brain claims | 2026-12-17 |
+| Daily Five (a 5-minute daily set: a past mistake, predict, best move, trap, Crowd question) | Accepted as a combination, not a replacement: the Five lives inside Daily alongside Read Rush, Challenge and Crowd, and connects them to past mistakes, traps and visible improvement. Content must not need hand-making every day | 2026-12-17 |
+| Short weekly report (about 3 lines on Sunday) | Accepted instead of the monthly report for now (the Monthly decision report stays postponed) | 2026-12-17 |
+| Games first, lessons parallel (replaces the earlier "one path" idea of mixing lessons into the Tournament) | Reshaped by the user: games plus their after-game review are the main way to learn; the Tournament stays the roadmap of which games to play; lessons stay a separate, secondary course and are not mixed into the game loop, because lesson ideas do not map evenly onto games (some lessons would be recommended again and again, others never) | 2026-12-17 |
+| Lesson notes on the lesson card (next to Start/Replay): a one-line description, the final takeaway and the key points to remember | Accepted by the user so players can revisit a concept without replaying the lesson. Lessons already hold this text (completion takeaway and remember list) | 2026-12-17 |
+| A full after-game loop for every game (lose → review: where it turned and what would have worked → rematch), like chess game analysis | Accepted by the user for all games, inside and outside the Tournament. Builds on the existing Game Review (key decision plus a real replayed "what if"). The user notes it does not by itself connect lessons and games | 2026-12-17 |
+| Guided first match (one shared engine plus a script for each game) | Chosen over a passive demo. Covers all 23 games, not just a pilot. Starts the first time a player opens each game, not during onboarding, and can be skipped or replayed. Teaches how to play, never the winning strategy. Setup is scripted. 3–5 pauses in 60–90 s, where only the move being taught can be tapped, then the player finishes freely against the easiest bot. Practice only: it doesn't count toward stats, rating, mastery or rewards. Free and offline. Starts on its own only for games a player has never played. In Daily, Tournament and Party it is offered first, with a Skip button. Records whether it was finished or skipped. Build order changed by the user: all 23 games built at once on a consistent style, to be tuned after testing (built 2026-12-17, not yet tested on a device) | 2026-12-17 |
+
 ## Postponed
 
 | Idea | Why not now | Date | Trigger to revisit |
@@ -48,14 +62,12 @@ Status words: **Rejected** (not doing it) · **Postponed** (maybe later, after a
 | Decision journal (log a real-life decision, revisit it later) | Unknown value; needs user interviews first | 2026-11-05 | Interviews show demand |
 | Monthly decision report | Belongs with Pro; needs retention cohorts first | 2026-11-05 | Billing is live |
 | Seeded lesson replays (re-rolled payoffs) | Needs a solver per lab; medium maintenance | 2026-11-05 | Lesson replay events show demand |
-| Spaced review through Daily | Daily formats were just reshaped; check usage first | 2026-11-05 | Daily usage data |
 | Sign in with Apple and an iOS launch | Android first | 2026-11-05 | Android launch is stable |
 | Crash reporting SDK (Sentry) | Privacy policy must change first | 2026-11-04 | Policy updated |
 | Stag Hunt variant / Split or Steal horizon change | Classic games have SQL ports for Game of the Week; rule changes ripple into the server | 2026-11-04 | A server rules-version bump is planned anyway |
 | Read Rush leaderboard | Questions are generated on the device, so scores can't be verified by the server | 2026-11-09 | Server-side question generation |
 | Tournament Season 2 | Mid-match resume, balance and rival mastery come first | 2026-11-09 | Those three are done |
 | New classic games (Colonel Blotto, Dollar Auction) | Library size isn't the bottleneck; later, likely with Season 2 | 2026-11-09 | Season 2 planning |
-| Strategy Puzzles ("find the best move" from engine positions) | Not a separate section: fold it into the Daily rotation (Challenge / Crowd / Read Rush) as a format when built | 2026-11-09 | Next time Daily formats are worked on |
 
 ## Reshaped (done, but not as first pitched)
 

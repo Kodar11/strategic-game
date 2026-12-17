@@ -9,6 +9,7 @@ import { Button } from '@/src/components/ui/Button';
 import { ListOrdered } from '@/src/components/ui/icons';
 import { NewStars } from '@/src/features/mastery/RivalDossiers';
 import { ResumedNote } from '@/src/features/resume/ResumedNote';
+import { GuideGate } from '@/src/features/guide/GuideOffer';
 import { cleanParams, contextOf, slotOf, useResume } from '@/src/features/resume/store';
 import { type SaveTarget, useMatchSaver, useSavedMatch } from '@/src/features/resume/useMatchSaver';
 import { MatchHeader, ScoreLine } from '@/src/components/game/MatchChrome';
@@ -95,7 +96,12 @@ function Practice({ target, ...props }: { target: SaveTarget; game: GameId; bot:
     useResume.getState().clear(slotOf(target.system, target.game, target.context));
     setRound((n) => n + 1);
   };
-  return <PracticeSession key={round} {...props} save={target} resume={round === 0 ? saved?.inputs : undefined} onPlayAgain={again} />;
+  // A Tournament match or Gauntlet bout in a game never played offers its guided match first (not mid-match).
+  return (
+    <GuideGate id={props.game} active={(!!props.tournament || !!props.gauntlet) && !saved} context={props.gauntlet ? 'Gauntlet' : 'Tournament'}>
+      <PracticeSession key={round} {...props} save={target} resume={round === 0 ? saved?.inputs : undefined} onPlayAgain={again} />
+    </GuideGate>
+  );
 }
 
 function PracticeSession({ game, bot, difficulty, tournament, replay, gauntlet, onPlayAgain, save, resume }: { game: GameId; bot: string | null; difficulty: 'easy' | 'medium' | 'hard'; tournament?: string; replay?: boolean; gauntlet?: string; onPlayAgain: () => void; save: SaveTarget; resume?: unknown }) {

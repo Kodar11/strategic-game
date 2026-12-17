@@ -25,6 +25,8 @@ import { ENGINES } from '@/src/games/registry';
 import { MYSTERY_NAME } from '@/src/games/rps-insight';
 import { type HistoryItem, ago, opponentHistory } from '@/src/features/games/history';
 import { useSeenRules } from '@/src/features/games/seen';
+import { LearnByPlaying, playOrLearn } from '@/src/features/guide/entry';
+import { loadGuideInputs, useGuideNeeded } from '@/src/features/guide/store';
 import { challengeLink, inviteFailure, shareResultMessage, shareText } from '@/src/features/games/share';
 import { GameArt } from '@/src/features/games/ui/GameArt';
 import { RelatedGameLink } from '@/src/features/games/ui/RelatedGameLink';
@@ -64,7 +66,9 @@ export default function GameScreen() {
 
   useEffect(() => {
     void useSeenRules.getState().load();
+    loadGuideInputs();
   }, []);
+  const guide = useGuideNeeded(valid ? gameId : null);
   useFocusEffect(
     useCallback(() => {
       void loadMine();
@@ -81,9 +85,11 @@ export default function GameScreen() {
   const locked = gameLocked(access, 'classic', gameId);
   const play = () => {
     if (locked) return openPaywall('game_setup');
+    // Read before markSeen: a first game of this kind starts with its guided match, which then opens this match.
+    const needed = guide.needed;
     markSeen(gameId);
     discardPractice('classic', gameId);
-    router.push({ pathname: '/games/play', params: mystery ? { game: gameId, opponent: 'mystery', difficulty } : { game: gameId, bot, difficulty } });
+    playOrLearn(gameId, needed, { pathname: '/games/play', params: mystery ? { game: gameId, opponent: 'mystery', difficulty } : { game: gameId, bot: bot!, difficulty } });
   };
   const practise = (h: HistoryItem) => {
     if (locked) return openPaywall('game_setup');
@@ -170,6 +176,7 @@ export default function GameScreen() {
                 {g.scoring}
               </AppText>
             )}
+            <LearnByPlaying id={gameId} />
           </Card>
 
           <ContinueMatchCard system="classic" game={gameId} />

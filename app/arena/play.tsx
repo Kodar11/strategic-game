@@ -7,6 +7,7 @@ import { AppText } from '@/src/components/ui/AppText';
 import { Backdrop } from '@/src/components/ui/Backdrop';
 import { NewStars } from '@/src/features/mastery/RivalDossiers';
 import { ResumedNote } from '@/src/features/resume/ResumedNote';
+import { GuideGate } from '@/src/features/guide/GuideOffer';
 import { MatchHeader, ScoreLine } from '@/src/components/game/MatchChrome';
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
@@ -80,7 +81,12 @@ function Rematches({ target, ...props }: { target: SaveTarget; game: ArenaGameId
   // A match left mid-way on this device (an app switch, a call, the OS closing the app) picks up where it stopped.
   const { ready, saved } = useSavedMatch(target);
   if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
-  return <Loaded {...props} target={target} saved={saved} />;
+  // A Tournament match or Gauntlet bout in a game never played offers its guided match first (not mid-match).
+  return (
+    <GuideGate id={props.game} active={(!!props.tournament || !!props.gauntlet) && !saved} context={props.gauntlet ? 'Gauntlet' : 'Tournament'}>
+      <Loaded {...props} target={target} saved={saved} />
+    </GuideGate>
+  );
 }
 
 function Loaded({ target, saved, ...props }: { target: SaveTarget; saved: SavedMatch | null; game: ArenaGameId; persona: string; level: Level; length: MatchLength; variant: string; tournament?: string; replay?: boolean; gauntlet?: string }) {

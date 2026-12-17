@@ -43,6 +43,7 @@ const ROUTES: Readonly<Record<string, RouteSpec>> = {
   'arena/[gameId]': { screen: 'game_setup', params: { gameId: 'game_id' } },
   'games/play': { screen: 'match', params: { game: 'game_id' } },
   'arena/play': { screen: 'match', params: { game: 'game_id' } },
+  'learn/[gameId]': { screen: 'guided_match', params: { gameId: 'game_id' } },
   'games/ranked': { screen: 'ranked_match' },
   'challenge/[token]': { screen: 'friend_challenge' },
   leaderboard: { screen: 'leaderboard' },

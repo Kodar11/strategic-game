@@ -32,6 +32,8 @@ const GAME_SYSTEM = ['classic', 'arena'] as const;
 /** Every way a match is played today: on the device, Game of the Week (server), a friend's challenge link (server). */
 const GAME_MODE = ['practice', 'ranked', 'friend', 'tournament'] as const;
 const OUTCOME = ['win', 'draw', 'loss'] as const;
+/** How a guided first match was opened: before a first match, from How to Play, or offered before a Tournament, Gauntlet or Party game. */
+const GUIDE_SOURCE = ['first_play', 'replay', 'offer'] as const;
 const SCORE_BAND = ['0-39', '40-59', '60-79', '80-100'] as const;
 const PERIOD = ['monthly', 'annual', 'lifetime'] as const;
 /** A player's plan as billing analytics sees it (src/monetization/plan.ts `planState`). */
@@ -192,6 +194,15 @@ export const EVENTS = {
     props: { game_id: 'id', players: 'int', duration_s: 'int' },
   },
 
+  // ── Guided first match (src/features/guide) ──────────────────────────────────────────────────────────────────────
+  guide_started: { trigger: 'A guided first match leaves its intro card and its first step shows. Once per run.', privacy: 'behaviour', props: { game_id: 'id', source: GUIDE_SOURCE } },
+  guide_completed: { trigger: 'A guided first match reaches its end card. Once per run.', privacy: 'behaviour', props: { game_id: 'id', source: GUIDE_SOURCE, duration_s: 'int' } },
+  guide_skipped: {
+    trigger: 'The player skips a guided first match: from its intro, part-way through (step = the step shown), or from the offer before a Tournament, Gauntlet or Party game.',
+    privacy: 'behaviour',
+    props: { game_id: 'id', source: GUIDE_SOURCE, at: ['intro', 'playing', 'offer'], step: 'int' },
+  },
+
   // ── Social ──────────────────────────────────────────────────────────────────────────────────────────────────────
   challenge_link_created: { trigger: 'A friend-challenge link is created.', privacy: 'behaviour', props: { game_id: 'id' } },
   challenge_link_opened: { trigger: 'A friend-challenge link opens and loads.', privacy: 'behaviour', props: { game_id: 'id' } },
@@ -293,6 +304,7 @@ export const SCREENS = [
   'game_setup',
   'match',
   'ranked_match',
+  'guided_match',
   'friend_challenge',
   'leaderboard',
   'competitions',
