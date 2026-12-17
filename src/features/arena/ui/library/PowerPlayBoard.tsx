@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FlipInYLeft } from 'react-native-reanimated';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
 import { Check, Coins, Crown, Eye, Hand, HandCoins, Shield, ShieldAlert, type LucideIcon } from '@/src/components/ui/icons';
 import { COPIES, CLAIM_OF, type Card, type PowerAction, type PowerMove, type PowerState, type PowerTurn, ROLES, ROLE_NAME, type Role, WIN_COINS, moveText, powerPrompt } from '@/src/arena/power-play';
@@ -135,7 +136,7 @@ export function PowerPlayBoard({ state, act, over, rivalName }: BoardProps<Power
             const role = a.move === 'income' ? null : CLAIM_OF[a.move as Exclude<PowerMove, 'income'>];
             const real = role ? holds(role) : true;
             return (
-              <Pressable key={a.move} onPress={() => go({ kind: 'act', move: a.move })} accessibilityRole="button" accessibilityLabel={`${a.label}. ${a.effect}.${role ? ` Claims ${ROLE_NAME[role]}. ${real ? 'You hold it.' : 'A bluff: you do not hold it.'}` : ''}`} style={({ pressed }) => [styles.action, pressed && { backgroundColor: colors.surfaceHigh }]}>
+              <SpotlightPressable spotRadius={radius.md} key={a.move} onPress={() => go({ kind: 'act', move: a.move })} accessibilityRole="button" accessibilityLabel={`${a.label}. ${a.effect}.${role ? ` Claims ${ROLE_NAME[role]}. ${real ? 'You hold it.' : 'A bluff: you do not hold it.'}` : ''}`} style={({ pressed }) => [styles.action, pressed && { backgroundColor: colors.surfaceHigh }]}>
                 <AppText variant="small" weight="semibold">
                   {a.label}
                 </AppText>
@@ -147,7 +148,7 @@ export function PowerPlayBoard({ state, act, over, rivalName }: BoardProps<Power
                     {real ? 'You hold it' : `Bluff ${ROLE_NAME[role]}`}
                   </AppText>
                 ) : null}
-              </Pressable>
+              </SpotlightPressable>
             );
           })}
         </View>

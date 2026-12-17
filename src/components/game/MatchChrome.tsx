@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/src/components/ui/AppText';
 import { IconButton } from '@/src/components/ui/Button';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { ArrowLeft } from '@/src/components/ui/icons';
 import { haptic } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
@@ -56,7 +57,8 @@ export function ScoreLine({ you, rival, rivalName, unit, label }: { you: number 
 /** A decision tile: label, optional consequence line and icon. Row layout when `compact`. Used by every simple choice. */
 export function ChoiceTile({ label, hint, icon, tint, bg, onPress, disabled, selected, compact, a11y }: { label: string; hint?: string; icon?: ReactNode; tint: string; bg: string; onPress: () => void; disabled?: boolean; selected?: boolean; compact?: boolean; a11y?: string }) {
   return (
-    <Pressable
+    <SpotlightPressable
+      spotRadius={compact ? radius.md : radius.lg}
       accessibilityRole="button"
       accessibilityLabel={a11y ?? (hint ? `${label}. ${hint}` : label)}
       accessibilityState={{ disabled: !!disabled, selected: !!selected }}
@@ -77,7 +79,7 @@ export function ChoiceTile({ label, hint, icon, tint, bg, onPress, disabled, sel
           </AppText>
         ) : null}
       </View>
-    </Pressable>
+    </SpotlightPressable>
   );
 }
 

@@ -3,15 +3,17 @@ import { type GuideEngine, type GuideRun, type GuideScript, acknowledge, isActio
 /**
  * Plays a guided match the way a cooperative new player would: "Got it" on every info step, the first legal move
  * each action step accepts, a passive move while a step waits, the first legal move in free play. Used by tests and
- * to choose each script's seed. Returns which steps were shown and how the run ended.
+ * to choose each script's seed. Returns which steps were shown, the "What happened" lines the taught moves produced
+ * (script.recap), and how the run ended.
  */
 export function simulate<S, A>(engine: GuideEngine<S, A>, script: GuideScript<S, A>, pick: (moves: A[], k: number) => A = (m) => m[0], limit = 400) {
   let run: GuideRun<S> = startRun(engine);
   const shown = new Set<number>();
+  const recaps: (string | null)[] = [];
   let k = 0;
   for (; k < limit; k++) {
     const p = phaseOf(engine, script, run);
-    if (p.kind === 'done') return { shown, done: true, steps: k, run };
+    if (p.kind === 'done') return { shown, recaps, done: true, steps: k, run };
     if (p.kind === 'step') {
       shown.add(p.index);
       const step = script.steps[p.index];
@@ -25,6 +27,7 @@ export function simulate<S, A>(engine: GuideEngine<S, A>, script: GuideScript<S,
       if (a === undefined) throw new Error(`${script.id}: step ${p.index} has no move`);
       const r = move(engine, script, run, a);
       if (r.outcome !== 'applied') throw new Error(`${script.id}: step ${p.index} move ${JSON.stringify(a)} ${r.outcome} ${r.why ?? ''}`);
+      if (r.run.done.length > run.done.length) recaps.push(script.recap?.(run.state, r.run.state) ?? null);
       run = r.run;
       continue;
     }
@@ -34,5 +37,5 @@ export function simulate<S, A>(engine: GuideEngine<S, A>, script: GuideScript<S,
     if (r.outcome !== 'applied') throw new Error(`${script.id}: free move ${r.outcome} ${r.why ?? ''}`);
     run = r.run;
   }
-  return { shown, done: false, steps: k, run };
+  return { shown, recaps, done: false, steps: k, run };
 }

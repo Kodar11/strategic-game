@@ -1,26 +1,27 @@
-import { BLUFF_FINE, CALL_COST, CATCH_BONUS, MAX_TOKENS, type BluffAction, playerClaims } from '../arena/bluff.ts';
-import { MAJORITY, PRIZE, type CoalitionAction, coalitionPrompt } from '../arena/coalition.ts';
+import { BLUFF_FINE, CALL_COST, CATCH_BONUS, MAX_TOKENS, type BluffAction, playerClaims, tokenValue } from '../arena/bluff.ts';
+import { MAJORITY, PRIZE, type CoalitionAction, coalitionPrompt, partyName } from '../arena/coalition.ts';
 import { TARGETS, type CodeAction, codePrompt } from '../arena/codebreaker.ts';
 import { MAX_TAKE } from '../arena/commons.ts';
 import { COOP_PAYOFFS } from '../arena/cooperation.ts';
 import type { ArenaGameId } from '../arena/core.ts';
-import { type DefusalAction, defusalPrompt } from '../arena/defusal.ts';
+import { type DefusalAction, WIRE_COLORS, defusalPrompt } from '../arena/defusal.ts';
 import { DASH_P, STRIKE_P } from '../arena/gambit.ts';
 import { INSPECT_COST, PAYOFFS } from '../arena/inspector.ts';
-import { type DiceAction, liveBids } from '../arena/liars-dice.ts';
-import { type MoleAction, molePrompt } from '../arena/mole.ts';
+import { type DiceAction, bidText, liveBids } from '../arena/liars-dice.ts';
+import { type MoleAction, molePrompt, suspectName } from '../arena/mole.ts';
 import { type PowerAction, WIN_COINS, powerPrompt } from '../arena/power-play.ts';
 import { type SaboteurAction, saboteurPrompt } from '../arena/saboteur.ts';
 import { GAIN, LOSS, PITCH_REFUND, STAKE, TEST_COST, type SignalAction, signalPrompt } from '../arena/signal.ts';
 import { CLAIM_MAX, CLAIM_MIN, bonusOf } from '../arena/travelers.ts';
 import { ultPrompt } from '../arena/ultimatum-game.ts';
+import { DISTRICTS } from '../arena/last-stand.ts';
 import type { GameId } from '../games/core.ts';
-import { RPS_ROUNDS } from '../games/rps.ts';
+import { RPS_POINTS, RPS_ROUNDS } from '../games/rps.ts';
 import { SPLIT_PAYOFFS, SPLIT_ROUNDS } from '../games/split-steal.ts';
 import { STAG_PAYOFFS, STAG_ROUNDS } from '../games/stag-hunt.ts';
-import { TT_ROUNDS } from '../games/two-thirds.ts';
+import { TT_ROUNDS, roundStats } from '../games/two-thirds.ts';
 import { ULT_PIE, ULT_ROUNDS } from '../games/ultimatum.ts';
-import type { GuideEngine, GuideScript } from './core.ts';
+import type { FocusGroup, GuideEngine, GuideScript } from './core.ts';
 import { GUIDE_IDS, type GuideId, isGuideId } from './ids.ts';
 import { type ArenaGuideSetup, arenaGuideEngine, classicGuideEngine } from './engines.ts';
 
@@ -466,6 +467,235 @@ const CLASSIC_GUIDES: Record<GameId, GuideDef> = {
 };
 
 export const GUIDES: Record<GuideId, GuideDef> = { ...ARENA_GUIDES, ...CLASSIC_GUIDES };
+
+// ── Board wiring: what glows, and what each taught move did ────────────────────────────────────────────────────
+//
+// FOCUS: per action step (by title), the controls that glow, as focus groups (src/guide/core.ts): the button that
+// makes the move first, then what has to be picked before it. Labels are the boards' accessibility labels.
+// RECAP: one line after a taught move — what was revealed and what it scored. Facts only, never a verdict.
+
+const ACTIVE_WIRE = /^Wire \d+, [A-Za-z]+(?!.*cut by)/;
+
+const FOCUS: Partial<Record<GuideId, Record<string, readonly FocusGroup[]>>> = {
+  rps: { 'Make your first throw': [['Rock', 'Paper', 'Scissors']], 'Throw again': [['Rock', 'Paper', 'Scissors']] },
+  'split-steal': { 'Choose in secret': [['Split', 'Steal']], 'Next round': [['Split', 'Steal']] },
+  'stag-hunt': { 'Choose your hunt': [['Stag', 'Hare']], 'Next round': [['Stag', 'Hare']] },
+  'two-thirds': { 'Pick your number': ['Lock in'], 'Round two': ['Lock in'] },
+  ultimatum: { 'You propose first': ['Offer'], 'Accept or reject': [['Accept', 'Reject']] },
+  cooperation: { 'Lock in your choice': [['Cooperate', 'Defect']], 'It remembers': [['Cooperate', 'Defect']] },
+  'ultimatum-game': { 'Make your offer': ['Offer'], 'Accept or reject': [['Accept', 'Reject']] },
+  auction: { 'Place your bid': [['Bid', 'Pass']], 'The next lot': [['Bid', 'Pass']] },
+  market: { 'Set your price': ['Set price'], 'Next round': ['Set price'] },
+  signal: { Decide: [['Invest', 'Pass']], 'Send a signal': [['Warn', 'Pitch', 'Stake']] },
+  mole: { Interrogate: ['Question', /caught on camera/], 'Next round': ['Question', /caught on camera/], 'Name the Mole': ['Accuse', /caught on camera/] },
+  commons: { 'Request your catch': ['Fish for'], 'Next round': ['Fish for'] },
+  coalition: { 'Your vote': [['Accept', 'Reject']], 'Your proposal': ['Table the bill', /, \d+ seats$/] },
+  inspector: { 'You’re the operator': [['Comply', 'Cut corners']], 'Inspect or trust': [['Inspect', 'Trust']] },
+  travelers: { 'Make your claim': ['Claim'], 'Next round': ['Claim'] },
+  saboteur: { 'Lead the mission': ['Play card', 'Bench'], 'A bot leads': ['Play card'], Accuse: ['Accuse', /missions, \d+ failed/] },
+  bluff: { 'Make your claim': ['Claim'], 'Believe or call': [['Believe', 'Call it']] },
+  defusal: { 'Cut a wire': ['Cut wire', ACTIVE_WIRE], 'Share a clue': ['Share and let it cut', /^Yours:/] },
+  'power-play': { 'Take your turn': [['Income', 'Treasury', 'Steal', 'Foresight']], 'Answer their claim': [['Allow', 'Challenge', 'Accept', 'Block with Guard']] },
+  'last-stand': { 'Choose your action': [[/: Douse /, /: Firebreak$/], /fire level/], 'Next round': [[/: Douse /, /: Firebreak$/], /fire level/] },
+  'liars-dice': { 'Make a bid': ['Bid'], 'Raise or call': [['Bid', 'Liar!']] },
+  codebreaker: { Guess: [/^Guess /], 'Give a clue': [/^[A-Z]+ · \d+$/, /^[A-Z]+$/] },
+  gambit: { 'Move a piece': [/ (Step|Dash|Strike) here/, /, your piece(,|$)/], 'Your turn again': [/ (Step|Dash|Strike) here/, /, your piece(,|$)/] },
+};
+
+const signed = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '0');
+const pts = (x: number) => `${signed(x)} ${Math.abs(x) === 1 ? 'point' : 'points'}`;
+/** The entry `key` gained by the move, if it gained one. */
+function added<T>(before: { [k: string]: any }, after: { [k: string]: any }, key: string): T | null {
+  const b = before[key] as T[];
+  const a = after[key] as T[];
+  return a.length > b.length ? a[a.length - 1] : null;
+}
+const COOP_WORD = { C: 'cooperated', D: 'defected' } as const;
+const POWER_WORD = { income: 'took Income', treasury: 'claimed Treasurer', steal: 'claimed Thief to steal', foresight: 'claimed Oracle' } as const;
+
+const RECAP: Record<GuideId, (b: any, a: any) => string | null> = {
+  rps: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    const P = RPS_POINTS;
+    const [you, bot] = r.r === 1 ? [P.win, P.loss] : r.r === 0 ? [P.tie, P.tie] : [P.loss, P.win];
+    return `You threw ${r.p}, the bot threw ${r.b}: ${r.r === 1 ? 'your round' : r.r === 0 ? 'a tie' : 'the bot’s round'}. ${signed(you)} for you, ${signed(bot)} for the bot.`;
+  },
+  'split-steal': (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    return r ? `You ${r.p === 'split' ? 'split' : 'stole'}, your opponent ${r.b === 'split' ? 'split' : 'stole'}: ${signed(r.ps)} for you, ${signed(r.bs)} for them.` : null;
+  },
+  'stag-hunt': (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    return r ? `You hunted the ${r.p}, your partner the ${r.b}: ${signed(r.ps)} for you, ${signed(r.bs)} for your partner.` : null;
+  },
+  'two-thirds': (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    const st = roundStats(r);
+    return `The average pick was ${st.average.toFixed(1)}, so the target was ${st.target.toFixed(1)}. You picked ${r.p}: ${pts(r.ps)}.`;
+  },
+  ultimatum: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    return r.proposer === 'player'
+      ? `You offered ${r.offer} of ${ULT_PIE}; the bot ${r.accepted ? 'accepted' : 'rejected'}: ${signed(r.ps)} for you, ${signed(r.bs)} for the bot.`
+      : `The bot offered you ${r.offer}; you ${r.accepted ? 'accepted' : 'rejected'}: ${signed(r.ps)} for you, ${signed(r.bs)} for the bot.`;
+  },
+  cooperation: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    return r ? `You ${COOP_WORD[r.p as 'C' | 'D']}, your opponent ${COOP_WORD[r.b as 'C' | 'D']}: ${signed(r.ps)} for you, ${signed(r.bs)} for them.` : null;
+  },
+  'ultimatum-game': (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    return r.proposer === 'player'
+      ? `You offered ${r.offer} of ${r.pool}; it ${r.accepted ? 'accepted' : 'rejected'}: ${r.ps} for you, ${r.bs} for it.`
+      : `It offered you ${r.offer} of ${r.pool}; you ${r.accepted ? 'accepted' : 'rejected'}: ${r.ps} for you, ${r.bs} for it.`;
+  },
+  auction: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    if (r.winner === 0) return `You won the lot for ${r.price}. Its true value was ${r.value}: profit ${signed(r.value - r.price)}.`;
+    return `${r.winner === null ? 'Nobody won the lot' : `A rival won the lot for ${r.price}`}. Its true value was ${r.value}.`;
+  },
+  market: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    return r ? `You charged ${r.prices[0]} and sold ${r.units[0]}: profit ${signed(r.profits[0])}. Rivals charged ${r.prices.slice(1).join(' and ')}.` : null;
+  },
+  signal: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    const truth = r.strong ? 'Strong' : 'Weak';
+    return r.sender === 'bot'
+      ? `The venture was ${truth}. You ${r.invested ? 'invested' : 'passed'}: ${signed(r.ps)}.`
+      : `The investor ${r.invested ? 'invested' : 'passed'} after your ${r.signal.charAt(0).toUpperCase()}${r.signal.slice(1)}. The venture was ${truth}: ${signed(r.ps)} for you.`;
+  },
+  mole: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    return r ? `${suspectName(r.interrogated)} came across ${r.nervous ? 'nervous' : 'calm'}. Then every suspect accused someone.` : null;
+  },
+  commons: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    return r ? `You landed ${r.catches[0]} of the ${r.requests[0]} you asked for. The lake went from ${r.lakeBefore} to ${r.lakeAfter} fish.` : null;
+  },
+  coalition: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    if (!r.passed) {
+      const no = r.responses.findIndex((x: boolean | null) => x === false);
+      return `${no >= 0 ? `${partyName(no)} ${no === 0 ? 'rejected' : 'rejected it'}` : 'It was rejected'}, so the bill failed: nobody scored.`;
+    }
+    return `The bill passed: ${r.proposal.shares[0] > 0 ? `you got ${r.proposal.shares[0]} points` : 'you weren’t in it'}.`;
+  },
+  inspector: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    const op = r.op === 'comply' ? 'complied' : 'cut corners';
+    return r.operator === 'player'
+      ? `You ${op} and it ${r.ins === 'inspect' ? 'inspected' : 'trusted you'}: ${signed(r.points[0])} for you, ${signed(r.points[1])} for it.`
+      : `It ${op} and you ${r.ins === 'inspect' ? 'inspected' : 'trusted it'}: ${signed(r.points[0])} for you, ${signed(r.points[1])} for it.`;
+  },
+  travelers: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    return r ? `You claimed ${r.claims[0]}, the other traveller ${r.claims[1]}: you were paid ${r.pay[0]}, they were paid ${r.pay[1]}.` : null;
+  },
+  saboteur: (b, a) => {
+    const m = added<any>(b, a, 'history');
+    return m ? `The team played ${m.total} energy against a target of ${m.target}: the mission ${m.success ? 'succeeded' : 'failed'}.` : null;
+  },
+  bluff: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    const mine = r.claimant === 'player';
+    if (r.bust) return `${mine ? 'You' : 'It'} drew a Crack: the round busted and nobody scored.`;
+    const worth = tokenValue(r.tokens);
+    return mine
+      ? `You claimed ${r.claim}; it ${r.call ? 'called' : 'believed you'}. Your tokens were worth ${worth}: ${signed(r.points[0])} for you, ${signed(r.points[1])} for it.`
+      : `It claimed ${r.claim}; you ${r.call ? 'called' : 'believed it'}. Its tokens were worth ${worth}: ${signed(r.points[0])} for you, ${signed(r.points[1])} for it.`;
+  },
+  defusal: (b, a) => {
+    const t = added<any>(b, a, 'turns');
+    if (!t) return null;
+    const wire = (i: number) => `wire ${i + 1} (${WIRE_COLORS[i]})`;
+    if (t.cutter === 'player') return t.cut === null ? null : `You cut ${wire(t.cut)}: ${t.live ? 'it was live and the bomb went off' : 'it was safe'}.`;
+    return t.cut === null ? 'Your teammate held: it didn’t cut a wire this turn.' : `Your teammate cut ${wire(t.cut)}: ${t.live ? 'it was live and the bomb went off' : 'it was safe'}.`;
+  },
+  'power-play': (b, a) => {
+    const turns = (a.turns as any[]).slice(b.turns.length);
+    if (!turns.length) return null;
+    return turns
+      .slice(0, 2)
+      .map((t) => {
+        const who = t.actor === 'player' ? 'You' : 'It';
+        const other = t.actor === 'player' ? 'it' : 'you';
+        let s = `${who} ${POWER_WORD[t.move as keyof typeof POWER_WORD]}`;
+        if (t.challenged) s += ` — ${other} challenged, and the claim was ${t.truthful ? 'true' : 'false'}`;
+        else if (t.blocked) s += ` — ${other} blocked it`;
+        s += t.succeeded ? '.' : ', so it failed.';
+        const lost = [t.lost.player.length ? 'You lost a card.' : '', t.lost.bot.length ? 'It lost a card.' : ''].filter(Boolean).join(' ');
+        return lost ? `${s} ${lost}` : s;
+      })
+      .join(' ');
+  },
+  'last-stand': (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (!r) return null;
+    const you = r.you.kind === 'refill' ? 'You refilled your water' : `You ${r.you.kind === 'douse' ? 'doused' : 'cut a firebreak in'} ${DISTRICTS[r.you.d]}`;
+    const fresh = r.ignited.length ? ` ${r.ignited.length === 1 ? 'A new fire' : `${r.ignited.length} new fires`} started.` : '';
+    const lost = r.newlyBurned.length ? ` ${r.newlyBurned.map((d: number) => DISTRICTS[d]).join(' and ')} burned out.` : '';
+    return `${you}. Then the fire spread.${fresh}${lost}`;
+  },
+  'liars-dice': (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (r) {
+      const bid = r.bids[r.bids.length - 1];
+      return `${r.caller === 'player' ? 'You' : 'They'} called “Liar!” on ${bidText(bid)}. There ${r.count === 1 ? 'was' : 'were'} ${r.count}: ${r.loser === 'player' ? 'you lose' : 'they lose'} a die.`;
+    }
+    const last = liveBids(a).at(-1);
+    return last?.by === 'bot' ? `They raised to ${bidText(last)}.` : null;
+  },
+  codebreaker: (b, a) => {
+    const r = added<any>(b, a, 'rounds');
+    if (r) {
+      const found = r.guesses.filter((g: number) => r.board.key[g] === 'target').length;
+      const who = r.giver === 'player' ? 'Your teammate' : 'You';
+      const trap = r.guesses.some((g: number) => r.board.key[g] === 'trap') ? ' and hit the trap' : '';
+      return `${who} found ${found} ${found === 1 ? 'target' : 'targets'}${trap}: the team scored ${pts(r.points)} this round.`;
+    }
+    const g = (a.guessing as number[]).at(-1);
+    const board = codePrompt(b)?.board;
+    return g !== undefined && board ? `“${board.words[g]}” was a target.` : null;
+  },
+  gambit: (b, a) => {
+    const turns = (a.turns as any[]).slice(b.turns.length);
+    const mine = turns.find((t) => t.side === 'player');
+    if (!mine) return null;
+    const kind = mine.move.kind as 'step' | 'dash' | 'strike';
+    let s = `Your ${kind} ${mine.success ? 'worked' : kind === 'strike' ? 'missed and you were knocked back' : 'missed: the piece stayed'}`;
+    if (mine.home) s += ' — that piece is home';
+    else if (mine.captured) s += ' and took a piece';
+    const theirs = turns.find((t) => t.side === 'bot');
+    return `${s}.${theirs ? ` Then your opponent moved${theirs.captured ? ' and took one of yours' : ''}.` : ''}`;
+  },
+};
+
+/**
+ * The buttons a board shows to move past a reveal ("Next round", "Next lot", "Continue"). Every action step lights
+ * them last: they glow when the taught control isn't on screen yet, so the way forward is always lit.
+ */
+export const MOVE_ON: FocusGroup = ['Next round', 'Next Round', 'Next lot', 'Final Round', 'Continue'];
+
+for (const id of GUIDE_IDS) {
+  const script = (id in ARENA_GUIDES ? ARENA_GUIDES[id as ArenaGameId] : CLASSIC_GUIDES[id as GameId]).script;
+  script.recap = RECAP[id];
+  const focus = FOCUS[id] ?? {};
+  for (const step of script.steps) if (focus[step.title]) step.focus = [...focus[step.title], MOVE_ON];
+}
+
+/** For tests: focus entries naming a step that doesn't exist. */
+export const unknownFocusSteps = (): string[] =>
+  Object.entries(FOCUS).flatMap(([id, byTitle]) => Object.keys(byTitle ?? {}).filter((t) => !GUIDES[id as GuideId].script.steps.some((s) => s.title === t)).map((t) => `${id}: ${t}`));
 
 export { GUIDE_IDS, isGuideId };
 

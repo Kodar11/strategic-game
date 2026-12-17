@@ -1,6 +1,6 @@
 import { type Href, router } from 'expo-router';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,13 +12,14 @@ import { Backdrop } from '@/src/components/ui/Backdrop';
 import { ScoreLine } from '@/src/components/game/MatchChrome';
 import { Button, IconButton } from '@/src/components/ui/Button';
 import { Check, CircleCheck, Play, RotateCcw, X } from '@/src/components/ui/icons';
+import { type SpotlightHandle, SpotlightProvider } from '@/src/components/ui/Spotlight';
 import { GAMES } from '@/src/games/catalog';
 import type { GameId } from '@/src/games/core';
 import { engineFor } from '@/src/games/registry';
 import { type GuideRun, acknowledge, bodyOf, move, phaseOf, startRun } from '@/src/guide/core';
 import type { ClassicGuideState } from '@/src/guide/engines';
 import type { GuideId } from '@/src/guide/ids';
-import { GUIDES, guideEngine } from '@/src/guide/scripts';
+import { GUIDES, MOVE_ON, guideEngine } from '@/src/guide/scripts';
 import { ARENA_TINT, ArenaArt } from '@/src/features/arena/ui/parts';
 import { TEAM_GAMES } from '@/src/features/arena/ui/library';
 import { GameArt } from '@/src/features/games/ui/GameArt';
@@ -191,13 +192,34 @@ function Playing({
   const [nudge, setNudge] = useState<string | null>(null);
   // Remounted after a refused move, so a board that marked the move as made ("Locked in") resets.
   const [boardKey, setBoardKey] = useState(0);
-  const [panelHeight, setPanelHeight] = useState(220);
+  // The coach panel's height, and whether it was folded when measured: the fit check waits for the height that
+  // matches the panel on screen, so it never scrolls for a panel that is about to change.
+  const [panel, setPanel] = useState({ height: 220, folded: false });
+  const panelHeight = panel.height;
   const scroll = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
   const completed = useRef(false);
+  // What the last taught move did (script.recap), shown in the coach panel until the next move or "Got it".
+  const [recap, setRecap] = useState<string | null>(null);
+  // The action-step panel folds to its task line for a moment whose glowing control wouldn't fit above it; tapping
+  // it unfolds it for that moment.
+  const [foldedFor, setFoldedFor] = useState<string | null>(null);
+  const unfoldedFor = useRef<string | null>(null);
+  const spotlight = useRef<SpotlightHandle | null>(null);
+  const bindSpotlight = useCallback((h: SpotlightHandle | null) => {
+    spotlight.current = h;
+  }, []);
+  const { height: windowHeight } = useWindowDimensions();
 
   const phase = phaseOf(engine, script, run);
   const over = phase.kind === 'done';
   const steps = script.steps.length;
+  const current = phase.kind === 'step' ? script.steps[phase.index] : null;
+  // While a step waits for the board to move on, only the way forward glows.
+  const focus = current?.expect && phase.kind === 'step' ? (phase.waiting ? WAITING_FOCUS : current.focus) : undefined;
+  // A new moment to point at: a new step, a new board state, or a board reset after a refused move.
+  const moment = `${phase.kind === 'step' ? phase.index : phase.kind}:${run.done.length}:${boardKey}:${engine.played(run.state)}`;
+  const compact = foldedFor === moment;
 
   useEffect(() => {
     if (!over || completed.current) return;
@@ -210,8 +232,45 @@ function Playing({
     return () => clearTimeout(t);
   }, [over, id, source, startedAt]);
 
+
+  // Bring the glowing control into sight between the header and the coach panel: fold the panel if the control is
+  // hidden behind it, then scroll if it is still out of sight. Runs once the board has laid out for this moment, and
+  // again after the panel changes height.
+  useEffect(() => {
+    if (!focus?.length || panel.folded !== compact) return;
+    let cancelled = false;
+    const t = setTimeout(() => {
+      const nodes = spotlight.current?.nodes() ?? [];
+      if (!nodes.length) return;
+      const boxes: { top: number; bottom: number }[] = [];
+      let pending = nodes.length;
+      for (const n of nodes) {
+        n.measureInWindow((_x, y, _w, h) => {
+          if (h > 0) boxes.push({ top: y, bottom: y + h });
+          if (--pending > 0 || cancelled || !boxes.length) return;
+          const top = Math.min(...boxes.map((b) => b.top));
+          const bottom = Math.max(...boxes.map((b) => b.bottom));
+          const viewTop = topInset + 64;
+          const viewBottom = windowHeight - panelHeight - space.md;
+          if (bottom <= viewBottom && top >= viewTop) return;
+          if (bottom > viewBottom && foldedFor !== moment && unfoldedFor.current !== moment) {
+            setFoldedFor(moment); // measured again once the panel has folded
+            return;
+          }
+          const down = bottom > viewBottom ? Math.min(bottom - viewBottom, Math.max(0, top - viewTop)) : top - viewTop;
+          if (Math.abs(down) > 4) scroll.current?.scrollTo({ y: Math.max(0, scrollY.current + down), animated: true });
+        });
+      }
+    }, 260);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [focus, moment, foldedFor, compact, panel, panelHeight, windowHeight, topInset]);
+
   const act = (a: unknown) => {
-    const r = move(engine, script, latest.current, a);
+    const before = latest.current;
+    const r = move(engine, script, before, a);
     if (r.outcome === 'blocked') {
       const p = phaseOf(engine, script, latest.current);
       const step = p.kind === 'step' ? script.steps[p.index] : null;
@@ -227,6 +286,11 @@ function Playing({
     latest.current = r.run;
     setRun(r.run);
     setNudge(null);
+    // A taught move completes a step; say what it did. Moves in free play speak for themselves on the board.
+    const taught = r.run.done.length > before.done.length;
+    if (taught) setRecap(script.recap?.(before.state, r.run.state) ?? null);
+    else if (phaseOf(engine, script, before).kind === 'step' && !script.passive?.(a)) setRecap(null);
+    else if (phaseOf(engine, script, before).kind === 'free') setRecap(null);
   };
 
   const gotIt = () => {
@@ -234,6 +298,7 @@ function Playing({
     latest.current = nextRun;
     setRun(nextRun);
     setNudge(null);
+    setRecap(null);
     haptic.select();
   };
 
@@ -242,17 +307,23 @@ function Playing({
   const coach: CoachContent | null =
     phase.kind === 'step'
       ? script.steps[phase.index].expect
-        ? { kind: 'action', step: shownStep, steps, title: script.steps[phase.index].title, body: bodyOf(script.steps[phase.index], run.state), task: script.steps[phase.index].task ?? '', waiting: phase.waiting, nudge }
-        : { kind: 'info', step: shownStep, steps, title: script.steps[phase.index].title, body: bodyOf(script.steps[phase.index], run.state), nudge }
+        ? { kind: 'action', step: shownStep, steps, title: script.steps[phase.index].title, body: bodyOf(script.steps[phase.index], run.state), task: script.steps[phase.index].task ?? '', waiting: phase.waiting, nudge, recap, compact }
+        : { kind: 'info', step: shownStep, steps, title: script.steps[phase.index].title, body: bodyOf(script.steps[phase.index], run.state), nudge, recap }
       : phase.kind === 'free'
-        ? { kind: 'free', rules: info.rules }
+        ? { kind: 'free', rules: info.rules, recap }
         : null;
 
   const stepShown = phase.kind === 'step' ? phase.index + 1 : steps;
 
   return (
     <>
-      <ScrollView ref={scroll} contentContainerStyle={{ padding: space.lg, paddingTop: topInset + space.xs, paddingBottom: (coach ? panelHeight : bottomInset) + space.xl }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={scroll}
+        onScroll={(e) => {
+          scrollY.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
+        contentContainerStyle={{ padding: space.lg, paddingTop: topInset + space.xs, paddingBottom: (coach ? panelHeight : bottomInset) + space.xl }} keyboardShouldPersistTaps="handled">
         <View style={styles.column}>
           <View style={styles.header}>
             <IconButton icon={X} label="Leave the guide" onPress={() => (over ? onLeave() : onSkip(stepShown))} />
@@ -272,21 +343,28 @@ function Playing({
             return score ? <ScoreLine you={score.you} rival={score.rival} rivalName={score.rivalName} unit={score.unit} /> : null;
           })()}
 
-          <View key={boardKey}>
-            <GuideBoard id={id} state={run.state} act={act} over={over} />
-          </View>
+          <SpotlightProvider focus={focus} bind={bindSpotlight}>
+            <View key={boardKey}>
+              <GuideBoard id={id} state={run.state} act={act} over={over} />
+            </View>
+          </SpotlightProvider>
 
           {over ? <EndCard id={id} info={info} state={run.state} source={source} next={next} onReplay={onReplay} onLeave={onLeave} /> : null}
         </View>
       </ScrollView>
       {coach ? (
-        <View onLayout={(e) => setPanelHeight(e.nativeEvent.layout.height)} style={styles.panelHost} pointerEvents="box-none">
-          <CoachPanel content={coach} onNext={gotIt} bottomInset={bottomInset} />
+        <View onLayout={(e) => setPanel({ height: e.nativeEvent.layout.height, folded: compact })} style={styles.panelHost} pointerEvents="box-none">
+          <CoachPanel content={coach} onNext={gotIt} onExpand={() => {
+            unfoldedFor.current = moment;
+            setFoldedFor(null);
+          }} bottomInset={bottomInset} />
         </View>
       ) : null}
     </>
   );
 }
+
+const WAITING_FOCUS = [MOVE_ON];
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 

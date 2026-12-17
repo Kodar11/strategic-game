@@ -4,6 +4,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
 import { ArrowRight, Dice5, Megaphone, TriangleAlert } from '@/src/components/ui/icons';
 import { type DiceAction, type DiceRound, type DiceState, FACES, bidText, isRaise, liveBids, pAtLeast, roll } from '@/src/arena/liars-dice';
@@ -193,12 +194,12 @@ function BidPicker({ prev, total, mine, onBid, onCall }: { prev: { q: number; f:
           </AppText>
         </Row>
       ) : null}
-      <Pressable onPress={onCall} disabled={!prev} accessibilityRole="button" accessibilityState={{ disabled: !prev }} accessibilityLabel="Liar!" style={({ pressed }) => [styles.liar, !prev && { opacity: 0.4 }, pressed && { backgroundColor: colors.rivalSoft }]}>
+      <SpotlightPressable spotRadius={radius.md} onPress={onCall} disabled={!prev} accessibilityRole="button" accessibilityState={{ disabled: !prev }} accessibilityLabel="Liar!" style={({ pressed }) => [styles.liar, !prev && { opacity: 0.4 }, pressed && { backgroundColor: colors.rivalSoft }]}>
         <Megaphone size={18} color={colors.rivalText} />
         <AppText variant="bodyStrong" color={colors.rivalText}>
           Liar!
         </AppText>
-      </Pressable>
+      </SpotlightPressable>
     </View>
   );
 }

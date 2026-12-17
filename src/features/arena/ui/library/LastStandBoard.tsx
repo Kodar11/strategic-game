@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
 import { Droplets, Flame, Radio, Shield } from '@/src/components/ui/icons';
 import { BURNED, DISTRICTS, MAX_WATER, N, type Plan, type StandState, burnedOut, neighbours, planText, previewFire, refillAmount, teammatePlan } from '@/src/arena/last-stand';
@@ -44,7 +45,7 @@ function Valley({ s, pick, onPick, plan }: { s: StandState; pick: number | null;
         const lost = !burned && preview[d] >= BURNED;
         const near = neighbours(d).filter((x) => s.fire[x] >= 2 && s.fire[x] < BURNED).map((x) => DISTRICTS[x]);
         return (
-          <Pressable
+          <SpotlightPressable spotRadius={radius.md} spotInset={0}
             key={d}
             disabled={burned}
             onPress={() => {
@@ -75,7 +76,7 @@ function Valley({ s, pick, onPick, plan }: { s: StandState; pick: number | null;
                 ) : null}
               </Row>
             )}
-          </Pressable>
+          </SpotlightPressable>
         );
       })}
     </View>

@@ -38,6 +38,13 @@ export interface GuideStep<S, A> {
   /** Action steps: the moves this step teaches. Checked against the state before the move. */
   expect?: (a: A, s: S) => boolean;
   /**
+   * Action steps: the controls to light up on the board, by accessibility label, in groups. Only the first group
+   * with a control the player can use right now glows: list the button that makes the move first, then what must be
+   * picked before it (["Question", /caught on camera/]: the suspects glow until one is picked, then only "Question
+   * Ash" does). See `focusGroup` for how labels match.
+   */
+  focus?: readonly FocusGroup[];
+  /**
    * A step for a later moment (the final accusation, the round you judge). It stays pending until `when` holds, then
    * appears; steps after it that fit sooner are shown in the meantime, and free play fills any gap.
    */
@@ -57,6 +64,11 @@ export interface GuideScript<S, A> {
   cap?: number;
   /** Shown when the guided match ends: what a real match adds. Never strategy. */
   wrap: string;
+  /**
+   * After a taught move: one line on what just happened — the reveal, the points, what changed. Facts only, never a
+   * verdict on the move. Null when there is nothing to report yet (the round goes on).
+   */
+  recap?: (before: S, after: S) => string | null;
 }
 
 /** Where the guided match is. `waiting`: the step's move isn't possible until a passive move ("Continue") is made. */
@@ -151,4 +163,19 @@ export function move<S, A>(engine: GuideEngine<S, A>, script: GuideScript<S, A>,
   const state = engine.apply(run.state, a);
   const done = g === 'advance' && p.kind === 'step' ? complete(script, run.done, p.index) : run.done;
   return { run: { state, done }, outcome: 'applied' };
+}
+
+/** One or more label patterns that light up together. */
+export type FocusGroup = string | RegExp | readonly (string | RegExp)[];
+
+/**
+ * Which of a step's focus groups a control belongs to, by its accessibility label, or -1. A string matches a label
+ * that is it, or starts with it followed by a space or punctuation ("Bid" matches "Bid 2 × 3", not "Bids so far"); a
+ * RegExp is tested as is.
+ */
+export function focusGroup(focus: readonly FocusGroup[] | undefined, label: string | undefined): number {
+  if (!focus?.length || !label) return -1;
+  const l = label.trim();
+  const hit = (t: string | RegExp) => (typeof t === 'string' ? l === t || (l.startsWith(t) && /^[\s,.:;·—–!?(]/.test(l.slice(t.length))) : t.test(l));
+  return focus.findIndex((g) => (typeof g === 'string' || g instanceof RegExp ? hit(g) : (g as readonly (string | RegExp)[]).some(hit)));
 }

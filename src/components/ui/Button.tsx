@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { colors, radius, space } from '@/src/theme/tokens';
 import { AppText } from './AppText';
+import { SpotlightRing, useSpotlight } from './Spotlight';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
 
@@ -34,6 +35,7 @@ export function Button({
   kicker,
 }: ButtonProps) {
   const scale = useSharedValue(1);
+  const { lit: spotLit, attach: spotAttach } = useSpotlight(kicker ? `${kicker}: ${label}` : label, disabled);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   const bg =
@@ -43,6 +45,7 @@ export function Button({
   return (
     <Animated.View style={[animated, style]}>
       <Pressable
+        ref={spotAttach}
         accessibilityRole="button"
         accessibilityLabel={kicker ? `${kicker}: ${label}` : label}
         accessibilityHint={accessibilityHint}
@@ -81,6 +84,7 @@ export function Button({
           {Icon && iconPosition === 'right' ? <Icon size={18} color={fg} strokeWidth={2.2} /> : null}
         </View>
       </Pressable>
+      <SpotlightRing lit={spotLit} radius={compact ? radius.md : radius.lg} />
     </Animated.View>
   );
 }

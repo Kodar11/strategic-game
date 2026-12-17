@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FlipInXUp } from 'react-native-reanimated';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
 import { Hand, KeyRound, Send } from '@/src/components/ui/icons';
 import { type Board, type CodeAction, type CodeRound, type CodeState, type Key, THEMES, TRAP_PENALTY, type Theme, codePar, codePrompt, codeScore, link } from '@/src/arena/codebreaker';
@@ -39,7 +40,7 @@ function Grid({ board, showKey, revealed, onPick }: { board: Board; showKey: boo
           </Animated.View>
         );
         return onPick && !open ? (
-          <Pressable
+          <SpotlightPressable spotRadius={radius.md}
             key={i}
             style={styles.cell}
             onPress={() => {
@@ -49,7 +50,7 @@ function Grid({ board, showKey, revealed, onPick }: { board: Board; showKey: boo
             accessibilityRole="button"
             accessibilityLabel={`Guess ${w}`}>
             {body}
-          </Pressable>
+          </SpotlightPressable>
         ) : (
           <View key={i} style={styles.cell} accessible accessibilityLabel={`${w}${look ? `, ${look.label}` : ''}`}>
             {body}

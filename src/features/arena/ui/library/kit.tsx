@@ -4,6 +4,7 @@ import Svg, { Circle, Rect } from 'react-native-svg';
 
 import { AppText } from '@/src/components/ui/AppText';
 import { Minus, Plus } from '@/src/components/ui/icons';
+import { SpotlightRing, useSpotlight } from '@/src/components/ui/Spotlight';
 import { haptic } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
 
@@ -46,7 +47,9 @@ export function Stepper({ value, min, max, onChange, label, format }: { value: n
 
 /** A toggle pill. */
 export function Chip({ label, on, onPress, tint = colors.primary, disabled, a11y }: { label: string; on: boolean; onPress: () => void; tint?: string; disabled?: boolean; a11y?: string }) {
+  const { lit: spotLit, attach: spotAttach } = useSpotlight(a11y ?? label, disabled);
   return (
+    <View ref={spotAttach}>
     <Pressable
       onPress={() => {
         haptic.select();
@@ -61,6 +64,8 @@ export function Chip({ label, on, onPress, tint = colors.primary, disabled, a11y
         {label}
       </AppText>
     </Pressable>
+    <SpotlightRing lit={spotLit} radius={radius.pill} />
+    </View>
   );
 }
 

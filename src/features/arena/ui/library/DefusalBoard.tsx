@@ -4,6 +4,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { CompactReveal } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
 import { Bomb, Flame, MessageCircle, Scissors, Send, TriangleAlert } from '@/src/components/ui/icons';
 import { type DefusalAction, type DefusalState, WIRE_COLORS, clueText, defusalPrompt, fuseLeft, fuseOf, safeLeft, sharedClues } from '@/src/arena/defusal';
@@ -43,9 +44,9 @@ function ClueCard({ text, from, onPress, selected, dim }: { text: string; from: 
     </View>
   );
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: !!selected }} accessibilityLabel={`${from}: ${text}`}>
+    <SpotlightPressable spotRadius={radius.md} onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: !!selected }} accessibilityLabel={`${from}: ${text}`}>
       {body}
-    </Pressable>
+    </SpotlightPressable>
   ) : (
     <View accessible accessibilityLabel={`${from}: ${text}`}>
       {body}
@@ -101,7 +102,7 @@ export function DefusalBoard({ state, act, over, rivalName }: BoardProps<Defusal
           const wireStyle = [styles.wire, { backgroundColor: look.fill }, look.outline ? { borderWidth: 1, borderColor: look.outline, height: 8 } : null];
           return (
             <View key={i} style={[styles.wireRow, on && { borderColor: colors.rival, backgroundColor: colors.rivalSoft }]}>
-              <Pressable
+              <SpotlightPressable spotRadius={radius.sm}
                 disabled={!canPick}
                 onPress={() => {
                   haptic.select();
@@ -130,7 +131,7 @@ export function DefusalBoard({ state, act, over, rivalName }: BoardProps<Defusal
                     <View style={wireStyle} />
                   )}
                 </View>
-              </Pressable>
+              </SpotlightPressable>
               {t || live ? (
                 <AppText variant="caption" weight="semibold" color={t?.live || live ? colors.danger : colors.success} align="center" style={{ width: 48 }}>
                   {t ? (t.live ? 'LIVE' : 'safe') : 'live'}

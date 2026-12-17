@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { COLS, DASH_P, type GMove, type GTurn, type GambitState, HOME_TO_WIN, type Piece, ROWS, STRIKE_P, legalMoves, odds, square } from '@/src/arena/gambit';
 import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { MAX_CONTENT_WIDTH, colors, radius, space } from '@/src/theme/tokens';
@@ -92,7 +93,7 @@ export function GambitBoard({ state, act, over, rivalName }: BoardProps<GambitSt
               const from = lastBot && lastBot.move.from[0] === r && lastBot.move.from[1] === c;
               const home = r === ROWS - 1 || r === 0;
               return (
-                <Pressable
+                <SpotlightPressable spotRadius={6} spotInset={0}
                   key={c}
                   onPress={() => tap(r, c)}
                   disabled={over}
@@ -113,7 +114,7 @@ export function GambitBoard({ state, act, over, rivalName }: BoardProps<GambitSt
                       </AppText>
                     </View>
                   ) : null}
-                </Pressable>
+                </SpotlightPressable>
               );
             })}
           </View>

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
 import { CountUp } from '@/src/components/game/Reveal';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
 import { Flag, Gavel, Rocket, Zap } from '@/src/components/ui/icons';
 import { MAX_CARD, type SaboteurAction, type SaboteurState, crewName, saboteurPrompt, teamBots } from '@/src/arena/saboteur';
@@ -74,7 +75,7 @@ function Roster({ s, pick, onPick }: { s: SaboteurState; pick: number | null; on
         const failed = on.filter((m) => !m.success).length;
         const selected = pick === b;
         return (
-          <Pressable key={b} onPress={() => onPick(b)} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={`${crewName(b)}: on ${on.length} missions, ${failed} failed.`}>
+          <SpotlightPressable spotRadius={radius.md} key={b} onPress={() => onPick(b)} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={`${crewName(b)}: on ${on.length} missions, ${failed} failed.`}>
             <Row style={[styles.crew, selected && { borderColor: colors.rival, backgroundColor: colors.rivalSoft }]}>
               <Avatar name={crewName(b)} size={28} seat={b} />
               <AppText variant="small" weight="semibold" style={{ flex: 1 }}>
@@ -84,7 +85,7 @@ function Roster({ s, pick, onPick }: { s: SaboteurState; pick: number | null; on
                 on {on.length} · failed {failed}
               </AppText>
             </Row>
-          </Pressable>
+          </SpotlightPressable>
         );
       })}
     </View>

@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedNumber } from '@/src/components/lesson/AnimatedNumber';
 import { LeaveGuard } from '@/src/components/game/LeaveGuard';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Backdrop } from '@/src/components/ui/Backdrop';
 import { Badge } from '@/src/components/ui/Card';
 import { Button, IconButton } from '@/src/components/ui/Button';
@@ -364,7 +365,7 @@ export function Decision({ state, name, onCommit, locked }: { state: CoopState; 
           const t = moveTint(m);
           const on = picked === m;
           return (
-            <Pressable
+            <SpotlightPressable spotRadius={radius.lg}
               key={m}
               onPress={() => pick(m)}
               disabled={!!picked || locked}
@@ -384,7 +385,7 @@ export function Decision({ state, name, onCommit, locked }: { state: CoopState; 
                   {signed(ifC)} if they cooperate · {signed(ifD)} if they defect
                 </AppText>
               </View>
-            </Pressable>
+            </SpotlightPressable>
           );
         })}
       </View>

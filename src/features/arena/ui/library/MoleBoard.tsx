@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Line, Marker, Path, Text as SvgText } from 'react-native-svg';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
+import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
 import { Camera, Gavel, type LucideIcon, MessageCircle, ScanEye, Search, StickyNote } from '@/src/components/ui/icons';
 import { type MoleAction, type MoleRound, type MoleState, SUSPECTS, moleEvidence, molePrompt, suspectName } from '@/src/arena/mole';
@@ -114,7 +115,7 @@ export function MoleBoard({ state, act, over }: BoardProps<MoleState, MoleAction
               const on = pick === i;
               const n = notes(i);
               return (
-                <Pressable
+                <SpotlightPressable spotRadius={radius.md}
                   key={i}
                   onPress={() => {
                     haptic.select();
@@ -133,7 +134,7 @@ export function MoleBoard({ state, act, over }: BoardProps<MoleState, MoleAction
                   <Fact icon={Camera} text={`${sightings(i) + (seen ? 1 : 0)}${seen ? ' · on camera now' : ' on camera'}`} color={seen ? colors.insight : colors.textMuted} />
                   <Fact icon={MessageCircle} text={`accused ${accused(i)}×`} />
                   <Fact icon={StickyNote} text={n.length ? n.join(', ') : 'not questioned'} color={n.includes('nervous') ? colors.rivalText : colors.textMuted} />
-                </Pressable>
+                </SpotlightPressable>
               );
             })}
           </View>

@@ -4,9 +4,9 @@ import { describe, it } from 'node:test';
 
 import { ARENA_IDS } from '../../arena/core.ts';
 import { GAME_IDS } from '../../games/core.ts';
-import { acknowledge, gate, isAction, move, phaseOf, startRun, type GuideScript } from '../core.ts';
+import { acknowledge, focusGroup, gate, isAction, move, phaseOf, startRun, type GuideScript } from '../core.ts';
 import { GUIDE_IDS, isGuideId } from '../ids.ts';
-import { GUIDES, guideEngine } from '../scripts.ts';
+import { GUIDES, guideEngine, unknownFocusSteps } from '../scripts.ts';
 import { simulate } from '../simulate.ts';
 
 /** A small deterministic generator, so "random" players are the same on every run. */
@@ -162,5 +162,52 @@ describe('guided first match: the gate', () => {
     assert.equal(phaseOf(e, m, run).kind, 'free');
     while (phaseOf(e, m, run).kind === 'free') run = move(e, m, run, e.moves(run.state)[0]).run;
     assert.deepEqual(phaseOf(e, m, run), { kind: 'step', index: 4, waiting: false });
+  });
+});
+
+describe('guided first match: spotlight', () => {
+  it('matches labels by word: "Bid" lights "Bid 2 × 3" but not "Bids so far"', () => {
+    const f = ['Bid', /^Guess /, ['Accept', 'Reject']] as const;
+    assert.equal(focusGroup(f, 'Bid 2 × 3'), 0);
+    assert.equal(focusGroup(f, 'Bid'), 0);
+    assert.equal(focusGroup(f, 'Bids and past rounds'), -1);
+    assert.equal(focusGroup(f, 'Guess Eagle'), 1);
+    assert.equal(focusGroup(f, 'Reject'), 2);
+    assert.equal(focusGroup(f, 'Accept 5'), 2);
+    assert.equal(focusGroup(f, 'Cooperate. Build a better outcome'), -1);
+    assert.equal(focusGroup(['Cooperate'], 'Cooperate. Build a better outcome'), 0);
+    assert.equal(focusGroup(undefined, 'Bid'), -1);
+  });
+
+  it('every action step lights a control, and every focus entry names a real step', () => {
+    assert.deepEqual(unknownFocusSteps(), []);
+    for (const id of GUIDE_IDS) for (const step of GUIDES[id].script.steps) if (isAction(step)) assert.ok(step.focus?.length, `${id}: "${step.title}" lights nothing`);
+  });
+});
+
+describe('guided first match: what happened', () => {
+  const advice = /\b(should|best|better|smart|optimal|try to|tip:|recommended|safest|mistake|good move|bad move|wisely)\b/i;
+  const check = (id: string, line: string) => {
+    assert.ok(!/undefined|NaN|null|\[object/.test(line), `${id}: broken recap: ${line}`);
+    assert.ok(line.length <= 200, `${id}: recap too long: ${line}`);
+    assert.ok(!advice.test(line), `${id}: recap gives advice: ${line}`);
+  };
+
+  it('every guide says what its taught moves did', () => {
+    for (const id of GUIDE_IDS) {
+      const s = simulate(guideEngine(id), GUIDES[id].script);
+      const said = s.recaps.filter((x): x is string => !!x);
+      assert.ok(said.length >= 1, `${id}: no recap in a whole guided match`);
+      for (const line of said) check(id, line);
+    }
+  });
+
+  it('recaps hold up for players who choose at random', () => {
+    for (const id of GUIDE_IDS)
+      for (let seed = 1; seed <= 15; seed++) {
+        const rnd = lcg(seed * 31 + 7);
+        const s = simulate(guideEngine(id), GUIDES[id].script, (m) => m[Math.floor(rnd() * m.length)]);
+        for (const line of s.recaps) if (line) check(id, line);
+      }
   });
 });

@@ -14,6 +14,7 @@ export { default as RefreshCw } from 'lucide-react-native/icons/refresh-cw';
 export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronDown } from 'lucide-react-native/icons/chevron-down';
+export { default as ChevronUp } from 'lucide-react-native/icons/chevron-up';
 export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as CircleX } from 'lucide-react-native/icons/circle-x';
