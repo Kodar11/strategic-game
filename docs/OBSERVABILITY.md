@@ -120,6 +120,7 @@ Full definitions, triggers and property types are in `src/observability/events.t
 | Games | `reflection_link_opened` | Post-game reflection's lesson link |
 | Daily | `daily_submitted` | Official or practice answer checked (`official`, `result`) |
 | Stories | `story_started`, `story_finished` | Story screen open; ending reached (stories store) |
+| Party mode | `party_game_started`, `party_game_finished` | `src/features/party/PartyTable.tsx` start; results screen (`Results.tsx`). Game id, player count and duration only — never names |
 | Social | `challenge_link_created`, `challenge_link_opened`, `nickname_set` | Challenge create, link open, nickname save |
 | Account | `sign_in_started`, `sign_in_finished`, `sign_in_invite_dismissed`, `signed_out`, `account_deleted` | `SignInPanel`, `src/data/session.ts`, invite, Settings toggle |
 | Performance | `app_ready` | Cold start finished: `total_ms`, `catalog_ms`, `categories_ms`, result, `content_source` (cache / network / bundled), `session_verified` |

@@ -1,4 +1,7 @@
 /**
+ * Party mode helpers and the rules of the first three games. The full game list is in catalog.ts; each game's
+ * contract adapter is in games/.
+ *
  * Party mode: games for a group around one phone, passed hand to hand. Every secret (a role, a number, a choice) is
  * entered on a private screen; the phone only shows the public result. No accounts, no network, nothing stored.
  *
@@ -12,13 +15,10 @@
  * Pure: no React Native, tested with node --test.
  */
 
-export type PartyGame = 'traitors' | 'two-thirds' | 'pot';
+import { PARTY_INFO, type PartyGameId, fits } from './catalog.ts';
 
-export const PARTY_GAMES: Record<PartyGame, { title: string; line: string; players: [number, number]; minutes: string; lesson?: string }> = {
-  traitors: { title: 'The Traitors', line: 'Someone at the table is lying. Find them before they find you.', players: [4, 10], minutes: '15–25 min' },
-  'two-thirds': { title: 'Two-Thirds', line: 'Guess two-thirds of everyone’s average. Out-think the room.', players: [3, 10], minutes: '5 min', lesson: 'strategy-detective' },
-  pot: { title: 'The Pot', line: 'Share and everyone gains. Keep and you gain more — unless everyone keeps.', players: [3, 10], minutes: '5–10 min', lesson: 'cooperation-trap' },
-};
+export type PartyGame = PartyGameId;
+export const PARTY_GAMES = PARTY_INFO;
 
 export const MAX_NAME = 16;
 
@@ -35,10 +35,7 @@ export function cleanNames(names: readonly string[]): string[] {
   return out;
 }
 
-export function canStart(game: PartyGame, players: readonly string[]): boolean {
-  const [lo, hi] = PARTY_GAMES[game].players;
-  return players.length >= lo && players.length <= hi;
-}
+export const canStart = (game: PartyGame, players: readonly string[]): boolean => fits(game, players.length);
 
 // ── Randomness (seeded, so tests are exact) ──────────────────────────────────
 

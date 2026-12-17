@@ -10,6 +10,7 @@ import { Backdrop } from '@/src/components/ui/Backdrop';
 import { Button, IconButton } from '@/src/components/ui/Button';
 import { Badge } from '@/src/components/ui/Card';
 import { ArrowRight, Clock, Crown, History, ListOrdered, Play, RefreshCw, Settings, Trophy, Users } from '@/src/components/ui/icons';
+import { PARTY_IDS, PARTY_INFO } from '@/src/party/catalog';
 import type { Competition, GamesOverview } from '@/src/data/games';
 import { useGames } from '@/src/data/games-session';
 import { GAMES } from '@/src/games/catalog';
@@ -91,7 +92,7 @@ export default function GamesScreen() {
 
           {overview.status === 'ready' && overview.data.lastWeek ? <LastWeek data={overview.data.lastWeek} /> : null}
 
-          <Pressable onPress={() => router.push('/party')} accessibilityRole="button" accessibilityLabel="Party mode. Play with friends on one phone: The Traitors, Two-Thirds and The Pot." style={({ pressed }) => [styles.party, pressed && { opacity: 0.88 }]}>
+          <Pressable onPress={() => router.push('/party')} accessibilityRole="button" accessibilityLabel={`Party mode. Play with friends on one phone: ${PARTY_IDS.length} games, including ${PARTY_INFO[PARTY_IDS[0]].title}, ${PARTY_INFO[PARTY_IDS[1]].title} and ${PARTY_INFO[PARTY_IDS[2]].title}.`} style={({ pressed }) => [styles.party, pressed && { opacity: 0.88 }]}>
             <View style={styles.partyIcon}>
               <Users size={22} color={colors.rivalText} strokeWidth={2.2} />
             </View>
@@ -101,7 +102,7 @@ export default function GamesScreen() {
               </AppText>
               <AppText variant="bodyStrong">Play with friends on one phone</AppText>
               <AppText variant="caption" color={colors.textMuted}>
-                The Traitors, Two-Thirds and The Pot · 3–10 players
+                {PARTY_IDS.length} games · {PARTY_INFO[PARTY_IDS[0]].title}, {PARTY_INFO[PARTY_IDS[1]].title}, {PARTY_INFO[PARTY_IDS[2]].title} and more · 2–10 players
               </AppText>
             </View>
             <ArrowRight size={18} color={colors.textMuted} />

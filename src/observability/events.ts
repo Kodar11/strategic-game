@@ -180,6 +180,18 @@ export const EVENTS = {
     props: { story_id: 'id', ending_id: 'id', finish_number: 'int' },
   },
 
+  // ── Party mode ─────────────────────────────────────────────────────────────────────────────────────────────────
+  party_game_started: {
+    trigger: 'A Party mode game starts on one phone (also on “Play again”). Player names are never sent.',
+    privacy: 'behaviour',
+    props: { game_id: 'id', players: 'int' },
+  },
+  party_game_finished: {
+    trigger: 'A Party mode results screen opens. Once per game.',
+    privacy: 'behaviour',
+    props: { game_id: 'id', players: 'int', duration_s: 'int' },
+  },
+
   // ── Social ──────────────────────────────────────────────────────────────────────────────────────────────────────
   challenge_link_created: { trigger: 'A friend-challenge link is created.', privacy: 'behaviour', props: { game_id: 'id' } },
   challenge_link_opened: { trigger: 'A friend-challenge link opens and loads.', privacy: 'behaviour', props: { game_id: 'id' } },

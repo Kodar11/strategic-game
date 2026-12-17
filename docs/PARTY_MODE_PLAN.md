@@ -1,5 +1,13 @@
 # Party mode v2: plan
 
+> **Status (2026-12-15): built in one pass, all phases.** 15 games (the 3 originals plus 12). Code: rules in
+> `src/party/` (`contract.ts`, `catalog.ts` with the display order, `rules.ts`, `games/*`), screens in
+> `src/features/party/` (`PartyTable.tsx` runtime, `Results.tsx`, `registry.tsx`, `boards/*`), routes `app/party/*`.
+> Tests: `src/party/__tests__/party-games.test.ts` plays every game to the end at every table size. Decisions taken
+> by default: no bot seats, nothing saved if the app closes, no timer. Changes from the table below: Ultimatum is
+> 2–8, Liar's Dice 2–6 with 5 dice (2–3 players) or 4, Codebreaker 3–10 with every player giving clues (no teams),
+> Gambit is 2 players only. Not yet tested by real people on a phone.
+
 2026-12-15. Goal: Party mode (one phone, passed around) becomes the home of every game worth playing with friends.
 Adding a game later means one rules file, one board file and one line in a list. Online rooms come later, in a separate
 piece of work, and will reuse the same rules files.
