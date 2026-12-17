@@ -2,6 +2,7 @@ import { View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { ChoiceTile } from '@/src/components/game/MatchChrome';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
@@ -92,7 +93,7 @@ function Receive({ s, prior, signal, test, act, name }: { s: SignalState; prior:
             {sig.name}: {sig.claim}
           </AppText>
           <AppText variant="caption" color={colors.textMuted}>
-            {sig.cost} It earns {FEE} if you invest, either way.
+            {sig.cost}
           </AppText>
         </View>
       </Animated.View>
@@ -158,14 +159,19 @@ export function SignalBoard({ state, act, over, rivalName }: BoardProps<SignalSt
   const par = signalPar(state.setup, state.total);
   const mine = h.reduce((t, r) => t + r.ps, 0);
   return (
-    <View style={{ gap: space.sm }}>
-      <AppText variant="caption" color={colors.textMuted} tabular>
-        Win benchmark: {par} tokens · you have {mine}
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
+      <AppText variant="caption" color={colors.textMuted} tabular align="center">
+        Target {par} · you {mine}
       </AppText>
+      {last ? (
+        <View style={{ alignItems: "center" }}>
+          <BigStamp revealKey={h.length} text={`${last.strong ? 'STRONG' : 'WEAK'}  ${signed(last.ps)}`} color={last.strong ? colors.success : colors.danger} />
+        </View>
+      ) : null}
       {last ? <CompactReveal revealKey={h.length} tone={last.ps > 0 ? 'good' : last.ps < 0 ? 'bad' : 'plain'} overline={`Venture ${h.length} · ${last.strong ? 'STRONG' : 'WEAK'} · prior ${pct(last.prior)}`} summary={verdict(last, rivalName)} /> : null}
 
       {!over && p ? (
-        <View style={{ gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(74,222,128,0.3)', backgroundColor: colors.surface }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row>
             {p.role === 'receive' ? <EyeOff size={16} color={colors.success} /> : <Eye size={16} color={colors.success} />}
             <AppText variant="overline" color={colors.success} style={{ flex: 1 }}>

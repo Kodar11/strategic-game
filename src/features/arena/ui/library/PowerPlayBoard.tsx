@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FlipInYLeft } from 'react-native-reanimated';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
@@ -10,7 +11,7 @@ import { COPIES, CLAIM_OF, type Card, type PowerAction, type PowerMove, type Pow
 import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { AnimatedBar, type BoardProps, Row } from '../parts';
-import { Overline, Panel } from './kit';
+import { Overline } from './kit';
 
 const ROLE_ICON: Record<Role, LucideIcon> = { treasurer: Crown, thief: HandCoins, guard: Shield, oracle: Eye };
 const ROLE_TINT: Record<Role, string> = { treasurer: colors.insight, thief: colors.rivalText, guard: colors.primaryText, oracle: colors.accent };
@@ -94,7 +95,7 @@ export function PowerPlayBoard({ state, act, over, rivalName }: BoardProps<Power
   const who = (a: 'player' | 'bot') => (a === 'player' ? 'You' : 'They');
 
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <View style={styles.table}>
         <Row style={{ gap: space.sm }}>
           <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -126,6 +127,11 @@ export function PowerPlayBoard({ state, act, over, rivalName }: BoardProps<Power
         <RoleCounts s={state} />
       </View>
 
+      {last && !state.pendingBlock && (last.lost.player.length || last.lost.bot.length) ? (
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={state.turns.length} text={last.lost.player.length ? `YOU LOSE A ${ROLE_NAME[last.lost.player[0]].toUpperCase()}` : `THEY LOSE A ${ROLE_NAME[last.lost.bot[0]].toUpperCase()}`} color={last.lost.player.length ? colors.danger : colors.success} />
+        </View>
+      ) : null}
       {last && !state.pendingBlock ? (
         <CompactReveal revealKey={state.turns.length} tone={last.lost.player.length ? 'bad' : last.lost.bot.length ? 'good' : 'plain'} summary={`${turnLine(last, who(last.actor))}${last.lost.player.length ? ` You lost a ${ROLE_NAME[last.lost.player[0]]}.` : ''}${last.lost.bot.length ? ` They lost a ${ROLE_NAME[last.lost.bot[0]]}.` : ''}${last.seen && last.actor === 'player' ? ` Foresight: one of its cards is a ${ROLE_NAME[last.seen]}.` : ''}`} />
       ) : null}
@@ -155,7 +161,7 @@ export function PowerPlayBoard({ state, act, over, rivalName }: BoardProps<Power
       ) : null}
 
       {p?.phase === 'respond' ? (
-        <Panel accent="rgba(249,115,22,0.45)" style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Overline color={colors.rivalText}>Their claim</Overline>
           <AppText variant="bodyStrong">They {moveText(p.move)}.</AppText>
           {p.move === 'income' ? (
@@ -172,11 +178,11 @@ export function PowerPlayBoard({ state, act, over, rivalName }: BoardProps<Power
               </AppText>
             </View>
           )}
-        </Panel>
+        </View>
       ) : null}
 
       {p?.phase === 'block' ? (
-        <Panel accent="rgba(37,99,235,0.45)" style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row>
             <ShieldAlert size={16} color={colors.primaryText} />
             <Overline color={colors.primaryText}>Your steal is blocked</Overline>
@@ -186,7 +192,7 @@ export function PowerPlayBoard({ state, act, over, rivalName }: BoardProps<Power
             <Button label="Accept" variant="secondary" onPress={() => go({ kind: 'block-answer', answer: 'accept' })} style={{ flex: 1 }} />
             <Button label="Challenge" variant="secondary" icon={Hand} iconPosition="left" onPress={() => go({ kind: 'block-answer', answer: 'challenge' })} style={{ flex: 1 }} />
           </Row>
-        </Panel>
+        </View>
       ) : null}
 
       {state.turns.length ? (

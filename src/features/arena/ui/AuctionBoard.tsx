@@ -4,6 +4,7 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { useRevealStep } from '@/src/components/game/Reveal';
+import { BigStamp, CoinBurst } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { ArrowRight, Crown, Gavel, Package } from '@/src/components/ui/icons';
@@ -53,13 +54,13 @@ function BidPanel({ lot, estimate, cash, act }: { lot: Lot; estimate: number; ca
         <AppText variant="overline" color={colors.rivalText}>
           Your sealed bid · budget {cash}
         </AppText>
-        <AppText variant="heading" tabular>
+        <AppText variant="display" tabular>
           {bid}
         </AppText>
       </Row>
       <Slider value={bid} min={0} max={cash} step={1} onChange={setBid} label="Your bid" hideLabel showValue={false} tone="orange" marker={{ value: Math.min(cash, estimate), label: 'estimate' }} />
       <AppText variant="caption" color={colors.textMuted}>
-        Win and you pay {bid}. The lot is worth somewhere from {Math.max(lot.lo, estimate - lot.u)} to {Math.min(lot.hi, estimate + lot.u)}.
+        Worth {Math.max(lot.lo, estimate - lot.u)}–{Math.min(lot.hi, estimate + lot.u)} · you pay your bid
       </AppText>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button label="Pass" variant="secondary" onPress={() => place(0)} style={{ flex: 1 }} />
@@ -101,7 +102,13 @@ function LotReveal({ s, r, n, nameOf }: { s: AuctionState; r: AuctionRound; n: n
         ))}
       </View>
       {hammer ? (
-        <AppText variant="bodyStrong" accessibilityLiveRegion="polite">
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={n} text={r.winner === null ? 'UNSOLD' : won ? `SOLD TO YOU  ${signed(profit)}` : 'SOLD!'} color={r.winner === null ? colors.textMuted : won ? (profit >= 0 ? colors.success : colors.danger) : colors.rivalText} />
+          {won && profit > 0 ? <CoinBurst trigger={n} count={Math.min(10, profit)} to="down" /> : null}
+        </View>
+      ) : null}
+      {hammer ? (
+        <AppText variant="small" color={colors.textBody} align="center" accessibilityLiveRegion="polite">
           {r.winner === null ? 'Nobody bid. The lot goes unsold.' : won ? `You won at ${r.price}. It was worth ${r.value}: ${signed(profit)}.` : `${seatName(r.winner)} won at ${r.price}. It was worth ${r.value}: ${signed(profit)} for them.`}
         </AppText>
       ) : null}
@@ -125,7 +132,7 @@ export function AuctionBoard({ state, act, over, nameOf }: BoardProps<AuctionSta
   const showingReveal = !!last && seen < h.length;
 
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       {last && (showingReveal || over) ? <LotReveal s={state} r={last} n={h.length} nameOf={nameOf} /> : null}
       {showingReveal && !over ? <Button label={h.length + 1 >= state.total ? 'Final lot' : 'Next lot'} icon={ArrowRight} onPress={() => setSeen(h.length)} /> : null}
 

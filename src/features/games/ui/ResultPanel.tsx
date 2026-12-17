@@ -107,11 +107,6 @@ export function ResultPanel({
         <AppText variant="title" accessibilityRole="header">
           {headline}
         </AppText>
-        {view.game !== 'two-thirds' ? (
-          <AppText variant="bodyStrong" tabular>
-            You {view.totals.player} · {bot} {view.totals.bot}
-          </AppText>
-        ) : null}
         {frame ? (
           <AppText variant="small" color={colors.textBody}>
             {frame.shared} {frame.tradeoff}

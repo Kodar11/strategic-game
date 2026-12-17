@@ -3,6 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { COLS, DASH_P, type GMove, type GTurn, type GambitState, HOME_TO_WIN, type Piece, ROWS, STRIKE_P, legalMoves, odds, square } from '@/src/arena/gambit';
@@ -51,7 +52,8 @@ const tallyOf = (turns: readonly GTurn[], side: 'player' | 'bot') => {
 export function GambitBoard({ state, act, over, rivalName }: BoardProps<GambitState, { from: Sq; to: Sq }>) {
   const { width } = useWindowDimensions();
   const [sel, setSel] = useState<Sq | null>(null);
-  const cell = Math.floor(Math.min(width - space.lg * 2 - 4, MAX_CONTENT_WIDTH) / COLS) - M * 2;
+  // The board sits inside the game table, so its padding comes off the width too.
+  const cell = Math.floor(Math.min(width - space.lg * 2 - space.md * 2 - 6, MAX_CONTENT_WIDTH - space.md * 2) / COLS) - M * 2;
   const pitch = cell + M * 2;
   const moves = over ? [] : legalMoves(state, 'player');
   const mine = sel ? moves.filter((m) => m.from[0] === sel[0] && m.from[1] === sel[1]) : [];
@@ -81,8 +83,12 @@ export function GambitBoard({ state, act, over, rivalName }: BoardProps<GambitSt
     } else setSel(null);
   };
 
+  const risky = lastMine && (lastMine.move as GMove).kind !== 'step' ? lastMine : null;
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.sm }}>
+      <View style={{ minHeight: 40, alignItems: 'center', justifyContent: 'center' }}>
+        {risky ? <BigStamp revealKey={state.turns.length} text={risky.success ? `${KIND_LABEL[(risky.move as GMove).kind].toUpperCase()}!` : 'MISSED'} color={risky.success ? colors.success : colors.rivalText} /> : null}
+      </View>
       <View style={[styles.board, { width: pitch * COLS + 4, height: pitch * ROWS + 4 }]} accessibilityLabel="Game board">
         {Array.from({ length: ROWS }, (_, k) => ROWS - 1 - k).map((r) => (
           <View key={r} style={{ flexDirection: 'row' }}>
@@ -153,7 +159,7 @@ export function GambitBoard({ state, act, over, rivalName }: BoardProps<GambitSt
 
       {!over ? (
         <AppText variant="caption" color={colors.textMuted}>
-          {sel ? `Moves for ${square(...sel)}. ` : 'Tap a blue piece. '}Step ✓ always works · Dash {Math.round(DASH_P * 100)}% (miss: stays) · Strike {Math.round(STRIKE_P * 100)}% (miss: knocked back). First {HOME_TO_WIN} home to the top row wins.
+          {sel ? `${square(...sel)}: ` : 'Tap a blue piece · '}Step ✓ · Dash {Math.round(DASH_P * 100)}% · Strike {Math.round(STRIKE_P * 100)}% · {HOME_TO_WIN} home wins
         </AppText>
       ) : null}
 

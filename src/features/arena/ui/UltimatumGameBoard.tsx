@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ChoiceTile } from '@/src/components/game/MatchChrome';
-import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp, CoinBurst } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { Check, Send, X } from '@/src/components/ui/icons';
 import { Slider } from '@/src/components/ui/Slider';
 import { type UltAction, type UltRound, type UltState, type UltTerms, ultPrompt } from '@/src/arena/ultimatum-game';
-import { colors, radius, space } from '@/src/theme/tokens';
+import { colors, space } from '@/src/theme/tokens';
 import { type BoardProps, Row } from './parts';
 
 /**
@@ -65,7 +66,7 @@ function Propose({ t, act }: { t: UltTerms; act: (a: UltAction) => void }) {
   return (
     <View style={{ gap: space.sm }}>
       <AppText variant="overline" color={colors.primaryText}>
-        You propose · how many do they get?
+        How many do they get?
       </AppText>
       <PoolBar t={t} mine={t.pool - offer} />
       <Slider value={offer} min={0} max={t.pool} step={1} onChange={setOffer} label="Tokens offered" hideLabel showValue={false} tone="orange" />
@@ -77,9 +78,6 @@ function Propose({ t, act }: { t: UltTerms; act: (a: UltAction) => void }) {
 function Respond({ t, offer, act }: { t: UltTerms; offer: number; act: (a: UltAction) => void }) {
   return (
     <View style={{ gap: space.sm }}>
-      <AppText variant="overline" color={colors.insight}>
-        They propose · {offer} for you
-      </AppText>
       <PoolBar t={t} mine={offer} />
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <ChoiceTile compact label="Accept" hint={`You ${offer}, they ${t.pool - offer}`} icon={<Check size={18} color={colors.success} />} tint={colors.success} bg={colors.successSoft} onPress={() => act('accept')} />
@@ -99,14 +97,36 @@ export function UltimatumGameBoard({ state, act, over }: BoardProps<UltState, Ul
   const last = h[h.length - 1];
   const p = ultPrompt(state);
   return (
-    <View style={{ gap: space.sm }}>
-      {last ? <CompactReveal revealKey={h.length} tone={last.accepted ? 'good' : 'bad'} summary={verdict(last)} /> : null}
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
+      <View style={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: space.xs, minHeight: 110 }}>
+        {last ? (
+          <>
+            <BigStamp revealKey={h.length} text={last.accepted ? 'DEAL' : 'NO DEAL'} color={last.accepted ? colors.success : colors.rivalText} />
+            <AppText variant="caption" color={colors.textMuted} accessibilityLiveRegion="polite" accessibilityLabel={verdict(last)}>
+              {`+${last.ps} you · +${last.bs} them`}
+            </AppText>
+            <CoinBurst trigger={h.length} count={last.accepted ? Math.min(10, last.ps + last.bs) : 0} to={last.ps && last.bs ? 'both' : last.ps ? 'down' : 'up'} />
+          </>
+        ) : null}
+        {!over && p ? (
+          <View style={{ alignItems: 'center', paddingTop: space.sm }}>
+            <AppText variant="overline" color={p.terms.proposer === 'player' ? colors.primaryText : colors.insight}>
+              {p.terms.proposer === 'player' ? 'Your turn to propose' : 'They offer you'}
+            </AppText>
+            {p.terms.proposer === 'player' ? (
+              <AppText variant="heading" color={colors.textBody} tabular>
+                Pool of {p.terms.pool}
+              </AppText>
+            ) : (
+              <AppText variant="display" tabular>
+                {p.botOffer} <AppText variant="heading" color={colors.textMuted}>of {p.terms.pool}</AppText>
+              </AppText>
+            )}
+          </View>
+        ) : null}
+      </View>
 
-      {!over && p ? (
-        <View style={{ gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(253,186,116,0.3)', backgroundColor: colors.surface }}>
-          {p.terms.proposer === 'player' ? <Propose key={h.length} t={p.terms} act={act} /> : <Respond t={p.terms} offer={p.botOffer!} act={act} />}
-        </View>
-      ) : null}
+      {!over && p ? <View style={{ gap: space.sm }}>{p.terms.proposer === 'player' ? <Propose key={h.length} t={p.terms} act={act} /> : <Respond t={p.terms} offer={p.botOffer!} act={act} />}</View> : null}
 
       {h.length ? (
         <MatchLog title="Negotiations so far" summary={`${h.filter((r) => r.accepted).length} deals, ${h.filter((r) => !r.accepted).length} rejected`}>

@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import Svg, { Line, Polyline } from 'react-native-svg';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { Fish } from '@/src/components/ui/icons';
@@ -11,7 +12,7 @@ import { CAPACITY, COLLAPSE_BELOW, type CommonsState, type CommonsVariant, MAX_T
 import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { type BoardProps, Row, Stat } from '../parts';
-import { Avatar, Panel, Stepper } from './kit';
+import { Avatar, Stepper } from './kit';
 
 /** The lake: water height is the stock; the dashed line is half capacity, where it regrows fastest. */
 function Lake({ lake, before, variant }: { lake: number; before: number | null; variant: CommonsVariant }) {
@@ -76,8 +77,13 @@ export function CommonsBoard({ state, act, over }: BoardProps<CommonsState, numb
   };
   const fleet = last ? last.catches.reduce((a, b) => a + b, 0) : 0;
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <Lake lake={state.lake} before={last ? last.lakeBefore : null} variant={state.setup.variant} />
+      {last ? (
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={h.length} text={last.lakeAfter === 0 ? 'COLLAPSED!' : last.lakeAfter >= last.lakeBefore ? 'LAKE GROWS' : 'LAKE SHRINKS'} color={last.lakeAfter === 0 ? colors.danger : last.lakeAfter >= last.lakeBefore ? colors.success : colors.insight} />
+        </View>
+      ) : null}
       {last ? (
         <CompactReveal revealKey={h.length} tone={last.lakeAfter === 0 ? 'bad' : last.lakeAfter >= last.lakeBefore ? 'good' : 'plain'} summary={last.lakeAfter === 0 ? `The fleet took ${fleet}: fewer than ${COLLAPSE_BELOW} fish were left. The lake has collapsed.` : `The fleet took ${fleet}. Lake ${last.lakeBefore} → ${last.lakeAfter} after regrowth.`}>
           <Row style={{ flexWrap: 'wrap' }}>
@@ -105,7 +111,7 @@ export function CommonsBoard({ state, act, over }: BoardProps<CommonsState, numb
       </View>
 
       {!over ? (
-        <Panel accent="rgba(34,211,238,0.35)" style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Stepper value={take} min={0} max={MAX_TAKE} onChange={setTake} label="Fish to request" />
             <Button label={`Fish for ${take}`} icon={Fish} iconPosition="left" onPress={commit} compact />
@@ -113,7 +119,7 @@ export function CommonsBoard({ state, act, over }: BoardProps<CommonsState, numb
           <AppText variant="caption" color={colors.textMuted}>
             {SUSTAINABLE_SHARE}–4 each keeps the lake going. Ending now would pay each boat {dividend(state.lake)} from the fish left.
           </AppText>
-        </Panel>
+        </View>
       ) : (
         <Row style={{ flexWrap: 'wrap' }}>
           <Stat label="Lake left" value={String(state.lake)} color={state.lake ? colors.accent : colors.danger} />

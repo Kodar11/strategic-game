@@ -5,8 +5,12 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import Svg, { Line, Polyline } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedNumber } from '@/src/components/lesson/AnimatedNumber';
 import { LeaveGuard } from '@/src/components/game/LeaveGuard';
+import { GameTable } from '@/src/components/game/stage/GameTable';
+import { MatchEndHero } from '@/src/components/game/stage/MatchEndHero';
+import { VsBar } from '@/src/components/game/stage/VsBar';
+import { BigStamp, FinalRoundBanner } from '@/src/components/game/stage/fx';
+import { useRivalFace } from '@/src/features/games/useRivalFace';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Backdrop } from '@/src/components/ui/Backdrop';
@@ -38,7 +42,7 @@ import { useArenaMatch } from '../useArenaMatch';
 import { useOpponentRead } from '../useOpponentRead';
 import { CoopResults } from './CoopResults';
 import { ReadPanel } from './ReadPanel';
-import { CoachTip, PERSONA_ICON, Row, signed } from './parts';
+import { ARENA_TINT, CoachTip, PERSONA_ICON, Row, signed } from './parts';
 
 export const MOVE_LABEL: Record<CoopMove, string> = { C: 'Cooperate', D: 'Defect' };
 const MOVES: readonly CoopMove[] = ['C', 'D'];
@@ -125,6 +129,7 @@ export function CooperationMatch({
   const read = useOpponentRead('cooperation', persona, mystery, h.length, state.total, cooperation.isOver(state), local.resumed && !server ? (resume?.guess ?? null) : null);
   const name = read.revealed ? COOP_NAME[persona] : 'Your opponent';
   const over = cooperation.isOver(state);
+  const { face, lines } = useRivalFace({ game: 'cooperation', opponent: persona, hidden: !read.revealed, tournament });
   useMatchSaver(server || rehearsal !== undefined ? undefined : save, { seed, inputs: local.actions, count: local.actions.length, guess: read.guess, played: h.length, total: state.total, over });
   // Practice matches only: a ranked match is reported by its own screen (app/games/ranked.tsx).
   useGameTelemetry(server ? null : { game_id: 'cooperation', system: 'arena', mode: tournament ? 'tournament' : 'practice', level, variant, length, mystery }, {
@@ -183,8 +188,6 @@ export function CooperationMatch({
   const close = () => (router.canGoBack() ? router.back() : router.replace({ pathname: '/arena/[gameId]', params: { gameId: 'cooperation' } }));
   const change = (n: { persona?: string; level?: Level }) => router.setParams({ persona: n.persona ?? (mystery ? 'mystery' : persona), level: n.level ?? level });
 
-  // The round shown: during a reveal, the one just played.
-  const shownRound = view === 'reveal' ? h.length : Math.min(h.length + 1, state.total);
   const tip = !coached && !tipHidden && view === 'decide' && h.length < g.coach.length ? g.coach[h.length] : null;
 
   return (
@@ -217,6 +220,7 @@ export function CooperationMatch({
             <>
               {tournament ? <TournamentResult matchId={tournament} outcome={result.outcome} level={level} readCorrect={read.verdict === 'correct'} debrief={cooperation.debrief(state)} onRematch={onPlayAgain} replay={replay} /> : null}
               {gauntlet ? <GauntletResult token={gauntlet} outcome={result.outcome} /> : null}
+              <MatchEndHero outcome={result.outcome} you={result.player} rival={result.rival} face={face} unit={result.unit} silent={!!tournament} />
               {server ? null : <NewStars system="arena" game="cooperation" opponent={persona} since={openedAt} />}
               <CoopResults state={state} result={result} newBest={newBest} onRematch={onPlayAgain} onChange={change} onLibrary={() => router.navigate('/games')} read={mystery && read.verdict ? { guess: read.guess, verdict: read.verdict } : null} practice={!tournament && !gauntlet} rehearsal={rehearsal !== undefined} />
               {review ? <GameReview review={review} onReplayFrom={onReplayFrom && !tournament && !gauntlet ? (move) => onReplayFrom(move, local.actions.slice(0, move - 1)) : undefined} /> : null}
@@ -224,13 +228,16 @@ export function CooperationMatch({
           ) : (
             <>
               {rulesOpen ? <RulesCard variant={variant} total={state.total} /> : null}
-              <ScoreHeader state={state} view={view} name={name} round={shownRound} />
+              <VsBar you={state.rounds.reduce((t, r) => t + r.ps, 0)} rival={state.rounds.reduce((t, r) => t + r.bs, 0)} rivalName={name.replace(/^The /, '')} face={face} lines={lines} unit="pts" />
+              <FinalRoundBanner show={view === 'decide' && !over && state.total > 1 && h.length === state.total - 1} label="Final round" />
               {tournament ? <TournamentThought matchId={tournament} played={h.length} total={state.total} over={over} /> : null}
               {tournament && !over ? <TournamentHint matchId={tournament} /> : null}
               <Timeline h={h} total={state.total} current={view === 'decide' ? h.length : -1} />
               <TrustLine h={h} total={state.total} />
               {tip ? <CoachTip text={tip} onDismiss={() => setTipHidden(true)} /> : null}
-              {view === 'decide' ? <Decision key={h.length} state={state} name={name} onCommit={commit} locked={repeat.running} /> : <Reveal state={state} name={name} onNext={next} hideNext={finalHold} />}
+              <GameTable tint={ARENA_TINT.cooperation.solid}>
+                {view === 'decide' ? <Decision key={h.length} state={state} name={name} onCommit={commit} locked={repeat.running} /> : <Reveal state={state} name={name} onNext={next} hideNext={finalHold} />}
+              </GameTable>
               <RepeatPanel repeat={repeat} hidden={view !== 'decide'} />
               {finalHold ? read.awaiting ? <ReadPanel game="cooperation" read={read} played={h.length} /> : <RepeatDone repeat={repeat} onContinue={next} /> : null}
               {view === 'decide' ? <ReadPanel game="cooperation" read={read} played={h.length} /> : null}
@@ -240,41 +247,6 @@ export function CooperationMatch({
           )}
         </View>
       </ScrollView>
-    </View>
-  );
-}
-
-/** Scores and progress. During a reveal the totals count up from the previous round. */
-function ScoreHeader({ state, view, name, round }: { state: CoopState; view: View_; name: string; round: number }) {
-  const h = state.rounds;
-  const you = h.reduce((t, r) => t + r.ps, 0);
-  const them = h.reduce((t, r) => t + r.bs, 0);
-  const left = state.total - h.length;
-  return (
-    <View style={styles.score} accessible accessibilityLabel={`Round ${round} of ${state.total}. You ${you}, ${name} ${them}. ${left} rounds left.`}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <AppText variant="caption" color={colors.primaryText}>
-          You
-        </AppText>
-        <AnimatedNumber value={you} variant="title" duration={view === 'reveal' ? 450 : 0} />
-      </View>
-      <View style={{ alignItems: 'center', gap: 2 }}>
-        <AppText variant="overline" color={colors.textMuted}>
-          Round
-        </AppText>
-        <AppText variant="bodyStrong" tabular>
-          {round} of {state.total}
-        </AppText>
-        <AppText variant="caption" color={left <= 1 ? colors.insight : colors.textMuted}>
-          {left === 0 ? 'match complete' : `${left} left`}
-        </AppText>
-      </View>
-      <View style={{ flex: 1, gap: 2, alignItems: 'flex-end' }}>
-        <AppText variant="caption" color={colors.rivalText} numberOfLines={1}>
-          {name.replace(/^The /, '')}
-        </AppText>
-        <AnimatedNumber value={them} variant="title" duration={view === 'reveal' ? 450 : 0} />
-      </View>
     </View>
   );
 }
@@ -415,6 +387,9 @@ export function Reveal({ state, name, onNext, hideNext }: { state: CoopState; na
       <AppText variant="overline" color={colors.textMuted} align="center">
         Round {h.length} revealed
       </AppText>
+      <View style={{ alignItems: 'center' }}>
+        <BigStamp revealKey={h.length} delay={380} text={r.p === 'C' ? (r.b === 'C' ? 'BOTH COOPERATE' : 'BETRAYED!') : r.b === 'C' ? 'YOU DEFECTED' : 'BOTH DEFECT'} color={r.p === 'C' && r.b === 'C' ? colors.success : r.p === 'C' ? colors.danger : r.b === 'C' ? colors.insight : colors.textMuted} />
+      </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Animated.View entering={enter(0)} style={[styles.chip, { borderColor: moveTint(r.p).solid }]}>
           <AppText variant="caption" color={colors.textMuted}>
@@ -446,7 +421,7 @@ export function Reveal({ state, name, onNext, hideNext }: { state: CoopState; na
           {coopOutcomeText(r)}
         </AppText>
         <AppText variant="caption" color={colors.textMuted} tabular>
-          You {signed(r.ps)} · them {signed(r.bs)} · together {signed(r.ps + r.bs)} of a possible {signed(COOP_PAYOFFS[state.setup.variant].R * 2)}
+          Together {signed(r.ps + r.bs)} of {signed(COOP_PAYOFFS[state.setup.variant].R * 2)}
         </AppText>
         {slip ? (
           <AppText variant="small" color={colors.insight}>

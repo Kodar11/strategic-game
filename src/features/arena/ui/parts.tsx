@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 
 import { AppText } from '@/src/components/ui/AppText';
@@ -50,7 +50,9 @@ import {
 } from '@/src/components/ui/icons';
 import { LIBRARY_ART } from './library/art';
 import type { ArenaGameId } from '@/src/arena/core';
-import { useMotionReduced } from '@/src/utils/feedback';
+import { haptic, useMotionReduced } from '@/src/utils/feedback';
+import { playCue } from '@/src/utils/sfx';
+import { useStageLive } from '@/src/components/game/stage/GameTable';
 import { colors, radius, space } from '@/src/theme/tokens';
 
 /** Each arena game's accent, from the existing semantic palette. */
@@ -215,12 +217,34 @@ export function CoachTip({ text, onDismiss }: { text: string; onDismiss: () => v
   );
 }
 
-/** A panel announcing what just happened. Remounts (and fades in) with `revealKey`. */
+/** A panel announcing what just happened. Remounts with `revealKey` and lands with a spring (and, live, a sound). */
 export function Reveal({ revealKey, tone = 'plain', overline, children }: { revealKey: string | number; tone?: 'plain' | 'good' | 'bad' | 'insight'; overline?: string; children: ReactNode }) {
-  const reduced = useMotionReduced();
-  const t = { plain: [colors.surface, colors.border, colors.textMuted], good: [colors.successSoft, 'rgba(74,222,128,0.35)', colors.success], bad: [colors.rivalSoft, 'rgba(249,115,22,0.35)', colors.rivalText], insight: [colors.insightSoft, 'rgba(253,186,116,0.35)', colors.insight] }[tone];
   return (
-    <Animated.View key={revealKey} entering={reduced ? undefined : FadeIn.duration(240)} style={[styles.reveal, { backgroundColor: t[0], borderColor: t[1] }]}>
+    <RevealBody key={revealKey} tone={tone} overline={overline}>
+      {children}
+    </RevealBody>
+  );
+}
+
+function RevealBody({ tone, overline, children }: { tone: 'plain' | 'good' | 'bad' | 'insight'; overline?: string; children: ReactNode }) {
+  const reduced = useMotionReduced();
+  const live = useStageLive();
+  const t = { plain: [colors.surface, colors.border, colors.textMuted], good: [colors.successSoft, 'rgba(74,222,128,0.35)', colors.success], bad: [colors.rivalSoft, 'rgba(249,115,22,0.35)', colors.rivalText], insight: [colors.insightSoft, 'rgba(253,186,116,0.35)', colors.insight] }[tone];
+  const s = useSharedValue(reduced ? 1 : 1.08);
+  const o = useSharedValue(reduced ? 1 : 0);
+  useEffect(() => {
+    if (!reduced) {
+      o.set(withTiming(1, { duration: 160 }));
+      s.set(withSpring(1, { damping: 12, stiffness: 220 }));
+    }
+    if (!live) return;
+    playCue('reveal');
+    if (tone === 'bad') haptic.warn();
+    else haptic.tap();
+  }, [reduced, live, tone, s, o]);
+  const anim = useAnimatedStyle(() => ({ opacity: o.get(), transform: [{ scale: s.get() }] }));
+  return (
+    <Animated.View style={[styles.reveal, { backgroundColor: t[0], borderColor: t[1] }, anim]}>
       {overline ? (
         <AppText variant="overline" color={t[2]}>
           {overline}

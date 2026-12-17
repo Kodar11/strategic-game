@@ -3,6 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { ArrowRight, Check, Vote, X } from '@/src/components/ui/icons';
@@ -10,7 +11,7 @@ import { type CoalitionAction, type CoalitionState, MAJORITY, PRIZE, type Propos
 import { haptic } from '@/src/utils/feedback';
 import { MAX_CONTENT_WIDTH, colors, fonts, radius, space } from '@/src/theme/tokens';
 import { type BoardProps, Row } from '../parts';
-import { Chip, Overline, Panel, Stepper } from './kit';
+import { Chip, Overline, Stepper } from './kit';
 
 const PARTY_TINT = [colors.primary, colors.rival, '#94A3B8', '#22D3EE'];
 const SEATS = 100;
@@ -192,7 +193,12 @@ export function CoalitionBoard({ state, act, over }: BoardProps<CoalitionState, 
   const h = state.rounds;
   const last = h[h.length - 1];
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
+      {last ? (
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={h.length} text={last.passed ? (last.proposal.members.includes(0) ? `PASSED  +${last.proposal.shares[0]}` : 'PASSED WITHOUT YOU') : 'BILL FAILED'} color={last.passed ? (last.proposal.members.includes(0) ? colors.success : colors.insight) : colors.danger} />
+        </View>
+      ) : null}
       {last ? (
         <CompactReveal revealKey={h.length} tone={last.passed ? (last.proposal.members.includes(0) ? 'good' : 'plain') : 'bad'} overline={`Round ${h.length} · ${partyName(last.proposal.proposer)}’s bill`} summary={last.passed ? `Passed: ${last.proposal.members.map((m) => `${partyName(m)} ${last.proposal.shares[m]}`).join(' · ')}` : 'The bill failed. Nobody gets anything this round.'}>
           {last.responses.some((r) => r !== null) ? (
@@ -213,7 +219,7 @@ export function CoalitionBoard({ state, act, over }: BoardProps<CoalitionState, 
       ) : null}
 
       {p && !over ? (
-        <Panel accent="rgba(253,186,116,0.35)" style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Overline color={colors.insight}>{p.phase === 'propose' ? 'You propose · pick partners, split 12' : `${partyName((p as { proposal: Proposal }).proposal.proposer)} proposes`}</Overline>
           {p.phase === 'propose' ? (
             <Builder key={h.length} s={state} act={act} />
@@ -236,7 +242,7 @@ export function CoalitionBoard({ state, act, over }: BoardProps<CoalitionState, 
               )}
             </>
           )}
-        </Panel>
+        </View>
       ) : (
         <Table s={state} bill={null} />
       )}

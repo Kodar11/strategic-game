@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { CompactReveal } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
@@ -11,7 +12,7 @@ import { type DefusalAction, type DefusalState, WIRE_COLORS, clueText, defusalPr
 import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { type BoardProps, Row } from '../parts';
-import { Overline, Panel } from './kit';
+import { Overline } from './kit';
 
 /** Wire colours, with an outline where a wire would otherwise melt into the dark panel. Each row also names its colour. */
 const WIRE_LOOK: Record<string, { fill: string; outline?: string }> = {
@@ -75,7 +76,7 @@ export function DefusalBoard({ state, act, over, rivalName }: BoardProps<Defusal
   const markedLive = wire !== null && marks[wire] === 'live';
 
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <Row accessible accessibilityLabel={`Fuse: ${fuse} of ${fuseTotal} turns left. ${safeLeft(state)} safe wires to cut. 2 wires are live.`}>
         <Bomb size={16} color={fuse <= 2 ? colors.danger : colors.success} />
         <View style={{ flexDirection: 'row', flex: 1, gap: 3 }}>
@@ -156,6 +157,11 @@ export function DefusalBoard({ state, act, over, rivalName }: BoardProps<Defusal
         })}
       </View>
 
+      {last ? (
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={state.turns.length} text={last.live ? 'LIVE WIRE!' : last.cut === null ? 'HELD' : 'SAFE CUT'} color={last.live ? colors.danger : last.cut === null ? colors.insight : colors.success} />
+        </View>
+      ) : null}
       {last ? <CompactReveal revealKey={state.turns.length} tone={last.live ? 'bad' : last.cut === null ? 'insight' : 'good'} summary={last.cut === null ? `${Mate} held: not sure enough to cut.` : `${last.cutter === 'player' ? 'You' : Mate} cut wire ${last.cut + 1}: ${last.live ? 'LIVE.' : 'safe.'}`} /> : null}
 
       {p?.phase === 'cut' ? (
@@ -198,7 +204,7 @@ export function DefusalBoard({ state, act, over, rivalName }: BoardProps<Defusal
       ) : null}
 
       {p?.phase === 'share' ? (
-        <Panel accent="rgba(74,222,128,0.35)" style={{ padding: space.md, gap: space.xs }}>
+        <View style={{ gap: space.xs, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Overline color={colors.success}>{Mate} cuts next · share one clue</Overline>
           {p.options.length ? (
             p.options.map((k) => <ClueCard key={k} text={clueText(state.hands.player[k])} from="Yours" selected={share === k} onPress={() => setShare(k)} />)
@@ -218,7 +224,7 @@ export function DefusalBoard({ state, act, over, rivalName }: BoardProps<Defusal
               setShare(null);
             }}
           />
-        </Panel>
+        </View>
       ) : null}
 
       <View style={{ gap: 3 }}>

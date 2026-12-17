@@ -3,14 +3,15 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FlipInYRight, ZoomIn } from 'react-native-reanimated';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { ArrowRight, Check, Hand, Megaphone, Plus } from '@/src/components/ui/icons';
-import { BLUFF_FINE, type BluffAction, type BluffRound, type BluffState, CALL_COST, CATCH_BONUS, CRACK_P, EXPECTED_TOKEN, MAX_TOKENS, type Token, bluffPrompt, tokenValue } from '@/src/arena/bluff';
+import { type BluffAction, type BluffRound, type BluffState, CALL_COST, CATCH_BONUS, CRACK_P, EXPECTED_TOKEN, MAX_TOKENS, type Token, bluffPrompt, tokenValue } from '@/src/arena/bluff';
 import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { colors, space } from '@/src/theme/tokens';
 import { type BoardProps, Row, signed } from '../parts';
-import { Overline, Panel, Stepper } from './kit';
+import { Overline, Stepper } from './kit';
 
 const LOOK: Record<string, { fill: string; ring: string; label: string; text: string }> = {
   '3': { fill: '#F5C451', ring: '#B8860B', label: '3', text: '#3B2A00' },
@@ -78,7 +79,12 @@ export function BluffBoard({ state, act, rivalName }: BoardProps<BluffState, Blu
   const who = (side: 'player' | 'bot') => (side === 'player' ? 'You' : rivalName);
 
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
+      {last ? (
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={h.length} text={`${last.points[0] > last.points[1] ? 'YOUR ROUND' : last.points[0] < last.points[1] ? 'THEIR ROUND' : 'EVEN'}  ${signed(last.points[0])}`} color={last.points[0] > last.points[1] ? colors.success : last.points[0] < last.points[1] ? colors.rivalText : colors.insight} />
+        </View>
+      ) : null}
       {last ? (
         <CompactReveal revealKey={h.length} tone={last.points[0] > 0 ? 'good' : last.points[0] < 0 ? 'bad' : 'plain'} summary={`${roundLine(last, who(last.claimant))} You ${signed(last.points[0])} · them ${signed(last.points[1])}`}>
           <Row style={{ flexWrap: 'wrap' }}>
@@ -90,9 +96,10 @@ export function BluffBoard({ state, act, rivalName }: BoardProps<BluffState, Blu
       ) : null}
 
       {p && p.role === 'claim' ? (
-        <Panel accent="rgba(253,186,116,0.4)" style={{ padding: space.md, gap: space.sm }}>
-          <Overline color={colors.insight}>Your tokens · only you can see them</Overline>
-          <Row style={{ flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
+          <View style={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: space.sm }}>
+          <Overline color={colors.insight}>Your hand · only you see it</Overline>
+          <Row style={{ flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
             {p.hand.map((t, i) => (
               <TokenChip key={i} t={t} i={i} />
             ))}
@@ -100,19 +107,20 @@ export function BluffBoard({ state, act, rivalName }: BoardProps<BluffState, Blu
               <View key={`e${i}`} style={[styles.token, styles.empty]} />
             ))}
           </Row>
+          </View>
           <AppText variant="caption" color={colors.textBody}>
-            Worth {p.value}. A token averages {EXPECTED_TOKEN.toFixed(2)}; another draw risks a Crack ({Math.round(CRACK_P * 100)}%).
+            Worth {p.value} · next draw: {Math.round(CRACK_P * 100)}% Crack risk
           </AppText>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Stepper value={claim ?? p.value} min={0} max={p.maxClaim} onChange={setClaim} label="Your claim" />
             <Button label="Press" variant="secondary" icon={Plus} iconPosition="left" compact disabled={!p.canPress} onPress={() => go('press')} />
           </Row>
           <Button label={`Claim ${claim ?? p.value}${(claim ?? p.value) > p.value ? ' (a bluff)' : ''}`} icon={Megaphone} iconPosition="left" onPress={() => go({ claim: claim ?? p.value })} />
-        </Panel>
+        </View>
       ) : null}
 
       {p && p.role === 'judge' ? (
-        <Panel accent="rgba(249,115,22,0.45)" style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Overline color={colors.rivalText}>They claim</Overline>
           <Row style={{ justifyContent: 'center', gap: 6 }}>
             {Array.from({ length: p.count }, (_, i) => (
@@ -120,11 +128,11 @@ export function BluffBoard({ state, act, rivalName }: BoardProps<BluffState, Blu
             ))}
           </Row>
           <Animated.View entering={reduced ? undefined : ZoomIn.duration(220)} style={{ alignItems: 'center' }}>
-            <AppText variant="number" tabular>
+            <AppText variant="number" tabular style={{ fontSize: 56, lineHeight: 62 }}>
               {p.claim}
             </AppText>
             <AppText variant="caption" color={colors.textMuted}>
-              on {p.count} tokens · about {(EXPECTED_TOKEN * p.count).toFixed(1)} on average, {3 * p.count} at most
+              on {p.count} tokens · avg {(EXPECTED_TOKEN * p.count).toFixed(1)} · max {3 * p.count}
             </AppText>
           </Animated.View>
           <Row>
@@ -132,22 +140,24 @@ export function BluffBoard({ state, act, rivalName }: BoardProps<BluffState, Blu
             <Button label="Call it" variant="secondary" icon={Hand} iconPosition="left" onPress={() => go('call')} style={{ flex: 1 }} />
           </Row>
           <AppText variant="caption" color={colors.textMuted}>
-            A right call: you +{CATCH_BONUS}, they −{BLUFF_FINE}. A wrong call: you −{CALL_COST} and they score the claim.
+            Right call +{CATCH_BONUS} · wrong call −{CALL_COST}
           </AppText>
-        </Panel>
+        </View>
       ) : null}
 
       {p && p.role === 'bust' ? (
-        <Panel style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Overline color={colors.rivalText}>They pressed their luck</Overline>
           <Row style={{ flexWrap: 'wrap' }}>
             {p.tokens.map((t, i) => (
               <TokenChip key={i} t={t} i={i} />
             ))}
           </Row>
-          <AppText variant="bodyStrong">They drew a Crack and busted. Nothing to judge.</AppText>
+          <View style={{ alignItems: 'center' }}>
+            <BigStamp revealKey={`bust${h.length}`} text="BUST!" color={colors.danger} />
+          </View>
           <Button label="Continue" icon={ArrowRight} onPress={() => go('continue')} />
-        </Panel>
+        </View>
       ) : null}
 
       {h.length ? (
@@ -161,6 +171,6 @@ export function BluffBoard({ state, act, rivalName }: BoardProps<BluffState, Blu
 }
 
 const styles = StyleSheet.create({
-  token: { width: 40, height: 40, borderRadius: 20, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  token: { width: 46, height: 46, borderRadius: 23, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   empty: { borderStyle: 'dashed', borderColor: colors.border, backgroundColor: 'transparent', borderWidth: 1.5 },
 });

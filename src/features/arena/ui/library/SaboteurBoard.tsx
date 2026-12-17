@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
 import { CountUp } from '@/src/components/game/Reveal';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
@@ -11,7 +12,7 @@ import { MAX_CARD, type SaboteurAction, type SaboteurState, crewName, saboteurPr
 import { haptic } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { AnimatedBar, type BoardProps, Reveal, Row } from '../parts';
-import { Avatar, Chip, Overline, Panel } from './kit';
+import { Avatar, Chip, Overline } from './kit';
 
 /** Missions as a track of nodes: done ones show success or failure and their total, the current one its ring. */
 function Track({ s }: { s: SaboteurState }) {
@@ -106,10 +107,15 @@ export function SaboteurBoard({ state, act, over }: BoardProps<SaboteurState, Sa
   const n = state.history.length;
 
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <Track s={state} />
       {last ? (
+        <>
+        <View style={{ alignItems: 'center', paddingBottom: space.xs }}>
+          <BigStamp revealKey={n} text={last.success ? 'MISSION SUCCESS' : 'MISSION FAILED'} color={last.success ? colors.success : colors.danger} />
+        </View>
         <CompactReveal revealKey={n} tone={last.success ? 'good' : 'bad'} overline={`Mission ${n} · ${last.success ? 'success' : 'failure'}`} summary={`Total ${last.total} against ${last.target}. You played ${last.cards[0]}. ${teamBots(last).map(crewName).join(' and ')} added ${last.total - (last.cards[0] ?? 0)} together.`} />
+        </>
       ) : null}
       {last ? (
         <CountUp
@@ -124,7 +130,7 @@ export function SaboteurBoard({ state, act, over }: BoardProps<SaboteurState, Sa
       ) : null}
 
       {p && p.phase === 'mission' ? (
-        <Panel accent="rgba(253,186,116,0.35)" style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row>
             <Rocket size={16} color={colors.insight} />
             <Overline color={colors.insight}>
@@ -176,22 +182,23 @@ export function SaboteurBoard({ state, act, over }: BoardProps<SaboteurState, Sa
             disabled={p.leader === 0 && bench === null}
             onPress={() => go(p.leader === 0 ? { kind: 'mission', bench: bench!, card: Math.min(card, p.energy) } : { kind: 'mission', card: Math.min(card, p.energy) })}
           />
-        </Panel>
+        </View>
       ) : null}
 
       {p && p.phase === 'accuse' ? (
-        <Panel accent={colors.rival} style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row>
             <Flag size={16} color={colors.rivalText} />
             <Overline color={colors.rivalText}>All missions done · accuse the saboteur</Overline>
           </Row>
           <Roster s={state} pick={suspect} onPick={setSuspect} />
           <Button label={suspect ? `Accuse ${crewName(suspect)}` : 'Choose a crew member'} icon={Gavel} iconPosition="left" disabled={!suspect} onPress={() => suspect && go({ kind: 'accuse', suspect })} />
-        </Panel>
+        </View>
       ) : null}
 
       {over && state.accused !== null ? (
         <Reveal revealKey="end" tone={state.accused === state.saboteur ? 'good' : 'bad'} overline="Unmasked">
+          <BigStamp revealKey="end" text={state.accused === state.saboteur ? 'SABOTEUR CAUGHT' : 'WRONG SUSPECT'} color={state.accused === state.saboteur ? colors.success : colors.danger} />
           <AppText variant="heading">The saboteur was {crewName(state.saboteur)}.</AppText>
           <AppText variant="small" color={colors.textBody}>
             Its cards: {state.history.map((m, i) => `M${i + 1} ${m.cards[state.saboteur] === null ? 'benched' : m.cards[state.saboteur] === -1 ? 'JAM' : m.cards[state.saboteur]}`).join(' · ')}

@@ -21,6 +21,18 @@ export const haptic = {
   success() {
     if (enabled()) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
   },
+  /** A small beat: a countdown tick, a die landing. */
+  tap() {
+    if (enabled()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+  },
+  /** A big moment: a reveal, a "Liar!" call. */
+  thud() {
+    if (enabled()) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
+  },
+  /** Something went against you. */
+  warn() {
+    if (enabled()) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
+  },
 };
 
 /** True when the system or the in-app setting asks for reduced motion. */

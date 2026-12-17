@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { Luggage } from '@/src/components/ui/icons';
@@ -10,7 +11,6 @@ import { CLAIM_MAX, CLAIM_MIN, type TravelerState, bonusOf, travelPayoff } from 
 import { haptic } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { type BoardProps, Row } from '../parts';
-import { Panel } from './kit';
 
 const STEPS = Array.from({ length: CLAIM_MAX - CLAIM_MIN + 1 }, (_, i) => CLAIM_MIN + i);
 
@@ -35,7 +35,12 @@ export function TravelersBoard({ state, act, over, rivalName }: BoardProps<Trave
   const ifUnder = travelPayoff(state.setup.variant, claim, Math.max(CLAIM_MIN, claim - 1))[0];
   const ifOver = travelPayoff(state.setup.variant, claim, Math.min(CLAIM_MAX, claim + 1))[0];
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
+      {last ? (
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={h.length} text={last.pay[0] > last.pay[1] ? `AHEAD  ${last.pay[0] >= 0 ? '+' : ''}${last.pay[0]}` : last.pay[0] < last.pay[1] ? `BEHIND  ${last.pay[0] >= 0 ? '+' : ''}${last.pay[0]}` : `EVEN  ${last.pay[0] >= 0 ? '+' : ''}${last.pay[0]}`} color={last.pay[0] > last.pay[1] ? colors.success : last.pay[0] < last.pay[1] ? colors.rivalText : colors.insight} />
+        </View>
+      ) : null}
       {last ? (
         <CompactReveal revealKey={h.length} tone={last.pay[0] >= last.pay[1] ? 'good' : 'bad'} overline={`Round ${h.length} · the airline pays the lower claim`} summary={`You claimed ${last.claims[0]}, they claimed ${last.claims[1]}. Paid: you ${last.pay[0]}, them ${last.pay[1]}.`}>
           <AppText variant="caption" color={colors.textBody}>
@@ -45,7 +50,7 @@ export function TravelersBoard({ state, act, over, rivalName }: BoardProps<Trave
       ) : null}
 
       {!over ? (
-        <Panel accent="rgba(249,115,22,0.35)" style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <View>
               <AppText variant="overline" color={colors.rivalText}>
@@ -56,14 +61,11 @@ export function TravelersBoard({ state, act, over, rivalName }: BoardProps<Trave
               </AppText>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 2 }}>
-              <AppText variant="caption" color={colors.textBody} tabular>
-                they claim the same: {claim}
+              <AppText variant="caption" color={colors.textMuted}>
+                if they claim
               </AppText>
-              <AppText variant="caption" color={colors.textBody} tabular>
-                they claim one less: {ifUnder}
-              </AppText>
-              <AppText variant="caption" color={colors.textBody} tabular>
-                they claim one more: {ifOver}
+              <AppText variant="small" color={colors.textBody} tabular>
+                same → {claim} · less → {ifUnder} · more → {ifOver}
               </AppText>
             </View>
           </Row>
@@ -78,7 +80,7 @@ export function TravelersBoard({ state, act, over, rivalName }: BoardProps<Trave
               act(claim);
             }}
           />
-        </Panel>
+        </View>
       ) : null}
 
       {h.length ? (

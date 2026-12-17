@@ -8,7 +8,12 @@ import { Backdrop } from '@/src/components/ui/Backdrop';
 import { NewStars } from '@/src/features/mastery/RivalDossiers';
 import { RehearsalNote, ResumedNote } from '@/src/features/resume/ResumedNote';
 import { GuideGate } from '@/src/features/guide/GuideOffer';
-import { MatchHeader, ScoreLine } from '@/src/components/game/MatchChrome';
+import { MatchHeader } from '@/src/components/game/MatchChrome';
+import { GameTable } from '@/src/components/game/stage/GameTable';
+import { MatchEndHero } from '@/src/components/game/stage/MatchEndHero';
+import { FinalRoundBanner } from '@/src/components/game/stage/fx';
+import { VsBar } from '@/src/components/game/stage/VsBar';
+import { useRivalFace } from '@/src/features/games/useRivalFace';
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
 import { ARENA, LENGTH_LABEL, LEVEL_LABEL, opponentName } from '@/src/arena/catalog';
@@ -30,7 +35,7 @@ import { AuctionBoard } from '@/src/features/arena/ui/AuctionBoard';
 import { CooperationMatch } from '@/src/features/arena/ui/CooperationMatch';
 import { LIBRARY_BOARDS, TEAM_GAMES } from '@/src/features/arena/ui/library';
 import { MarketBoard } from '@/src/features/arena/ui/MarketBoard';
-import { CoachTip } from '@/src/features/arena/ui/parts';
+import { ARENA_TINT, CoachTip } from '@/src/features/arena/ui/parts';
 import { suspectName, type MoleState } from '@/src/arena/mole';
 import { crewName, type SaboteurState } from '@/src/arena/saboteur';
 import { ReadPanel } from '@/src/features/arena/ui/ReadPanel';
@@ -197,13 +202,16 @@ function Session({ game, persona, mystery, level, length, variant, seed, onPlayA
     }
   })();
 
+  const { face, lines } = useRivalFace({ game, opponent: persona, hidden, field, tournament });
+  const playing = !finished;
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Backdrop />
-      <ScrollView ref={scroll} contentContainerStyle={{ padding: space.lg, paddingTop: insets.top + space.xs, paddingBottom: insets.bottom + space.huge }} keyboardShouldPersistTaps="handled">
-        <View style={styles.column}>
+      <ScrollView ref={scroll} contentContainerStyle={{ flexGrow: 1, padding: space.lg, paddingTop: insets.top + space.xs, paddingBottom: insets.bottom + (playing ? space.lg : space.huge) }} keyboardShouldPersistTaps="handled">
+        <View style={[styles.column, playing && { flexGrow: 1 }]}>
           <MatchHeader title={g.title} meta={[hidden ? (team ? 'Mystery teammate' : 'Mystery opponent') : name, LEVEL_LABEL[level], LENGTH_LABEL[length], challenge?.name].filter(Boolean).join(' · ')} progress={engine.endsEarly ? `${roundLabel} ${Math.min(playedRounds + (over ? 0 : 1), total)} · up to ${total}` : `${roundLabel} ${Math.min(playedRounds + (over ? 0 : 1), total)}/${total}`} onBack={close} />
-          {NO_STRIP.has(game) || finished ? null : <ScoreLine you={live.player} rival={field ? live.rival : live.standings.find((s) => !s.isPlayer)!.score} rivalName={field ? 'Best rival' : hidden ? (team ? 'Teammate' : 'Opponent') : name} unit={g.unit} />}
+          {NO_STRIP.has(game) || finished ? null : <VsBar you={live.player} rival={field ? live.rival : live.standings.find((s) => !s.isPlayer)!.score} rivalName={field ? 'Best rival' : hidden ? (team ? 'Teammate' : 'Opponent') : name} face={face} lines={lines} unit={g.unit} />}
+          <FinalRoundBanner show={!over && !engine.endsEarly && total > 1 && playedRounds === total - 1} label={`Final ${roundLabel.toLowerCase()}`} />
           {rehearsal !== undefined && !over ? <RehearsalNote move={rehearsal} /> : resumed && !over ? <ResumedNote /> : null}
           {showTip ? <CoachTip text={tip} onDismiss={() => setTipHidden(true)} /> : null}
           {tournament ? <TournamentThought matchId={tournament} played={playedRounds} total={total} over={over} /> : null}
@@ -213,12 +221,17 @@ function Session({ game, persona, mystery, level, length, variant, seed, onPlayA
               {refusal}
             </AppText>
           ) : null}
-          {finished ? null : <View style={repeat.running ? { pointerEvents: 'none' } : undefined}>{board}</View>}
+          {finished ? null : (
+            <GameTable tint={ARENA_TINT[game].solid} style={repeat.running ? { pointerEvents: 'none' } : undefined}>
+              {board}
+            </GameTable>
+          )}
           {repeatable ? <RepeatPanel repeat={repeat} roundWord={g.roundWord} /> : null}
           <ReadPanel game={game} read={readShown} played={playedRounds} />
           {over && result && read.revealed && repeat.holding ? <RepeatDone repeat={repeat} roundWord={g.roundWord} /> : null}
           {finished && result ? (
             <View onLayout={(e) => toResult(e.nativeEvent.layout.y)} style={{ gap: space.md }}>
+              <MatchEndHero outcome={result.outcome} you={result.player} rival={result.rival} face={face} unit={result.unit} team={team} silent={!!tournament} />
               {tournament ? <TournamentResult matchId={tournament} outcome={result.outcome} level={level} readCorrect={read.verdict === 'correct'} debrief={engine.debrief(state)} onRematch={onPlayAgain} replay={replay} /> : null}
               {gauntlet ? <GauntletResult token={gauntlet} outcome={result.outcome} /> : null}
               <NewStars system="arena" game={game} opponent={persona} since={openedAt} />

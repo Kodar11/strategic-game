@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp, CoinBurst, Wobble } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { Check, Send, X } from '@/src/components/ui/icons';
@@ -19,7 +20,7 @@ function CoinSplit({ left, leftLabel, rightLabel, leftColor, rightColor, onSet, 
       <View style={{ flexDirection: 'row', gap: 3, justifyContent: 'center' }} accessible={!onSet} accessibilityLabel={lost ? `All ${ULT_PIE} coins were lost.` : `${leftLabel} ${left} coins, ${rightLabel} ${ULT_PIE - left} coins.`}>
         {Array.from({ length: ULT_PIE }, (_, i) => {
           const coin = (
-            <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: lost ? 'transparent' : i < left ? leftColor : rightColor, borderWidth: 1.5, borderColor: lost ? colors.textFaint : 'rgba(255,255,255,0.25)', borderStyle: lost ? 'dashed' : 'solid' }}>
+            <View style={{ width: 27, height: 27, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: lost ? 'transparent' : i < left ? leftColor : rightColor, borderWidth: 1.5, borderColor: lost ? colors.textFaint : 'rgba(255,255,255,0.25)', borderStyle: lost ? 'dashed' : 'solid' }}>
               {lost ? <X size={12} color={colors.textFaint} /> : null}
             </View>
           );
@@ -68,43 +69,56 @@ export function UltimatumBoard({ view }: { view: MatchView }) {
   const marks = Array.from({ length: view.totalRounds }, (_, i) => (rounds[i] ? (rounds[i].ps > rounds[i].bs ? 'win' : rounds[i].ps < rounds[i].bs ? 'loss' : 'draw') : 'pending') as 'win' | 'loss' | 'draw' | 'pending');
 
   return (
-    <View style={{ gap: space.md }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <RoundTrack marks={marks} describe={trackDescription(marks)} />
 
-      {last ? (
-        <View style={{ gap: space.xs }}>
-          <CompactReveal revealKey={rounds.length} tone={last.accepted ? 'plain' : 'bad'} overline={last.accepted ? 'Accepted' : 'Rejected · nobody gets anything'} summary={verdict(last)} />
-          {!last.accepted ? <CoinSplit left={0} leftLabel="" rightLabel="" leftColor={colors.primary} rightColor={colors.rival} lost /> : null}
-        </View>
-      ) : null}
+      <View style={{ flexGrow: 1, justifyContent: 'center', gap: space.sm, minHeight: 150 }}>
+        {last ? (
+          <View style={{ gap: space.xs, alignItems: 'center' }}>
+            <BigStamp revealKey={rounds.length} text={last.accepted ? 'DEAL' : 'REJECTED'} color={last.accepted ? colors.success : colors.rivalText} />
+            <AppText variant="caption" color={colors.textMuted} accessibilityLiveRegion="polite" accessibilityLabel={verdict(last)}>
+              {last.accepted ? `+${last.ps} you · +${last.bs} them` : `All ${ULT_PIE} coins gone`}
+            </AppText>
+            {last.accepted ? <CoinBurst trigger={rounds.length} count={last.ps + last.bs} to={last.ps && last.bs ? 'both' : last.ps ? 'down' : 'up'} /> : null}
+            {!last.accepted ? (
+              <Wobble trigger={rounds.length} degrees={4}>
+                <CoinSplit left={0} leftLabel="" rightLabel="" leftColor={colors.primary} rightColor={colors.rival} lost />
+              </Wobble>
+            ) : null}
+          </View>
+        ) : null}
+
+        {prompt?.role === 'respond' ? (
+          <View style={{ gap: space.sm, alignItems: 'center' }}>
+            <AppText variant="overline" color={colors.rivalText}>
+              They offer you
+            </AppText>
+            <AppText variant="display" tabular color={colors.text}>
+              {prompt.offer} <AppText variant="heading" color={colors.textMuted}>of {ULT_PIE}</AppText>
+            </AppText>
+            <View style={{ alignSelf: 'stretch' }}>
+              <CoinSplit left={prompt.offer} leftLabel="You get" rightLabel="They keep" leftColor={colors.primary} rightColor={colors.rival} />
+            </View>
+          </View>
+        ) : prompt?.role === 'propose' ? (
+          <View style={{ gap: space.sm }}>
+            <AppText variant="overline" color={colors.primaryText} align="center">
+              Your offer · tap a coin
+            </AppText>
+            <CoinSplit left={ULT_PIE - offer} leftLabel="You keep" rightLabel="They get" leftColor={colors.primary} rightColor={colors.rival} onSet={(keep) => setOffer(ULT_PIE - keep)} />
+          </View>
+        ) : null}
+      </View>
 
       {prompt?.role === 'propose' ? (
         <View style={{ gap: space.sm }}>
-          <View style={{ gap: 2 }}>
-            <AppText variant="overline" color={colors.primaryText}>
-              You propose
-            </AppText>
-            <AppText variant="caption" color={colors.textMuted}>
-              Offer {ULT_MIN_OFFER}–{ULT_MAX_OFFER} of the {ULT_PIE} coins. Tap a coin or use the slider. If they reject, you both get nothing.
-            </AppText>
-          </View>
-          <CoinSplit left={ULT_PIE - offer} leftLabel="You keep" rightLabel="They get" leftColor={colors.primary} rightColor={colors.rival} onSet={(keep) => setOffer(ULT_PIE - keep)} />
           <Slider label="Coins offered" value={offer} min={ULT_MIN_OFFER} max={ULT_MAX_OFFER} step={1} onChange={setOffer} hideLabel showValue={false} />
-          <Button label={`Offer ${offer} coin${offer === 1 ? '' : 's'}`} icon={Send} iconPosition="left" disabled={view.busy} onPress={() => view.play(offer)} />
+          <Button label={`Offer ${offer} coin${offer === 1 ? '' : 's'}`} icon={Send} iconPosition="left" disabled={view.busy} onPress={() => view.play(offer)} accessibilityHint="If they reject, you both get nothing" />
         </View>
       ) : prompt?.role === 'respond' ? (
-        <View style={{ gap: space.sm }}>
-          <AppText variant="overline" color={colors.rivalText}>
-            Your opponent proposes
-          </AppText>
-          <AppText variant="heading">
-            It offers you {prompt.offer} of {ULT_PIE} coins.
-          </AppText>
-          <CoinSplit left={prompt.offer} leftLabel="You get" rightLabel="They keep" leftColor={colors.primary} rightColor={colors.rival} />
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button label={`Accept ${prompt.offer}`} icon={Check} iconPosition="left" disabled={view.busy} onPress={() => view.play('accept')} style={{ flex: 1 }} />
-            <Button label="Reject" variant="secondary" icon={X} iconPosition="left" disabled={view.busy} onPress={() => view.play('reject')} style={{ flex: 1 }} accessibilityHint="Both of you get nothing this round" />
-          </View>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <Button label={`Accept ${prompt.offer}`} icon={Check} iconPosition="left" disabled={view.busy} onPress={() => view.play('accept')} style={{ flex: 1 }} />
+          <Button label="Reject" variant="secondary" icon={X} iconPosition="left" disabled={view.busy} onPress={() => view.play('reject')} style={{ flex: 1 }} accessibilityHint="Both of you get nothing this round" />
         </View>
       ) : null}
 

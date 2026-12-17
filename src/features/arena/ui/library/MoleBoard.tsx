@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Line, Marker, Path, Text as SvgText } from 'react-native-svg';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
@@ -11,7 +12,7 @@ import { type MoleAction, type MoleRound, type MoleState, SUSPECTS, moleEvidence
 import { haptic } from '@/src/utils/feedback';
 import { colors, fonts, radius, space } from '@/src/theme/tokens';
 import { type BoardProps, Reveal, Row } from '../parts';
-import { Avatar, Overline, Panel } from './kit';
+import { Avatar, Overline } from './kit';
 
 function Fact({ icon: Icon, text, color = colors.textMuted }: { icon: LucideIcon; text: string; color?: string }) {
   return (
@@ -95,13 +96,13 @@ export function MoleBoard({ state, act, over }: BoardProps<MoleState, MoleAction
   };
 
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       {last ? (
         <CompactReveal revealKey={h.length} tone="plain" overline={`Round ${h.length}`} summary={`${suspectName(last.interrogated)} seemed ${last.nervous ? 'nervous' : 'calm'}. Accusations: ${last.accusations.map((t, i) => `${suspectName(i)}→${suspectName(t)}`).join(', ')}.`} />
       ) : null}
 
       {p ? (
-        <Panel accent={p.phase === 'accuse' ? colors.rival : 'rgba(249,115,22,0.35)'} style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row>
             <ScanEye size={16} color={colors.rivalText} />
             <Overline color={colors.rivalText}>{p.phase === 'accuse' ? 'Final accusation' : `Round ${p.round} of ${state.investigation} · question one suspect`}</Overline>
@@ -144,11 +145,12 @@ export function MoleBoard({ state, act, over }: BoardProps<MoleState, MoleAction
               Camera pairs include the Mole {Math.round(ev.camera * 100)}% of the time. The Mole seems nervous {Math.round(ev.nervousMole * 100)}% of the time, innocents {Math.round(ev.nervousInnocent * 100)}%.{state.setup.level === 'hard' ? ' On Hard the Mole is composed: weaker tells, so build a stronger case.' : ''}
             </AppText>
           ) : null}
-        </Panel>
+        </View>
       ) : null}
 
       {over && state.accused !== null ? (
         <Reveal revealKey="end" tone={state.accused === state.mole ? 'good' : 'bad'} overline="Unmasked">
+          <BigStamp revealKey="end" text={state.accused === state.mole ? 'MOLE CAUGHT' : 'WRONG SUSPECT'} color={state.accused === state.mole ? colors.success : colors.danger} />
           <AppText variant="heading">The Mole was {suspectName(state.mole)}.</AppText>
           <AppText variant="small" color={colors.textBody}>
             You accused {suspectName(state.accused)}.

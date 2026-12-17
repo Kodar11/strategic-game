@@ -3,6 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
@@ -96,7 +97,7 @@ export function LastStandBoard({ state, act, over, rivalName }: BoardProps<Stand
   };
   const place = pick !== null ? DISTRICTS[pick] : null;
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <Row>
         <View style={{ flex: 1, gap: 2 }} accessible accessibilityLabel={`Water ${state.water} of ${MAX_WATER}.`}>
           <Row style={{ gap: 4 }}>
@@ -115,7 +116,12 @@ export function LastStandBoard({ state, act, over, rivalName }: BoardProps<Stand
       <Valley s={state} pick={pick} onPick={setPick} plan={plan} />
 
       {last ? (
+        <>
+        <View style={{ alignItems: 'center', paddingBottom: space.xs }}>
+          <BigStamp revealKey={state.rounds.length} text={last.newlyBurned.length ? 'BURNED OUT' : 'HELD THE LINE'} color={last.newlyBurned.length ? colors.danger : colors.success} />
+        </View>
         <CompactReveal revealKey={state.rounds.length} tone={last.newlyBurned.length ? 'bad' : 'plain'} summary={`${mate}: ${planText(last.bot)} · You: ${planText(last.you)}. New fire in ${last.ignited.map((d) => DISTRICTS[d]).join(' and ') || 'nowhere'}.${last.newlyBurned.length ? ` ${last.newlyBurned.map((d) => DISTRICTS[d]).join(' and ')} burned out.` : ''}`} />
+        </>
       ) : null}
 
       {plan ? (

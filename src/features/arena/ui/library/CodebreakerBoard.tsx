@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FlipInXUp } from 'react-native-reanimated';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { SpotlightPressable } from '@/src/components/ui/Spotlight';
 import { Button } from '@/src/components/ui/Button';
@@ -11,7 +12,7 @@ import { type Board, type CodeAction, type CodeRound, type CodeState, type Key, 
 import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { type BoardProps, Row } from '../parts';
-import { Chip, Overline, Panel, Stepper } from './kit';
+import { Chip, Overline, Stepper } from './kit';
 
 const KEY_LOOK: Record<Key, { bg: string; border: string; label: string }> = {
   target: { bg: colors.primarySoft, border: colors.primary, label: 'target' },
@@ -111,7 +112,7 @@ export function CodebreakerBoard({ state, act, over, rivalName }: BoardProps<Cod
   };
   const line = (r: CodeRound) => `${r.guesses.length ? `${r.giver === 'bot' ? 'You' : 'It'} picked ${r.guesses.map((g) => r.board.words[g]).join(', ')}` : 'No guesses'}: ${r.points >= 0 ? `+${r.points}` : r.points}.`;
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <Row style={{ justifyContent: 'space-between' }} accessible accessibilityLabel={`Team score ${codeScore(state)}; ${codePar(state)} needed.`}>
         <AppText variant="bodyStrong" tabular>
           Team {codeScore(state)} / {codePar(state)}
@@ -122,6 +123,11 @@ export function CodebreakerBoard({ state, act, over, rivalName }: BoardProps<Cod
       </Row>
 
       {last ? (
+        <View style={{ alignItems: 'center' }}>
+          <BigStamp revealKey={state.rounds.length} text={last.points > 0 ? `FOUND  +${last.points}` : last.points < 0 ? `TRAP!  ${last.points}` : 'NO SCORE'} color={last.points > 0 ? colors.success : last.points < 0 ? colors.danger : colors.textMuted} />
+        </View>
+      ) : null}
+      {last ? (
         <CompactReveal revealKey={state.rounds.length} tone={last.points > 0 ? 'good' : last.points < 0 ? 'bad' : 'plain'} overline={`${last.giver === 'bot' ? `${mate}’s clue` : 'Your clue'}: ${last.clue.theme.toUpperCase()} ${last.clue.n}`} summary={line(last)}>
           <Grid board={last.board} showKey revealed={last.guesses} />
           <LinkNotes r={last} />
@@ -129,7 +135,7 @@ export function CodebreakerBoard({ state, act, over, rivalName }: BoardProps<Cod
       ) : null}
 
       {p && !over ? (
-        <Panel accent={p.phase === 'clue' ? 'rgba(37,99,235,0.45)' : 'rgba(253,186,116,0.4)'} style={{ padding: space.md, gap: space.sm }}>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
           <Row>
             <KeyRound size={16} color={p.phase === 'clue' ? colors.primaryText : colors.insight} />
             <Overline color={p.phase === 'clue' ? colors.primaryText : colors.insight}>{p.phase === 'clue' ? 'You give the clue · only you see the key' : `${mate[0].toUpperCase()}${mate.slice(1)} gives the clue`}</Overline>
@@ -153,7 +159,7 @@ export function CodebreakerBoard({ state, act, over, rivalName }: BoardProps<Cod
               </Row>
             </>
           )}
-        </Panel>
+        </View>
       ) : null}
 
       {state.rounds.length ? (

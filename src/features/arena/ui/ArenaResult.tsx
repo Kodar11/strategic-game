@@ -109,9 +109,6 @@ export function ArenaResult({
         <AppText variant="title" accessibilityRole="header">
           {result.headline ?? (hollow ? 'A hollow win' : HEADLINE[result.outcome])}
         </AppText>
-        <AppText variant="bodyStrong" tabular>
-          {team ? `Team score: ${result.player} ${result.unit}` : `You ${result.player} ${result.unit} · ${result.standings.length > 2 ? 'best rival' : 'opponent'} ${result.rival}`}
-        </AppText>
         {unmasked ? (
           <AppText variant="small" weight="semibold" color={colors.text}>
             {unmasked}

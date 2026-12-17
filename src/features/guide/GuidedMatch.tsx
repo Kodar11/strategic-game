@@ -9,7 +9,8 @@ import { isArenaId } from '@/src/arena/core';
 import { arenaEngine } from '@/src/arena/registry';
 import { AppText } from '@/src/components/ui/AppText';
 import { Backdrop } from '@/src/components/ui/Backdrop';
-import { ScoreLine } from '@/src/components/game/MatchChrome';
+import { VsBar, portraitFor } from '@/src/components/game/stage/VsBar';
+import { StageLive } from '@/src/components/game/stage/GameTable';
 import { Button, IconButton } from '@/src/components/ui/Button';
 import { Check, CircleCheck, Play, RotateCcw, X } from '@/src/components/ui/icons';
 import { type SpotlightHandle, SpotlightProvider } from '@/src/components/ui/Spotlight';
@@ -340,12 +341,14 @@ function Playing({
 
           {(() => {
             const score = liveScore(id, run.state, info.team);
-            return score ? <ScoreLine you={score.you} rival={score.rival} rivalName={score.rivalName} unit={score.unit} /> : null;
+            return score ? <VsBar you={score.you} rival={score.rival} rivalName={score.rivalName} unit={score.unit} face={FIELD.has(id) ? 'field' : portraitFor(`guide:${id}`)} /> : null;
           })()}
 
           <SpotlightProvider focus={focus} bind={bindSpotlight}>
             <View key={boardKey}>
-              <GuideBoard id={id} state={run.state} act={act} over={over} />
+              <StageLive>
+                <GuideBoard id={id} state={run.state} act={act} over={over} />
+              </StageLive>
             </View>
           </SpotlightProvider>
 

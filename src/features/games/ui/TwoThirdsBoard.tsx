@@ -4,6 +4,7 @@ import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from 'react-native
 
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { FadeInOnce, useRevealStep } from '@/src/components/game/Reveal';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { Lock } from '@/src/components/ui/icons';
@@ -28,28 +29,39 @@ export function TwoThirdsBoard({ view }: { view: MatchView }) {
   const marks = Array.from({ length: view.totalRounds }, (_, i) => (rounds[i] ? (rounds[i].botWon ? 'loss' : 'win') : 'pending') as 'win' | 'loss' | 'pending');
 
   return (
-    <View style={{ gap: space.md }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       <RoundTrack marks={marks} describe={trackDescription(marks)} />
 
-      {last ? (
-        <RoundReveal round={last} index={rounds.length} crowd={crowd} hidden={hidden} pick={view.done ? null : pick} onPick={setPick} />
-      ) : (
-        <Panel>
-          <AppText variant="small" color={colors.textBody}>
+      <View style={{ flexGrow: 1, justifyContent: 'center', gap: space.sm }}>
+        {last ? (
+          <RoundReveal round={last} index={rounds.length} crowd={crowd} hidden={hidden} pick={view.done ? null : pick} onPick={setPick} />
+        ) : (
+          <AppText variant="small" color={colors.textBody} align="center">
             {pub.intro}
           </AppText>
-        </Panel>
-      )}
+        )}
+      </View>
 
       {!view.done ? (
         <View style={{ gap: space.sm }}>
-          <Slider label="Your pick" value={pick} min={TT_MIN} max={TT_MAX} step={1} onChange={setPick} tone="cyan" />
+          <View style={{ alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <AppText variant="overline" color={colors.accent}>
+              Your pick
+            </AppText>
+            <AppText variant="display" tabular color={colors.text}>
+              {pick}
+            </AppText>
+          </View>
+          <Slider label="Your pick" value={pick} min={TT_MIN} max={TT_MAX} step={1} onChange={setPick} tone="cyan" hideLabel showValue={false} />
           <Button label={`Lock in ${pick}`} icon={Lock} iconPosition="left" disabled={view.busy} onPress={() => view.play(pick)} />
         </View>
       ) : null}
 
       {rounds.length > 0 ? (
         <MatchLog title="Target so far" summary={rounds.map((r) => roundStats(r).target.toFixed(0)).join(' → ')}>
+          <AppText variant="caption" color={colors.textFaint}>
+            {pub.groupLine}
+          </AppText>
           <TargetTrail rounds={rounds} />
           {rounds.map((r, i) => {
             const s = roundStats(r);
@@ -69,10 +81,6 @@ export function TwoThirdsBoard({ view }: { view: MatchView }) {
           })}
         </MatchLog>
       ) : null}
-
-      <AppText variant="caption" color={colors.textFaint}>
-        {pub.groupLine}
-      </AppText>
     </View>
   );
 }
@@ -122,30 +130,30 @@ function RoundReveal({ round, index, crowd, hidden, pick, onPick }: { round: Two
       <Panel>
         <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessible accessibilityLabel={`Picks: you ${round.p}; the group ${pub.picks.join(', ')}. Average ${s.average.toFixed(2)}, target ${s.target.toFixed(2)}. ${verdict}`}>
           {width > 0 ? (
-            <Svg width={width} height={86}>
-              <Line x1={PAD} y1={58} x2={width - PAD} y2={58} stroke={colors.borderStrong} strokeWidth={2} />
+            <Svg width={width} height={110}>
+              <Line x1={PAD} y1={80} x2={width - PAD} y2={80} stroke={colors.borderStrong} strokeWidth={2} />
               {[0, 25, 50, 75, 100].map((t) => (
-                <SvgText key={t} x={x(t)} y={80} fill={colors.textFaint} fontSize={10} fontFamily={fonts.medium} textAnchor="middle">
+                <SvgText key={t} x={x(t)} y={102} fill={colors.textFaint} fontSize={10} fontFamily={fonts.medium} textAnchor="middle">
                   {t}
                 </SvgText>
               ))}
               {pub.picks.map((g, i) => {
-                const cy = 58 - stack(g) * 9;
+                const cy = 80 - stack(g) * 9;
                 return i < shown ? <Circle key={i} cx={x(g)} cy={cy} r={4.5} fill={tone[pub.dotTones[i]]} /> : null;
               })}
-              {shown > pub.picks.length ? <Circle cx={x(round.p)} cy={58 - stack(round.p) * 9} r={6.5} fill={colors.primary} stroke="#fff" strokeWidth={1.5} /> : null}
+              {shown > pub.picks.length ? <Circle cx={x(round.p)} cy={80 - stack(round.p) * 9} r={7} fill={colors.primary} stroke="#fff" strokeWidth={1.5} /> : null}
               {shown > pub.picks.length + 1 ? (
                 <>
-                  <Rect x={x(s.target) - 1.5} y={6} width={3} height={56} fill={colors.insight} />
-                  <SvgText x={x(s.target)} y={14} dx={s.target > 70 ? -6 : 6} textAnchor={s.target > 70 ? 'end' : 'start'} fill={colors.insight} fontSize={11} fontFamily={fonts.semibold}>
+                  <Rect x={x(s.target) - 1.5} y={10} width={3} height={74} fill={colors.insight} />
+                  <SvgText x={x(s.target)} y={18} dx={s.target > 70 ? -6 : 6} textAnchor={s.target > 70 ? 'end' : 'start'} fill={colors.insight} fontSize={11} fontFamily={fonts.semibold}>
                     {`⅔ avg = ${s.target.toFixed(2)}`}
                   </SvgText>
                 </>
               ) : null}
-              {pick !== null ? <Rect x={x(pick) - 1} y={52} width={2} height={12} fill={colors.accent} /> : null}
+              {pick !== null ? <Rect x={x(pick) - 1} y={74} width={2} height={12} fill={colors.accent} /> : null}
             </Svg>
           ) : (
-            <View style={{ height: 86 }} />
+            <View style={{ height: 110 }} />
           )}
           {pick !== null && width > 0 ? (
             <Pressable
@@ -164,9 +172,12 @@ function RoundReveal({ round, index, crowd, hidden, pick, onPick }: { round: Two
           Average {s.average.toFixed(2)} → target ⅔ × {s.average.toFixed(2)} = {s.target.toFixed(2)}
           {pick !== null ? ' · tap the line to aim' : ''}
         </AppText>
-        <AppText variant="small" weight="semibold" color={w.player ? colors.success : colors.rivalText} accessibilityLiveRegion="polite">
-          {verdict}
-        </AppText>
+        <View style={{ alignItems: 'center', gap: 4, paddingTop: space.xs }}>
+          <BigStamp revealKey={index} delay={pub.picks.length * 70 + 160} text={w.player ? `CLOSEST  +${round.ps}` : `MISSED  +${round.ps}`} color={w.player ? colors.success : colors.rivalText} />
+          <AppText variant="caption" color={colors.textMuted} accessibilityLiveRegion="polite" accessibilityLabel={verdict}>
+            {w.player ? (w.count === 1 ? 'Nearest to the target' : `Shared with ${w.count - 1}`) : `Closest was ${closest[0]} · you were ${Math.abs(round.p - s.target).toFixed(1)} off`}
+          </AppText>
+        </View>
       </Panel>
     </FadeInOnce>
   );

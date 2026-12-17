@@ -12,7 +12,13 @@ import { RehearsalNote, ResumedNote } from '@/src/features/resume/ResumedNote';
 import { GuideGate } from '@/src/features/guide/GuideOffer';
 import { cleanParams, contextOf, slotOf, useResume } from '@/src/features/resume/store';
 import { type SaveTarget, useMatchSaver, useSavedMatch } from '@/src/features/resume/useMatchSaver';
-import { MatchHeader, ScoreLine } from '@/src/components/game/MatchChrome';
+import { MatchHeader } from '@/src/components/game/MatchChrome';
+import { GameTable } from '@/src/components/game/stage/GameTable';
+import { MatchEndHero } from '@/src/components/game/stage/MatchEndHero';
+import { FinalRoundBanner } from '@/src/components/game/stage/fx';
+import { VsBar } from '@/src/components/game/stage/VsBar';
+import { GAME_TINT } from '@/src/features/games/ui/GameArt';
+import { useRivalFace } from '@/src/features/games/useRivalFace';
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { SignInRequiredScreen, useIsGuest } from '@/src/components/auth/SignInRequired';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
@@ -303,19 +309,22 @@ function MatchLayout({ view, result, tournament, rehearsal }: { view: MatchView;
   const hidden = view.opponent === 'mystery' && !view.done;
   const botName = view.game === 'two-thirds' ? 'Rounds to the crowd' : hidden ? 'Opponent' : (personality(view.game, view.bot)?.name ?? view.bot);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/games'));
+  const { face, lines } = useRivalFace({ game: view.game, opponent: view.bot, hidden, field: view.game === 'two-thirds', tournament });
+  const playing = !(view.done && !repeat.holding);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Backdrop />
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: insets.top + space.xs, paddingBottom: insets.bottom + space.huge }} keyboardShouldPersistTaps="handled">
-        <View style={styles.column}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, padding: space.lg, paddingTop: insets.top + space.xs, paddingBottom: insets.bottom + (playing ? space.lg : space.huge) }} keyboardShouldPersistTaps="handled">
+        <View style={[styles.column, playing && { flexGrow: 1 }]}>
           {rehearsal !== undefined && !view.done ? <RehearsalNote move={rehearsal} /> : view.resumed && !view.done ? <ResumedNote /> : null}
           <MatchHeader title={g.title} meta={`${hidden ? MYSTERY_NAME : (personality(view.game, view.bot)?.name ?? view.bot)} · ${DIFFICULTY_LABEL[view.difficulty]} · ${view.mode === 'competition' ? 'Game of the Week' : view.mode === 'challenge' ? 'Friend challenge' : tournament ? 'Tournament' : 'Practice'}`} progress={`Round ${Math.min(view.rounds.length + (view.done ? 0 : 1), view.totalRounds)}/${view.totalRounds}`} backLabel={view.done ? 'Back' : 'Leave — you can resume this match later'} onBack={close} />
-          {view.done ? null : <ScoreLine you={view.totals.player} rival={view.totals.bot} rivalName={botName} />}
+          {view.done ? null : <VsBar you={view.totals.player} rival={view.totals.bot} rivalName={botName} face={face} lines={lines} busy={view.busy} />}
+          <FinalRoundBanner show={!view.done && view.totalRounds > 1 && view.rounds.length === view.totalRounds - 1} />
           {tournament ? <TournamentThought matchId={tournament} played={view.rounds.length} total={view.totalRounds} over={view.done} /> : null}
           {tournament && !view.done ? <TournamentHint matchId={tournament} /> : null}
           {view.mode !== 'practice' && !view.done ? (
-            <AppText variant="caption" color={colors.textMuted}>
-              Played on the server: each move is sent and the bot answers there. {view.mode === 'competition' ? 'You can leave and resume until the week ends.' : 'You can leave and resume from the link.'}
+            <AppText variant="caption" color={colors.textMuted} align="center">
+              Server match · {view.mode === 'competition' ? 'resume any time this week' : 'resume from the link'}
             </AppText>
           ) : null}
           {view.error ? (
@@ -323,9 +332,14 @@ function MatchLayout({ view, result, tournament, rehearsal }: { view: MatchView;
               {view.error}
             </AppText>
           ) : null}
-          {view.done && !repeat.holding ? null : <Board view={board} />}
+          {playing ? (
+            <GameTable tint={GAME_TINT[view.game].fg}>
+              <Board view={board} />
+            </GameTable>
+          ) : null}
           {repeatable ? <RepeatPanel repeat={repeat} hidden={!!view.read?.awaiting} /> : null}
           <ReadOpponentPanel view={readView} />
+          {view.done && !repeat.holding && view.outcome && view.game !== 'two-thirds' ? <MatchEndHero outcome={view.outcome} you={view.totals.player} rival={view.totals.bot} face={face} silent={!!tournament} /> : null}
           {view.done ? repeat.holding ? <RepeatDone repeat={repeat} /> : result : null}
           {view.done && !repeat.holding ? (
             <MatchLog title="Final board" summary={`All ${view.rounds.length} rounds`}>

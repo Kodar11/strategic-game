@@ -1,13 +1,14 @@
 import { View } from 'react-native';
 
 import { ChoiceTile } from '@/src/components/game/MatchChrome';
-import { FadeInOnce, Stamp } from '@/src/components/game/Reveal';
+import { FadeInOnce } from '@/src/components/game/Reveal';
+import { MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { CircleCheck, ClipboardCheck, Eye, Handshake, ScanSearch, Scissors, ShieldCheck, Zap } from '@/src/components/ui/icons';
 import { INSPECT_COST, type InspectAction, type InspectorState, PAYOFFS, inspectPayoff, playerOperates } from '@/src/arena/inspector';
 import { colors, radius, space } from '@/src/theme/tokens';
-import { type BoardProps, Reveal, Row, signed } from '../parts';
-import { Overline } from './kit';
+import { type BoardProps, Row, signed } from '../parts';
 
 /** Your role, the stakes in that role, two decisions and a stamp on the reveal. The screen changes with the role. */
 export function InspectorBoard({ state, act, over, rivalName }: BoardProps<InspectorState, InspectAction>) {
@@ -20,14 +21,14 @@ export function InspectorBoard({ state, act, over, rivalName }: BoardProps<Inspe
   const roleTint = operating ? colors.primary : colors.rival;
   const RoleIcon = operating ? ClipboardCheck : ScanSearch;
   return (
-    <View style={{ gap: space.md }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
       {last && stamp ? (
-        <Reveal revealKey={n} tone={last.points[0] >= 0 ? 'plain' : 'bad'} overline={`Round ${n} · you were the ${last.operator === 'player' ? 'operator' : 'inspector'}`}>
-          <Stamp revealKey={n} text={stamp.text} color={stamp.color} />
-          <AppText variant="small" color={colors.textBody}>
+        <View style={{ alignItems: 'center', gap: space.xs, flexGrow: 1, justifyContent: 'center' }}>
+          <BigStamp revealKey={n} text={stamp.text} color={stamp.color} />
+          <AppText variant="caption" color={colors.textMuted} align="center" accessibilityLiveRegion="polite">
             {last.operator === 'player' ? `You ${last.op === 'cut' ? 'cut corners' : 'complied'}; they ${last.ins === 'inspect' ? 'inspected' : 'trusted you'}.` : `They ${last.op === 'cut' ? 'cut corners' : 'complied'}; you ${last.ins === 'inspect' ? 'inspected' : 'trusted them'}.`} You {signed(last.points[0])}, them {signed(last.points[1])}.
           </AppText>
-        </Reveal>
+        </View>
       ) : null}
 
       {!over ? (
@@ -46,7 +47,7 @@ export function InspectorBoard({ state, act, over, rivalName }: BoardProps<Inspe
             </Row>
             <View style={{ padding: space.md, gap: space.sm }}>
               <AppText variant="caption" color={colors.textBody}>
-                {operating ? `${rivalName} decides whether to inspect at the same time. It can’t see your report.` : `${rivalName} files its report at the same time. Inspecting costs you ${INSPECT_COST}.`}
+                {operating ? 'They choose at the same time, without seeing your report.' : `They report at the same time · inspecting costs ${INSPECT_COST}`}
               </AppText>
               <View style={{ flexDirection: 'row', gap: space.sm }}>
                 {operating ? (
@@ -67,8 +68,8 @@ export function InspectorBoard({ state, act, over, rivalName }: BoardProps<Inspe
       ) : null}
 
       {state.rounds.length ? (
+        <MatchLog title="Audit log" summary={`${state.rounds.length} rounds`}>
         <View style={{ gap: 4 }} accessible accessibilityLabel={`History: ${state.rounds.map((r, i) => `round ${i + 1}, ${r.operator === 'player' ? 'you operated' : 'you inspected'}: ${r.op === 'cut' ? 'cut corners' : 'complied'}, ${r.ins === 'inspect' ? 'inspected' : 'trusted'}`).join('; ')}`}>
-          <Overline>Audit log</Overline>
           <Row style={{ flexWrap: 'wrap', gap: 4 }}>
             {state.rounds.map((r, i) => (
               <View key={i} style={{ alignItems: 'center', gap: 3, width: 34, paddingVertical: 4, borderRadius: radius.sm, backgroundColor: r.operator === 'player' ? colors.primarySoft : colors.rivalSoft }}>
@@ -84,6 +85,7 @@ export function InspectorBoard({ state, act, over, rivalName }: BoardProps<Inspe
             Blue: you operated · orange: you inspected · top: report · bottom: check
           </AppText>
         </View>
+        </MatchLog>
       ) : null}
     </View>
   );

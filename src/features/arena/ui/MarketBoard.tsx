@@ -1,14 +1,16 @@
 import { memo, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import Svg, { Line, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { CompactReveal, MatchLog } from '@/src/components/game/MatchLog';
+import { BigStamp } from '@/src/components/game/stage/fx';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { Tag } from '@/src/components/ui/icons';
 import { Slider } from '@/src/components/ui/Slider';
 import { type Conditions, type MarketRound, type MarketState, PRICE_MAX, PRICE_MIN, marketOutcome, marketPar, marketPrompt, marketSeatName as seatNameOf, moodName } from '@/src/arena/market';
-import { haptic } from '@/src/utils/feedback';
+import { haptic, useMotionReduced } from '@/src/utils/feedback';
 import { colors, fonts, radius, space } from '@/src/theme/tokens';
 import { AnimatedBar, type BoardProps, Row, Stat, signed } from './parts';
 
@@ -81,7 +83,7 @@ function PricePanel({ s, cond, last, act }: { s: MarketState; cond: Conditions; 
         <AppText variant="overline" color={colors.accent}>
           Your price
         </AppText>
-        <AppText variant="heading" tabular>
+        <AppText variant="display" tabular>
           {price}
         </AppText>
       </Row>
@@ -144,7 +146,13 @@ export function MarketBoard({ state, act, over, nameOf }: BoardProps<MarketState
   const max = Math.max(1, par, ...state.profit);
   const best = last ? last.profits.indexOf(Math.max(...last.profits)) : 0;
   return (
-    <View style={{ gap: space.sm }}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between', gap: space.md }}>
+      {last ? (
+        <View style={{ alignItems: 'center', gap: space.sm }}>
+          <BigStamp revealKey={h.length} text={best === 0 ? `TOP SELLER  ${signed(last.profits[0])}` : `${signed(last.profits[0])}`} color={best === 0 ? colors.success : last.profits[0] >= 0 ? colors.accent : colors.danger} />
+          <PriceTags r={last} n={h.length} name={name} />
+        </View>
+      ) : null}
       {last ? (
         <CompactReveal revealKey={h.length} tone={best === 0 ? 'good' : 'plain'} summary={`You charged ${last.prices[0]}, rivals ${last.prices.slice(1).join(' and ')}. You ${signed(last.profits[0])}, top rival ${signed(Math.max(...last.profits.slice(1)))}.`}>
           <RoundDetail r={last} name={name} />
@@ -155,8 +163,8 @@ export function MarketBoard({ state, act, over, nameOf }: BoardProps<MarketState
       ) : null}
 
       {!over && p ? (
-        <View style={{ gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(34,211,238,0.3)', backgroundColor: colors.surface }}>
-          <AppText variant="caption" color={colors.textBody} tabular>
+        <View style={{ gap: space.sm, flexGrow: 1, justifyContent: 'flex-end' }}>
+          <AppText variant="caption" color={colors.textBody} tabular align="center">
             {p.cond.customers} customers · unit cost {p.cond.cost} · {moodName(state.setup.variant, p.cond.beta)}
           </AppText>
           <PricePanel key={h.length} s={state} cond={p.cond} last={p.lastPrices} act={act} />
@@ -197,3 +205,30 @@ export function MarketBoard({ state, act, over, nameOf }: BoardProps<MarketState
     </View>
   );
 }
+
+/** Last round's price tags on the table, one per seller, landing one after another; the top earner's tag is lit. */
+function PriceTags({ r, n, name }: { r: MarketRound; n: number; name: (i: number) => string }) {
+  const reduced = useMotionReduced();
+  const top = r.profits.indexOf(Math.max(...r.profits));
+  return (
+    <Row style={{ gap: space.sm, justifyContent: 'center', flexWrap: 'wrap' }}>
+      {r.prices.map((p, i) => (
+        <Animated.View key={`${n}-${i}`} entering={reduced ? undefined : ZoomIn.springify().damping(12).delay(i * 110)} style={[tagStyles.tag, { borderColor: SEAT_COLOR[i] }, i === top && { backgroundColor: 'rgba(74,222,128,0.14)' }]}>
+          <AppText variant="caption" color={colors.textMuted} numberOfLines={1}>
+            {i === 0 ? 'You' : name(i).replace(/^(The |Bidder )/, '')}
+          </AppText>
+          <AppText variant="heading" tabular>
+            {p}
+          </AppText>
+          <AppText variant="caption" color={colors.textBody} tabular>
+            {r.units[i]} sold
+          </AppText>
+        </Animated.View>
+      ))}
+    </Row>
+  );
+}
+
+const tagStyles = StyleSheet.create({
+  tag: { minWidth: 86, alignItems: 'center', paddingVertical: space.xs, paddingHorizontal: space.sm, borderRadius: radius.md, borderWidth: 2, borderTopLeftRadius: 4, backgroundColor: colors.surface },
+});

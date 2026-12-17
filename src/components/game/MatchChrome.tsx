@@ -67,7 +67,7 @@ export function ChoiceTile({ label, hint, icon, tint, bg, onPress, disabled, sel
         haptic.commit();
         onPress();
       }}
-      style={({ pressed }) => [compact ? styles.tileRow : styles.tile, { borderColor: selected ? tint : colors.borderStrong }, (pressed || selected) && { backgroundColor: bg }, disabled && { opacity: 0.45 }]}>
+      style={({ pressed }) => [compact ? styles.tileRow : styles.tile, { borderColor: selected ? tint : colors.borderStrong }, (pressed || selected) && { backgroundColor: bg }, pressed && { transform: [{ scale: 0.95 }] }, selected && { borderWidth: 2.5 }, disabled && { opacity: 0.45 }]}>
       {icon ? <View style={[compact ? styles.tileIconRow : styles.tileIcon, { backgroundColor: bg }]}>{icon}</View> : null}
       <View style={compact ? { flex: 1, gap: 1 } : { alignItems: 'center', gap: 2 }}>
         <AppText variant="bodyStrong" align={compact ? 'left' : 'center'}>

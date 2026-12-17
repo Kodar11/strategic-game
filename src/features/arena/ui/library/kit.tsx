@@ -105,7 +105,7 @@ export function Die({ face, size = 34, highlight, hidden }: { face: number; size
 }
 
 const styles = StyleSheet.create({
-  panel: { gap: space.md, padding: space.lg, borderRadius: radius.xl, borderWidth: 1, backgroundColor: colors.surface },
+  panel: { gap: space.md, padding: space.md, borderRadius: radius.xl, borderWidth: 1, backgroundColor: 'rgba(15,42,68,0.55)' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', padding: 4, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgRaised },
   stepBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bgRaised },
