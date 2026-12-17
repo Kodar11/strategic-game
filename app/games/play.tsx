@@ -333,7 +333,7 @@ function MatchLayout({ view, result, tournament, rehearsal }: { view: MatchView;
             </AppText>
           ) : null}
           {playing ? (
-            <GameTable tint={GAME_TINT[view.game].fg}>
+            <GameTable tint={GAME_TINT[view.game].fg} game={view.game}>
               <Board view={board} />
             </GameTable>
           ) : null}

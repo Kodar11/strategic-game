@@ -235,7 +235,7 @@ export function CooperationMatch({
               <Timeline h={h} total={state.total} current={view === 'decide' ? h.length : -1} />
               <TrustLine h={h} total={state.total} />
               {tip ? <CoachTip text={tip} onDismiss={() => setTipHidden(true)} /> : null}
-              <GameTable tint={ARENA_TINT.cooperation.solid}>
+              <GameTable tint={ARENA_TINT.cooperation.solid} game="cooperation">
                 {view === 'decide' ? <Decision key={h.length} state={state} name={name} onCommit={commit} locked={repeat.running} /> : <Reveal state={state} name={name} onNext={next} hideNext={finalHold} />}
               </GameTable>
               <RepeatPanel repeat={repeat} hidden={view !== 'decide'} />

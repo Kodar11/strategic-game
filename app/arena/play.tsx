@@ -222,7 +222,7 @@ function Session({ game, persona, mystery, level, length, variant, seed, onPlayA
             </AppText>
           ) : null}
           {finished ? null : (
-            <GameTable tint={ARENA_TINT[game].solid} style={repeat.running ? { pointerEvents: 'none' } : undefined}>
+            <GameTable tint={ARENA_TINT[game].solid} game={game} style={repeat.running ? { pointerEvents: 'none' } : undefined}>
               {board}
             </GameTable>
           )}
