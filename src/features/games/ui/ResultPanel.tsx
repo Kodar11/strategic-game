@@ -41,6 +41,7 @@ export function ResultPanel({
   playAgainLabel = 'Play again',
   detail,
   insight,
+  rehearsal = false,
   children,
 }: {
   view: MatchView;
@@ -48,6 +49,8 @@ export function ResultPanel({
   playAgainLabel?: string;
   detail?: React.ReactNode;
   insight?: React.ReactNode;
+  /** A replay from a moment: its insight is shown, not recorded. */
+  rehearsal?: boolean;
   children?: React.ReactNode;
 }) {
   const enter = useEnter();
@@ -127,7 +130,7 @@ export function ResultPanel({
 
       {children}
 
-      <MatchReflection game={view.game} record={view.rounds} />
+      <MatchReflection game={view.game} record={view.rounds} won={view.outcome ? view.outcome === 'win' : undefined} rehearsal={rehearsal} />
 
       <View style={{ gap: space.sm }}>
         {detail ? <MatchLog title="Round by round" summary={`${view.rounds.length} rounds`}>{detail}</MatchLog> : null}

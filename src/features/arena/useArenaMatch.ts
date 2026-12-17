@@ -16,7 +16,7 @@ const DOUBLE_TAP_MS = 350;
  * result once when the match ends. Remount with a new key — and a new seed — for a rematch.
  * `resume`: a saved match's actions (src/features/resume), replayed on the same setup; ignored when they no longer fit.
  */
-export function useArenaMatch<S extends { setup: Setup<V, any> }, A, V extends string>(engine: ArenaEngine<S, A, V>, setup: Setup<V, any>, resume?: unknown) {
+export function useArenaMatch<S extends { setup: Setup<V, any> }, A, V extends string>(engine: ArenaEngine<S, A, V>, setup: Setup<V, any>, resume?: unknown, rehearsal = false) {
   const [start] = useState(() => (resume === undefined ? null : replayArena<S, A>(engine, setup, resume)));
   const [state, setState] = useState<S>(() => start?.state ?? engine.create(setup));
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -30,7 +30,8 @@ export function useArenaMatch<S extends { setup: Setup<V, any> }, A, V extends s
   const result: MatchResult | null = over ? engine.result(state) : null;
 
   useEffect(() => {
-    if (!result || recorded.current) return;
+    // A replay from a moment (Game Review) is practice: no record, upload, mastery or style.
+    if (!result || recorded.current || rehearsal) return;
     recorded.current = true;
     const s = state.setup;
     setNewBest(useArenaRecords.getState().record(engine.id, { persona: s.persona, level: s.level, variant: s.variant, outcome: result.outcome, player: result.player, rival: result.rival }));
@@ -39,7 +40,7 @@ export function useArenaMatch<S extends { setup: Setup<V, any> }, A, V extends s
     useArenaRecords.getState().markCoached(engine.id);
     useMastery.getState().record({ system: 'arena', game: engine.id, opponent: s.persona, level: s.level, outcome: result.outcome });
     useStyle.getState().record(engine.id, (state as { rounds?: unknown[] }).rounds ?? []);
-  }, [result, state, engine]);
+  }, [result, state, engine, rehearsal]);
 
   const act = useCallback(
     (a: A) => {
@@ -57,5 +58,5 @@ export function useArenaMatch<S extends { setup: Setup<V, any> }, A, V extends s
     [engine],
   );
 
-  return { state, act, over, result, refusal, newBest, actions, resumed: start !== null };
+  return { state, act, over, result, refusal, newBest, actions, resumed: start !== null && !rehearsal };
 }

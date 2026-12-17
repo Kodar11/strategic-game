@@ -1,7 +1,13 @@
 # Learning loop plan: Phases 2–4 in one build
 
-Status: **proposal, 2026-12-17.** Nothing here is built. The decisions in section 4 wait for the user; the
-recommendation is given for each.
+Status: **built 2026-12-17, uncommitted.** The user accepted all 17 recommendations in section 4. Checked: typecheck,
+lint, the full test suite, and a web build (Daily Five, Home, Profile, an insight card and a replay from a move).
+Not yet checked: a real device, an arena game's replay in the browser, and the Sunday report on a Sunday.
+
+Where it lives: `src/insights/` (catalogue of 69 insights, detection, states and schedule, puzzles and rating),
+`src/features/insights/` (store `tactiqo/insights/v1`, the result-screen card, Profile/Home/game-screen parts),
+`app/daily/five.tsx`, and the replay-from-move wiring in `app/games/play.tsx`, `app/arena/play.tsx` and
+`src/features/arena/ui/CooperationMatch.tsx`. Device-only for now: not synced to the account.
 
 ## 1. The goal in one paragraph
 

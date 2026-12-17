@@ -27,7 +27,7 @@ const pct = (k: number, n: number) => (n ? `${Math.round((k / n) * 100)}%` : '�
  * screen — counts, rates, the strongest pattern, insights, lessons — is computed from the recorded rounds.
  */
 /** `practice` false (a tournament match): no rematch, opponent, difficulty or library controls. */
-export function CoopResults({ state, result, newBest, onRematch, onChange, onLibrary, read, practice = true }: { state: CoopState; result: MatchResult; newBest: boolean; onRematch: () => void; onChange: (n: { persona?: string; level?: Level }) => void; onLibrary: () => void; read?: { guess: string | null; verdict: ReadVerdict } | null; practice?: boolean }) {
+export function CoopResults({ state, result, newBest, onRematch, onChange, onLibrary, read, practice = true, rehearsal = false }: { state: CoopState; result: MatchResult; newBest: boolean; onRematch: () => void; onChange: (n: { persona?: string; level?: Level }) => void; onLibrary: () => void; read?: { guess: string | null; verdict: ReadVerdict } | null; practice?: boolean; rehearsal?: boolean }) {
   const enter = useEnter();
   useEffect(() => haptic.success(), []);
   const { persona, level } = state.setup;
@@ -82,7 +82,7 @@ export function CoopResults({ state, result, newBest, onRematch, onChange, onLib
 
       {read ? <PersonalityReveal game="cooperation" persona={persona} read={read} evidence={coopOpponentReveal(state)} /> : null}
 
-      <MatchReflection game="cooperation" record={state} />
+      <MatchReflection game="cooperation" record={state} won={result.outcome === 'win'} rehearsal={rehearsal} />
 
       {practice ? <Button label={read ? 'Play again · new mystery opponent' : 'Play again'} icon={RotateCcw} iconPosition="left" onPress={onRematch} /> : null}
 

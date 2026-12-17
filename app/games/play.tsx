@@ -8,7 +8,7 @@ import { Backdrop } from '@/src/components/ui/Backdrop';
 import { Button } from '@/src/components/ui/Button';
 import { ListOrdered } from '@/src/components/ui/icons';
 import { NewStars } from '@/src/features/mastery/RivalDossiers';
-import { ResumedNote } from '@/src/features/resume/ResumedNote';
+import { RehearsalNote, ResumedNote } from '@/src/features/resume/ResumedNote';
 import { GuideGate } from '@/src/features/guide/GuideOffer';
 import { cleanParams, contextOf, slotOf, useResume } from '@/src/features/resume/store';
 import { type SaveTarget, useMatchSaver, useSavedMatch } from '@/src/features/resume/useMatchSaver';
@@ -25,7 +25,7 @@ import { ENGINES, engineFor } from '@/src/games/registry';
 import { MYSTERY_NAME } from '@/src/games/rps-insight';
 import type { RpsRound } from '@/src/games/rps';
 import { type MatchView, usePracticeMatch, useServerMatch } from '@/src/features/games/useMatch';
-import { useGameTelemetry } from '@/src/observability';
+import { track, useGameTelemetry } from '@/src/observability';
 import { Board } from '@/src/features/games/ui/Board';
 import { ordinal } from '@/src/games/competition';
 import { Panel } from '@/src/features/games/ui/parts';
@@ -89,25 +89,36 @@ export default function PlayScreen() {
 /** `bot` null: a mystery opponent. */
 function Practice({ target, ...props }: { target: SaveTarget; game: GameId; bot: string | null; difficulty: 'easy' | 'medium' | 'hard'; tournament?: string; replay?: boolean; gauntlet?: string }) {
   const [round, setRound] = useState(0);
+  // A replay from a moment (Game Review): the same seed and opponent, the moves before it kept. Never saved or recorded.
+  const [rehearsal, setRehearsal] = useState<{ move: number; bot: string; snapshot: unknown } | null>(null);
   // A match left mid-way on this device continues where it stopped; a rematch (round > 0) starts clean.
   const { ready, saved } = useSavedMatch(target);
   if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   const again = () => {
     useResume.getState().clear(slotOf(target.system, target.game, target.context));
+    setRehearsal(null);
     setRound((n) => n + 1);
   };
+  const ranked = !!props.tournament || !!props.gauntlet;
+  const replayFrom = ranked ? undefined : (move: number, bot: string, snapshot: unknown) => {
+    track('replay_from_moment', { game_id: props.game, move });
+    setRehearsal({ move, bot, snapshot });
+    setRound((n) => n + 1);
+  };
+  if (rehearsal) return <PracticeSession key={round} {...props} bot={rehearsal.bot} resume={rehearsal.snapshot} rehearsal={rehearsal.move} onReplayFrom={replayFrom} onPlayAgain={again} />;
   // A Tournament match or Gauntlet bout in a game never played offers its guided match first (not mid-match).
   return (
     <GuideGate id={props.game} active={(!!props.tournament || !!props.gauntlet) && !saved} context={props.gauntlet ? 'Gauntlet' : 'Tournament'}>
-      <PracticeSession key={round} {...props} save={target} resume={round === 0 ? saved?.inputs : undefined} onPlayAgain={again} />
+      <PracticeSession key={round} {...props} save={target} resume={round === 0 ? saved?.inputs : undefined} onReplayFrom={replayFrom} onPlayAgain={again} />
     </GuideGate>
   );
 }
 
-function PracticeSession({ game, bot, difficulty, tournament, replay, gauntlet, onPlayAgain, save, resume }: { game: GameId; bot: string | null; difficulty: 'easy' | 'medium' | 'hard'; tournament?: string; replay?: boolean; gauntlet?: string; onPlayAgain: () => void; save: SaveTarget; resume?: unknown }) {
+/** `rehearsal`: the move a replay from a moment starts at (nothing saved or recorded). */
+function PracticeSession({ game, bot, difficulty, tournament, replay, gauntlet, onPlayAgain, onReplayFrom, save, resume, rehearsal }: { game: GameId; bot: string | null; difficulty: 'easy' | 'medium' | 'hard'; tournament?: string; replay?: boolean; gauntlet?: string; onPlayAgain: () => void; onReplayFrom?: (move: number, bot: string, snapshot: unknown) => void; save?: SaveTarget; resume?: unknown; rehearsal?: number }) {
   // A Tournament match or a Gauntlet bout: no practice controls (play again, try another opponent).
   const ranked = !!tournament || !!gauntlet;
-  const view = usePracticeMatch(game, bot, difficulty, resume);
+  const view = usePracticeMatch(game, bot, difficulty, resume, rehearsal !== undefined);
   const [openedAt] = useState(() => Date.now());
   useMatchSaver(save, { seed: view.seed ?? 0, inputs: view.snapshot, count: view.rounds.length, guess: view.read?.current?.guess ?? null, played: view.rounds.length, total: view.totalRounds, over: view.done });
   // Game Review replays the match from its seed, so it is computed once, at the end.
@@ -117,6 +128,7 @@ function PracticeSession({ game, bot, difficulty, tournament, replay, gauntlet, 
     <MatchLayout
       view={view}
       tournament={tournament}
+      rehearsal={rehearsal}
       result={
         <>
         {gauntlet && view.outcome ? <GauntletResult token={gauntlet} outcome={view.outcome} /> : null}
@@ -124,11 +136,12 @@ function PracticeSession({ game, bot, difficulty, tournament, replay, gauntlet, 
         {tournament && view.outcome ? <TournamentResult matchId={tournament} outcome={view.outcome} level={difficulty === 'medium' ? 'normal' : difficulty} readCorrect={view.read?.current?.guess === view.bot} debrief={classicDebrief(view.game, view.bot, view.difficulty, view.rounds)} onRematch={onPlayAgain} replay={replay} /> : null}
         <ResultPanel
           view={view}
+          rehearsal={rehearsal !== undefined}
           onPlayAgain={ranked ? undefined : onPlayAgain}
           playAgainLabel={view.opponent === 'mystery' ? 'Play again · new mystery bot' : 'Play again'}
           detail={game === 'rps' ? <RpsRounds rounds={view.rounds as RpsRound[]} /> : undefined}
           insight={game === 'rps' ? <RpsReveal view={view} onPractise={ranked ? undefined : practise} /> : <ClassicReveal view={view} onPractise={ranked ? undefined : practise} />}>
-          {review ? <GameReview review={review} /> : null}
+          {review ? <GameReview review={review} onReplayFrom={onReplayFrom && view.snapshot ? (move) => onReplayFrom(move, view.bot, { ...view.snapshot, mode: 'chosen', rounds: view.rounds.slice(0, move - 1), read: null, revealed: false }) : undefined} /> : null}
         </ResultPanel>
         </>
       }
@@ -264,7 +277,7 @@ function ChallengeResult({ view, token }: { view: MatchView; token: string }) {
   );
 }
 
-function MatchLayout({ view, result, tournament }: { view: MatchView; result: React.ReactNode; tournament?: string }) {
+function MatchLayout({ view, result, tournament, rehearsal }: { view: MatchView; result: React.ReactNode; tournament?: string; rehearsal?: number }) {
   const insets = useSafeAreaInsets();
   // One match per mount: practice rematches and each server match get a new key (see the screens above).
   useGameTelemetry(
@@ -295,7 +308,7 @@ function MatchLayout({ view, result, tournament }: { view: MatchView; result: Re
       <Backdrop />
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: insets.top + space.xs, paddingBottom: insets.bottom + space.huge }} keyboardShouldPersistTaps="handled">
         <View style={styles.column}>
-          {view.resumed && !view.done ? <ResumedNote /> : null}
+          {rehearsal !== undefined && !view.done ? <RehearsalNote move={rehearsal} /> : view.resumed && !view.done ? <ResumedNote /> : null}
           <MatchHeader title={g.title} meta={`${hidden ? MYSTERY_NAME : (personality(view.game, view.bot)?.name ?? view.bot)} · ${DIFFICULTY_LABEL[view.difficulty]} · ${view.mode === 'competition' ? 'Game of the Week' : view.mode === 'challenge' ? 'Friend challenge' : tournament ? 'Tournament' : 'Practice'}`} progress={`Round ${Math.min(view.rounds.length + (view.done ? 0 : 1), view.totalRounds)}/${view.totalRounds}`} backLabel={view.done ? 'Back' : 'Leave — you can resume this match later'} onBack={close} />
           {view.done ? null : <ScoreLine you={view.totals.player} rival={view.totals.bot} rivalName={botName} />}
           {tournament ? <TournamentThought matchId={tournament} played={view.rounds.length} total={view.totalRounds} over={view.done} /> : null}

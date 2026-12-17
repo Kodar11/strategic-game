@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/src/components/ui/AppText';
 import { Backdrop } from '@/src/components/ui/Backdrop';
 import { NewStars } from '@/src/features/mastery/RivalDossiers';
-import { ResumedNote } from '@/src/features/resume/ResumedNote';
+import { RehearsalNote, ResumedNote } from '@/src/features/resume/ResumedNote';
 import { GuideGate } from '@/src/features/guide/GuideOffer';
 import { MatchHeader, ScoreLine } from '@/src/components/game/MatchChrome';
 import { MatchLog } from '@/src/components/game/MatchLog';
@@ -21,7 +21,7 @@ import { useArenaRecords } from '@/src/features/arena/records';
 import { useArenaMatch } from '@/src/features/arena/useArenaMatch';
 import { type SavedMatch, cleanParams, contextOf, slotOf, useResume } from '@/src/features/resume/store';
 import { type SaveTarget, useMatchSaver, useSavedMatch } from '@/src/features/resume/useMatchSaver';
-import { useGameTelemetry } from '@/src/observability';
+import { track, useGameTelemetry } from '@/src/observability';
 import { useOpponentRead } from '@/src/features/arena/useOpponentRead';
 import { GameReview } from '@/src/features/review/GameReview';
 import { reviewArena } from '@/src/review/review';
@@ -92,25 +92,38 @@ function Rematches({ target, ...props }: { target: SaveTarget; game: ArenaGameId
 function Loaded({ target, saved, ...props }: { target: SaveTarget; saved: SavedMatch | null; game: ArenaGameId; persona: string; level: Level; length: MatchLength; variant: string; tournament?: string; replay?: boolean; gauntlet?: string }) {
   // A fresh seed for every match; the seed doubles as the session key, so a rematch remounts from a clean state.
   const [seed, setSeed] = useState(() => saved?.seed ?? randomSeed());
+  // A replay from a moment (Game Review): the same seed and opponent, the moves before it kept. Never saved or recorded.
+  const [rehearsal, setRehearsal] = useState<{ move: number; persona: string; inputs: unknown; n: number } | null>(null);
   const again = () => {
     useResume.getState().clear(slotOf(target.system, target.game, target.context));
+    setRehearsal(null);
     setSeed(randomSeed());
   };
+  const practice = !props.tournament && !props.gauntlet;
   // Only the first match on this screen continues the saved one; a rematch starts clean.
   const resume = saved && saved.seed === seed ? { inputs: saved.inputs, guess: saved.guess } : undefined;
   const mystery = props.persona === MYSTERY;
   const persona = mystery ? hiddenOpponent(arenaEngine(props.game).opponents, seed) : props.persona;
+  const replayFrom = practice
+    ? (move: number, inputs: unknown) => {
+        track('replay_from_moment', { game_id: props.game, move });
+        setRehearsal((r) => ({ move, persona: r?.persona ?? persona, inputs, n: (r?.n ?? 0) + 1 }));
+      }
+    : undefined;
+  const key = rehearsal ? `${seed}:r${rehearsal.n}` : String(seed);
+  // In a replay the opponent is known: it is no longer a mystery.
+  const shown = rehearsal ? { persona: rehearsal.persona, mystery: false, resume: { inputs: rehearsal.inputs, guess: null }, save: undefined, rehearsal: rehearsal.move } : { persona, mystery, resume, save: target, rehearsal: undefined };
   if (props.game === 'cooperation') {
-    return <CooperationMatch key={seed} persona={persona as CoopOpponent} mystery={mystery} level={props.level} length={props.length} variant={props.variant as CoopVariant} seed={seed} onPlayAgain={again} tournament={props.tournament} replay={props.replay} gauntlet={props.gauntlet} save={target} resume={resume} />;
+    return <CooperationMatch key={key} persona={shown.persona as CoopOpponent} mystery={shown.mystery} level={props.level} length={props.length} variant={props.variant as CoopVariant} seed={seed} onPlayAgain={again} tournament={props.tournament} replay={props.replay} gauntlet={props.gauntlet} save={shown.save} resume={shown.resume} rehearsal={shown.rehearsal} onReplayFrom={replayFrom} />;
   }
-  return <Session key={seed} {...props} persona={persona} mystery={mystery} seed={seed} onPlayAgain={again} save={target} resume={resume} />;
+  return <Session key={key} {...props} persona={shown.persona} mystery={shown.mystery} seed={seed} onPlayAgain={again} save={shown.save} resume={shown.resume} rehearsal={shown.rehearsal} onReplayFrom={replayFrom} />;
 }
 
-function Session({ game, persona, mystery, level, length, variant, seed, onPlayAgain, tournament, replay, gauntlet, save, resume }: { game: ArenaGameId; persona: string; mystery: boolean; level: Level; length: MatchLength; variant: string; seed: number; onPlayAgain: () => void; tournament?: string; replay?: boolean; gauntlet?: string; save: SaveTarget; resume?: { inputs: unknown; guess: string | null } }) {
+function Session({ game, persona, mystery, level, length, variant, seed, onPlayAgain, tournament, replay, gauntlet, save, resume, rehearsal, onReplayFrom }: { game: ArenaGameId; persona: string; mystery: boolean; level: Level; length: MatchLength; variant: string; seed: number; onPlayAgain: () => void; tournament?: string; replay?: boolean; gauntlet?: string; save?: SaveTarget; resume?: { inputs: unknown; guess: string | null }; rehearsal?: number; onReplayFrom?: (move: number, inputs: unknown) => void }) {
   const insets = useSafeAreaInsets();
   const engine = arenaEngine(game);
   const setup: Setup<string, string> = { persona, level, length, variant, seed };
-  const { state, act, over, result, refusal, newBest, actions, resumed } = useArenaMatch(engine, setup, resume?.inputs);
+  const { state, act, over, result, refusal, newBest, actions, resumed } = useArenaMatch(engine, setup, resume?.inputs, rehearsal !== undefined);
   const [openedAt] = useState(() => Date.now());
   const coached = useArenaRecords((s) => s.coached[game]);
   const [tipHidden, setTipHidden] = useState(false);
@@ -191,7 +204,7 @@ function Session({ game, persona, mystery, level, length, variant, seed, onPlayA
         <View style={styles.column}>
           <MatchHeader title={g.title} meta={[hidden ? (team ? 'Mystery teammate' : 'Mystery opponent') : name, LEVEL_LABEL[level], LENGTH_LABEL[length], challenge?.name].filter(Boolean).join(' · ')} progress={engine.endsEarly ? `${roundLabel} ${Math.min(playedRounds + (over ? 0 : 1), total)} · up to ${total}` : `${roundLabel} ${Math.min(playedRounds + (over ? 0 : 1), total)}/${total}`} onBack={close} />
           {NO_STRIP.has(game) || finished ? null : <ScoreLine you={live.player} rival={field ? live.rival : live.standings.find((s) => !s.isPlayer)!.score} rivalName={field ? 'Best rival' : hidden ? (team ? 'Teammate' : 'Opponent') : name} unit={g.unit} />}
-          {resumed && !over ? <ResumedNote /> : null}
+          {rehearsal !== undefined && !over ? <RehearsalNote move={rehearsal} /> : resumed && !over ? <ResumedNote /> : null}
           {showTip ? <CoachTip text={tip} onDismiss={() => setTipHidden(true)} /> : null}
           {tournament ? <TournamentThought matchId={tournament} played={playedRounds} total={total} over={over} /> : null}
           {tournament && !over ? <TournamentHint matchId={tournament} /> : null}
@@ -221,10 +234,10 @@ function Session({ game, persona, mystery, level, length, variant, seed, onPlayA
                 onChange={change}
                 onLibrary={() => router.navigate('/games')}
                 read={mystery && read.verdict ? { guess: read.guess, verdict: read.verdict } : null}
-                reflection={<MatchReflection game={game} record={state} />}
+                reflection={<MatchReflection game={game} record={state} won={result.outcome === 'win'} rehearsal={rehearsal !== undefined} />}
                 practice={!tournament && !gauntlet}
               />
-              {review ? <GameReview review={review} unit={g.unit} /> : null}
+              {review ? <GameReview review={review} unit={g.unit} onReplayFrom={onReplayFrom ? (move) => onReplayFrom(move, actions.slice(0, move - 1)) : undefined} /> : null}
               <MatchLog title="Final board" summary="How the match ended">
                 {board}
               </MatchLog>

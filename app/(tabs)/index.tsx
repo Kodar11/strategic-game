@@ -13,6 +13,7 @@ import { Settings } from '@/src/components/ui/icons';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
 import { SignInInvite } from '@/src/features/account/SignInInvite';
 import { DailyRow } from '@/src/features/daily/DailyRow';
+import { TodayLearned, WeeklyReport } from '@/src/features/insights/ui';
 import { ReminderOffer } from '@/src/features/reminders/ReminderOffer';
 import { UsageConsentCard } from '@/src/features/settings/UsageConsentCard';
 import { TournamentHome } from '@/src/features/tournament/ui/TournamentHome';
@@ -25,7 +26,7 @@ import { MAX_CONTENT_WIDTH, colors, space } from '@/src/theme/tokens';
 /** The brain-puzzle mark on a transparent background (the same artwork as the splash screen). */
 const LOGO = require('@/assets/images/splash-icon.png');
 
-/** Home: the Tournament first, then today's Daily challenge. */
+/** Home: the Tournament first, then today: the Daily Five, today's Daily, what you learned today (and the week, on Sundays). */
 export default function Home() {
   const insets = useSafeAreaInsets();
   const enter = useEnter();
@@ -59,6 +60,8 @@ export default function Home() {
               Today
             </AppText>
             <DailyRow />
+            <TodayLearned />
+            <WeeklyReport />
             <WeeklyRival />
             <ReminderOffer />
           </Animated.View>

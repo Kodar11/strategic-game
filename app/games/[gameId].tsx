@@ -7,6 +7,7 @@ import { AppText } from '@/src/components/ui/AppText';
 import { Backdrop } from '@/src/components/ui/Backdrop';
 import { Button, IconButton } from '@/src/components/ui/Button';
 import { RivalDossiers } from '@/src/features/mastery/RivalDossiers';
+import { GameInsights } from '@/src/features/insights/ui';
 import { ContinueMatchCard, discardPractice } from '@/src/features/resume/ContinueMatchCard';
 import { Card, SectionLabel } from '@/src/components/ui/Card';
 import { ChoiceCard } from '@/src/components/ui/ChoiceCard';
@@ -186,6 +187,7 @@ export default function GameScreen() {
             {DIFFICULTY_LABEL[difficulty]} · {ENGINES[gameId].rounds} rounds
           </AppText>
           <RivalDossiers system="classic" game={gameId} />
+          <GameInsights game={gameId} />
 
           <Pressable onPress={() => setCustomOpen((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: customOpen }} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
             <AppText variant="small" weight="semibold" color={colors.primaryText} style={{ flex: 1 }}>

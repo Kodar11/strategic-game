@@ -226,6 +226,27 @@ export const EVENTS = {
     props: { total_ms: 'int', catalog_ms: 'int', categories_ms: 'int', result: ['ready', 'error'], error_kind: 'id', signed_in: 'bool', onboarded: 'bool', content_source: ['cache', 'network', 'bundled'], session_verified: 'bool' },
   },
 
+  // ── Learning loop (src/insights, docs/LEARNING_LOOP_PLAN.md) ──────────────────────────────────────────────────────
+  turning_point_shown: {
+    trigger: 'A result screen shows an insight card. `kind`: missed (a turning point) or used (an insight proven); `first`: the player met this insight for the first time.',
+    privacy: 'behaviour',
+    props: { insight_id: 'id', game_id: 'id', kind: ['missed', 'used'], first: 'bool' },
+  },
+  insight_state_changed: {
+    trigger: 'A match or a puzzle logs an insight as missed or used (src/features/insights/store.ts).',
+    privacy: 'behaviour',
+    props: { insight_id: 'id', game_id: 'id', kind: ['missed', 'used'], source: ['match', 'puzzle'] },
+  },
+  replay_from_moment: { trigger: '"Replay from move N" is tapped in Game Review (practice only; nothing is recorded).', privacy: 'behaviour', props: { game_id: 'id', move: 'int' } },
+  daily_five_started: { trigger: 'The first Daily Five puzzle of the day is shown.', privacy: 'behaviour', props: { rating: 'int', review: 'bool' } },
+  puzzle_answered: {
+    trigger: 'A Daily Five puzzle is answered. Ratings are the puzzle rating before and after.',
+    privacy: 'behaviour',
+    props: { kind: 'id', correct: 'bool', rating_before: 'int', rating_after: 'int', step: 'int' },
+  },
+  daily_five_finished: { trigger: 'The last Daily Five puzzle of the day is answered.', privacy: 'behaviour', props: { correct: 'int', total: 'int', rating_change: 'int' } },
+  weekly_report_viewed: { trigger: 'The weekly report is opened (once per week).', privacy: 'behaviour', props: {} },
+
   // ── Billing (src/monetization, docs/MONETIZATION.md). Behaviour around the paywall only: revenue, trials,
   // renewals, cancellations and refunds come from RevenueCat, which is the source of truth for money. ──────────────
   paywall_viewed: {
@@ -281,6 +302,7 @@ export const SCREENS = [
   'mind_check',
   'gauntlet',
   'daily_rush',
+  'daily_five',
   'daily_crowd',
   'party',
   'party_play',

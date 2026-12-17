@@ -49,6 +49,8 @@ export interface MatchView {
   snapshot?: PracticeSnapshot;
   /** Practice only: this match was continued from a saved snapshot. */
   resumed?: boolean;
+  /** Practice only: a replay from a moment of a finished match (Game Review). Nothing about it is recorded. */
+  rehearsal?: boolean;
 }
 
 function uuid(): string {
@@ -64,7 +66,7 @@ function uuid(): string {
  * mystery match: the opponent is picked here, at random, and kept hidden until the end (rules in src/games/reads.ts).
  * `resume`: a saved snapshot of this driver (src/features/resume); used only when it fits this game and opponent.
  */
-export function usePracticeMatch(game: GameId, choice: string | null, difficulty: Difficulty, resume?: unknown): MatchView {
+export function usePracticeMatch(game: GameId, choice: string | null, difficulty: Difficulty, resume?: unknown, rehearsal = false): MatchView {
   const engine = engineFor(game);
   const [restored] = useState(() => (resume === undefined ? null : restorePractice(engine.bots, engine.rounds, choice, resume)));
   const [current, setState] = useState<PracticeSnapshot>(() => {
@@ -87,13 +89,13 @@ export function usePracticeMatch(game: GameId, choice: string | null, difficulty
   const outcome = done ? engine.outcome(current.rounds) : null;
 
   useEffect(() => {
-    if (!done || recorded.current) return;
+    if (!done || recorded.current || rehearsal) return;
     recorded.current = true;
     const reads = { opponent: mode, prediction: read?.guess ?? null, insightPoints: readPoints(read, bot)?.points ?? null };
     void useGames.getState().recordPractice({ id: uuid(), game, bot, difficulty, playerScore: totals.player, botScore: totals.bot, outcome: outcome!, ...reads });
     useStyle.getState().record(game, current.rounds);
     useMastery.getState().record({ system: 'classic', game, opponent: bot, level: difficulty, outcome: outcome!, readCorrect: mode === 'mystery' && read?.guess === bot });
-  }, [done, game, bot, mode, read, difficulty, totals.player, totals.bot, outcome, current.rounds]);
+  }, [done, game, bot, mode, read, difficulty, totals.player, totals.bot, outcome, current.rounds, rehearsal]);
 
   const play = (move: unknown) => {
     setState((s) => {
@@ -128,7 +130,8 @@ export function usePracticeMatch(game: GameId, choice: string | null, difficulty
     opponent: mode,
     read: mode === 'mystery' ? { current: read, open: readIsOpen(read, readState, minRounds), awaiting, lock, skip } : null,
     snapshot: current,
-    resumed: restored !== null,
+    resumed: restored !== null && !rehearsal,
+    rehearsal,
   };
 }
 

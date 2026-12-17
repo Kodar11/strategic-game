@@ -12,6 +12,7 @@ import type { ReflectionGame } from '@/src/reflections/registry';
 import type { Reflection } from '@/src/reflections/types';
 import { useMotionReduced } from '@/src/utils/feedback';
 import { colors, radius, space } from '@/src/theme/tokens';
+import { InsightCard, useMatchInsight } from '@/src/features/insights/MatchInsight';
 import { useReflection } from './useReflection';
 
 /** What the card shows. Only copy and a lesson id reach the UI — never the evidence or anything about the opponent. */
@@ -24,10 +25,25 @@ export function linkedLesson(id: Reflection['lesson']) {
 }
 
 /**
- * The reflection for a finished match. `record`: the rounds (classic games) or the final engine state (arena games).
- * Render it only with the result, after any personality reveal.
+ * What a finished match leaves the player with. `record`: the rounds (classic games) or the final engine state (arena
+ * games). Render it only with the result, after any personality reveal.
+ * With `won` known, the match's insight comes first (src/features/insights): a mistake to fix or an insight proven.
+ * When the match showed none, or `won` is unknown, it is the reflection card as before. `rehearsal`: a replay from a
+ * moment, whose insight is shown but not recorded.
  */
-export function MatchReflection({ game, record }: { game: ReflectionGame; record: unknown }) {
+export function MatchReflection({ game, record, won, rehearsal = false }: { game: ReflectionGame; record: unknown; won?: boolean; rehearsal?: boolean }) {
+  if (won === undefined) return <PlainReflection game={game} record={record} />;
+  return <WithInsight game={game} record={record} won={won} rehearsal={rehearsal} />;
+}
+
+function WithInsight({ game, record, won, rehearsal }: { game: ReflectionGame; record: unknown; won: boolean; rehearsal: boolean }) {
+  const view = useMatchInsight(game, record, won, !rehearsal);
+  if (view === 'loading') return null;
+  if (view) return <InsightCard view={view} />;
+  return <PlainReflection game={game} record={record} />;
+}
+
+function PlainReflection({ game, record }: { game: ReflectionGame; record: unknown }) {
   const r = useReflection(game, record);
   return <ReflectionCard game={game} reflection={{ id: r.id, thought: r.thought, idea: r.idea, perspective: r.perspective, question: r.question, lesson: r.lesson }} />;
 }

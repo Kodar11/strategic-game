@@ -12,6 +12,7 @@ import { REMINDERS_KEY } from '@/src/features/reminders/reminders';
 import { TOURNAMENT_KEY, useTournament } from '@/src/features/tournament/store';
 import { STYLE_KEY, useStyle } from '@/src/features/style/store';
 import { DAILY_MIX_KEY, useDailyMix } from '@/src/features/daily-mix/store';
+import { INSIGHTS_KEY, useInsights } from '@/src/features/insights/store';
 import { GAUNTLET_KEY, useGauntlet } from '@/src/features/tournament/gauntlet-store';
 import { ARENA_UPLOADS_KEY, arenaUploads } from './arena-session';
 import { GUEST_PROGRESS_KEY } from './guest-progress';
@@ -50,6 +51,7 @@ export const DEVICE_DATA = [
   { key: REMINDERS_KEY, scope: 'device', what: 'Reminders: on or off, whether the offer was answered, and the days the app was opened (last 14), for the reminder offer and nudges' },
   { key: TOURNAMENT_KEY, scope: 'account', what: 'Tournament progress: match records and stars, the games behind the rating, key-card checks, intro scenes seen, Mind Check scores' },
   { key: GAUNTLET_KEY, scope: 'account', what: 'The Gauntlet: the run in progress (bouts, results, lives, perks), best run and runs played' },
+  { key: INSIGHTS_KEY, scope: 'account', what: 'Insights met in matches and puzzles (missed or used, and when), the puzzle rating by day, Daily Five answers of the last 120 days, today’s takeaway and recently played games' },
   { key: DAILY_MIX_KEY, scope: 'account', what: 'Daily Read Rush scores and Crowd answers of the last 120 days, and the best Rush score' },
   { key: STYLE_KEY, scope: 'account', what: 'How you play: counts of trust, forgiveness and offer decisions from finished matches (no moves)' },
   { key: MASTERY_KEY, scope: 'account', what: 'Rival mastery: which stars (beat, beat on Hard, named in a mystery match) each opponent has given you' },
@@ -93,6 +95,7 @@ export async function clearAccountDeviceData(): Promise<void> {
     useTournament.getState().reset(),
     useStyle.getState().reset(),
     useDailyMix.getState().reset(),
+    useInsights.getState().reset(),
     useGauntlet.getState().reset(),
     useStories.getState().reset(),
     resetStoryAudioPrefs(),

@@ -9,7 +9,7 @@ import { useProgress } from '@/src/store/progress';
 import { DAILY_HOUR, EMPTY_REMINDERS, type ReminderState, nudgeDate, recordVisit, rivalNudge, sanitizeReminders } from '@/src/tournament/reminders';
 
 /**
- * Local reminders (no server, no push token): a daily nudge for the Daily challenge streak, and "Vesper is waiting"
+ * Local reminders (no server, no push token): a daily nudge for the Daily Five and the streak, and "Vesper is waiting"
  * two days after a visit that left a stage part-way done. Opt-in only, offered after the second day of use
  * (src/tournament/reminders.ts has the rules). Rescheduled on every visit, so the rival nudge always counts from the
  * last time the app was opened. Phones only: on web this does nothing.
@@ -57,7 +57,7 @@ async function schedule(): Promise<void> {
   if (!useReminders.getState().enabled) return;
   await Notifications.scheduleNotificationAsync({
     identifier: DAILY_ID,
-    content: { title: 'Today’s challenge is waiting', body: 'One short strategic decision. Keep your streak going.' },
+    content: { title: 'Your Daily Five is ready', body: 'Five quick steps, about 3 minutes. Keep your streak going.' },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: DAILY_HOUR, minute: 0, channelId: CHANNEL },
   });
   const nudge = rivalNudge(useTournamentContent.getState().doc, useTournament.getState(), useProgress.getState().completed);

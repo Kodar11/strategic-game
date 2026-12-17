@@ -6,19 +6,21 @@ import { useIsGuest } from '@/src/components/auth/SignInRequired';
 import { AppText } from '@/src/components/ui/AppText';
 import { Button } from '@/src/components/ui/Button';
 import { Badge } from '@/src/components/ui/Card';
-import { ArrowRight, CalendarDays, CircleCheck, type LucideIcon, Users, Zap } from '@/src/components/ui/icons';
+import { ArrowRight, CalendarDays, CircleCheck, type LucideIcon, Sparkles, Users, Zap } from '@/src/components/ui/icons';
 import { useDaily } from '@/src/data/daily-session';
 import { crowdQuestionFor, dailyFormat, FORMAT_LINE, FORMAT_NAME, isCrowdDay } from '@/src/daily-mix/schedule';
 import { useDailyMix } from '@/src/features/daily-mix/store';
+import { useInsights } from '@/src/features/insights/store';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { DIFFICULTY_NAME } from './content';
 import { addMonths, dayNumber, formatDay, fromDayNumber, monthKey, monthOf } from './dates';
 import { streakFrom } from './streak';
 
 /**
- * Today's Daily on Home, in whichever format today is (src/daily-mix/schedule.ts): a published Daily Challenge, The
- * Crowd (Wednesdays and Sundays) or Read Rush (any other day). The streak counts days taken part in any format.
- * The challenge state comes from the server-backed daily store; Crowd and Rush days from the device.
+ * Today's Daily on Home: the Daily Five first (docs/LEARNING_LOOP_PLAN.md), then today's format
+ * (src/daily-mix/schedule.ts): a published Daily Challenge, The Crowd (Wednesdays and Sundays) or Read Rush (any other
+ * day), which is also the Five's last step. The streak counts days with a finished Five or any Daily format.
+ * The challenge state comes from the server-backed daily store; Crowd, Rush and Five days from the device.
  */
 export function DailyRow() {
   const today = useDaily((s) => s.today);
@@ -50,6 +52,7 @@ export function DailyRow() {
 
   return (
     <View style={{ gap: space.sm }}>
+      <FiveRow />
       {format === 'challenge' ? <ChallengeRow /> : <MixRow format={format} />}
       {crowdYesterday ? (
         <Pressable onPress={() => router.push({ pathname: '/daily/crowd', params: { day: crowdYesterday } })} accessibilityRole="button" accessibilityLabel="Yesterday's crowd result is in. Open it." style={({ pressed }) => [styles.note, pressed && { opacity: 0.85 }]}>
@@ -65,15 +68,81 @@ export function DailyRow() {
 }
 
 /** The streak of days taken part in any Daily format, from the server's attempts and the device's Rush/Crowd days. */
-function useAnyDailyStreak(): number {
+export function useAnyDailyStreak(): number {
   const today = useDaily((s) => s.today);
   const month = useDaily((s) => s.months[monthKey(monthOf(s.today))]);
   const previous = useDaily((s) => s.months[monthKey(addMonths(monthOf(s.today), -1))]);
   const mixDays = useDailyMix((s) => s.days);
+  const fiveDays = useInsights((s) => s.five);
   const guest = useIsGuest();
   const data = month?.status === 'ready' && !guest ? month.data : null;
   const before = previous?.status === 'ready' && !guest ? previous.data : null;
-  return streakFrom(today, (d) => !!mixDays[formatDay(d)] || ((d.m === today.m && d.y === today.y ? data : before)?.attempts.has(formatDay(d)) ?? false));
+  return streakFrom(today, (d) => !!mixDays[formatDay(d)] || !!fiveDays[formatDay(d)]?.done || ((d.m === today.m && d.y === today.y ? data : before)?.attempts.has(formatDay(d)) ?? false));
+}
+
+/** Today's Daily format and whether it is done: the Daily Five's last step. */
+export function useTodaysDaily(): { format: 'challenge' | 'crowd' | 'rush'; done: boolean } {
+  const today = useDaily((s) => s.today);
+  const month = useDaily((s) => s.months[monthKey(monthOf(s.today))]);
+  const guest = useIsGuest();
+  const mixDays = useDailyMix((s) => s.days);
+  const data = month?.status === 'ready' && !guest ? month.data : null;
+  const key = formatDay(today);
+  const published = data ? !!data.entries.get(key) || !!data.attempts.get(key) : null;
+  const format = dailyFormat(today, published);
+  return { format, done: format === 'challenge' ? !!data?.attempts.get(key) : !!mixDays[key] };
+}
+
+export const FIVE_STEPS = 5;
+
+/** The Daily Five on Home: five dots, the streak, and one line of status. */
+function FiveRow() {
+  const today = useDaily((s) => s.today);
+  const load = useInsights((s) => s.load);
+  const day = useInsights((s) => s.five[formatDay(today)]);
+  const rating = useInsights((s) => s.rating);
+  const puzzles = useInsights((s) => s.puzzles);
+  const daily = useTodaysDaily();
+  const streak = useAnyDailyStreak();
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const answered = day?.answers.length ?? 0;
+  const steps = answered + (daily.done ? 1 : 0);
+  const done = steps >= FIVE_STEPS;
+  const title = done ? 'All five done' : answered === 0 ? 'Five quick steps · about 3 min' : `Step ${Math.min(answered + 1, FIVE_STEPS)} of ${FIVE_STEPS}`;
+  const status = day?.done ? `${day.correct} of ${day.total} right · puzzle rating ${rating}` : puzzles > 0 ? `Puzzle rating ${rating}` : 'Fix a mistake, read a bot, find the best move';
+  return (
+    <Pressable
+      onPress={() => router.push('/daily/five')}
+      accessibilityRole="button"
+      accessibilityLabel={`Daily Five. ${title}. ${steps} of ${FIVE_STEPS} steps done. ${status}.${streak > 1 ? ` ${streak}-day streak.` : ''}`}
+      style={({ pressed }) => [styles.card, { gap: space.sm }, pressed && { opacity: 0.85 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={styles.icon}>
+          <Sparkles size={18} color={colors.insight} strokeWidth={2.2} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText variant="overline" color={colors.insight}>
+            Daily Five{streak > 1 ? ` · ${streak}-day streak` : ''}
+          </AppText>
+          <AppText variant="bodyStrong" numberOfLines={2}>
+            {title}
+          </AppText>
+        </View>
+        {done ? <CircleCheck size={20} color={colors.success} strokeWidth={2.4} /> : <ArrowRight size={18} color={colors.textMuted} />}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {Array.from({ length: FIVE_STEPS }, (_, k) => {
+          const lit = k < answered || (k === FIVE_STEPS - 1 && daily.done);
+          return <View key={k} style={[styles.dot, lit && { backgroundColor: done ? colors.success : colors.insight }]} />;
+        })}
+      </View>
+      <AppText variant="caption" color={day?.done ? colors.success : colors.textMuted}>
+        {status}
+      </AppText>
+    </Pressable>
+  );
 }
 
 const MIX_ICON: Record<'crowd' | 'rush', LucideIcon> = { crowd: Users, rush: Zap };
@@ -82,7 +151,6 @@ const MIX_ICON: Record<'crowd' | 'rush', LucideIcon> = { crowd: Users, rush: Zap
 function MixRow({ format }: { format: 'crowd' | 'rush' }) {
   const today = useDaily((s) => s.today);
   const done = useDailyMix((s) => s.days[formatDay(today)]);
-  const streak = useAnyDailyStreak();
   const Icon = MIX_ICON[format];
   const title = format === 'crowd' ? crowdQuestionFor(today).title : 'Read the bots, beat the clock';
   const status = done ? (done.format === 'rush' ? `Done · ${done.score} right` : 'Answered · results tomorrow') : format === 'crowd' ? 'Answer once · results tomorrow' : 'Start today’s run';
@@ -90,7 +158,7 @@ function MixRow({ format }: { format: 'crowd' | 'rush' }) {
     <Pressable
       onPress={() => router.push(format === 'crowd' ? '/daily/crowd' : '/daily/rush')}
       accessibilityRole="button"
-      accessibilityLabel={`Today's Daily: ${FORMAT_NAME[format]}. ${title}. ${status}.${streak > 1 ? ` ${streak}-day streak.` : ''}`}
+      accessibilityLabel={`Today's Daily: ${FORMAT_NAME[format]}. ${title}. ${status}.`}
       style={({ pressed }) => [styles.card, { gap: space.sm }, pressed && { opacity: 0.85 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <View style={styles.icon}>
@@ -99,7 +167,6 @@ function MixRow({ format }: { format: 'crowd' | 'rush' }) {
         <View style={{ flex: 1 }}>
           <AppText variant="overline" color={colors.insight}>
             {FORMAT_NAME[format]}
-            {streak > 1 ? ` · ${streak}-day streak` : ''}
           </AppText>
           <AppText variant="bodyStrong" numberOfLines={2}>
             {title}
@@ -131,7 +198,6 @@ function ChallengeRow() {
   const challenge = entry?.ok ? entry.challenge : null;
   const answered = !!attempt;
   const open = !answered && !!challenge;
-  const streak = useAnyDailyStreak();
   const status = guest ? 'One decision a day · sign in to take part' : !data ? 'One decision a day' : answered ? 'Completed today' : open ? 'Start today’s challenge' : 'No challenge today · past ones stay open';
   const scored = attempt && attempt.score !== null && attempt.score !== undefined;
 
@@ -140,7 +206,7 @@ function ChallengeRow() {
       <Pressable
         onPress={() => router.push('/daily')}
         accessibilityRole="button"
-        accessibilityLabel={`Daily challenge. ${challenge ? `${challenge.title}. ` : ''}${status}.${streak > 1 ? ` ${streak}-day streak.` : ''}${scored ? ` Your score ${attempt!.score}.` : ''}`}
+        accessibilityLabel={`Daily challenge. ${challenge ? `${challenge.title}. ` : ''}${status}.${scored ? ` Your score ${attempt!.score}.` : ''}`}
         style={({ pressed }) => [{ gap: space.sm }, pressed && { opacity: 0.85 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <View style={styles.icon}>
@@ -148,7 +214,7 @@ function ChallengeRow() {
           </View>
           <View style={{ flex: 1 }}>
             <AppText variant="overline" color={colors.insight}>
-              Daily challenge{streak > 1 ? ` · ${streak}-day streak` : ''}
+              Daily challenge
             </AppText>
             <AppText variant="bodyStrong" numberOfLines={2}>
               {challenge?.title ?? attempt?.result.title ?? 'One short strategic decision'}
@@ -185,4 +251,5 @@ const styles = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.insightSoft },
   card: { gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(253,186,116,0.35)', backgroundColor: colors.surface },
   icon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.insightSoft, alignItems: 'center', justifyContent: 'center' },
+  dot: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.bgRaised },
 });

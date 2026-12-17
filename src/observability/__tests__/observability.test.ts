@@ -77,6 +77,7 @@ describe('event catalogue', () => {
       'sign_in_started', 'signed_out', 'story_finished', 'story_started', 'tournament_match_finished',
       'tournament_match_skipped', 'tournament_rival_defeated', 'tournament_stage_opened', 'party_game_started', 'party_game_finished',
       'paywall_dismissed', 'pro_gate_hit', 'subscription_state_changed', 'guide_started', 'guide_completed', 'guide_skipped',
+      'turning_point_shown', 'insight_state_changed', 'replay_from_moment', 'daily_five_started', 'puzzle_answered', 'daily_five_finished', 'weekly_report_viewed',
     ].sort());
   });
 });

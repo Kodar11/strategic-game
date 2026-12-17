@@ -24,6 +24,7 @@ const ROUTES: Readonly<Record<string, RouteSpec>> = {
   'tournament/mind-check': { screen: 'mind_check' },
   'tournament/gauntlet': { screen: 'gauntlet' },
   'daily/rush': { screen: 'daily_rush' },
+  'daily/five': { screen: 'daily_five' },
   'daily/crowd': { screen: 'daily_crowd' },
   party: { screen: 'party' },
   'party/play': { screen: 'party_play' },

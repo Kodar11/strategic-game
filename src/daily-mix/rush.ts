@@ -176,6 +176,9 @@ function guess(rng: Rng, id: string): RushQuestion {
 }
 
 const MAKERS: Record<RushKind, (rng: Rng, id: string) => RushQuestion> = { next, never, reply, stable, odds, guess };
+
+/** One question of a given kind (the Daily Five and puzzles pick kinds by difficulty). */
+export const makeRush = (kind: RushKind, rng: Rng, id: string): RushQuestion => MAKERS[kind](rng, id);
 const ORDER: RushKind[] = ['next', 'odds', 'never', 'guess', 'reply', 'next', 'stable', 'odds', 'reply', 'never'];
 
 /** The day's questions, the same for everyone: `seed` is the day number. */

@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { MatchLog } from '@/src/components/game/MatchLog';
 import { AppText } from '@/src/components/ui/AppText';
-import { CircleCheck, ScanSearch } from '@/src/components/ui/icons';
+import { Button } from '@/src/components/ui/Button';
+import { CircleCheck, RotateCcw, ScanSearch } from '@/src/components/ui/icons';
 import { ProLockedCard } from '@/src/features/monetization/ProGate';
 import { reviewLocked } from '@/src/monetization/rules';
 import { localDay, markReviewUsed, useAccess, useBilling } from '@/src/monetization/store';
@@ -21,9 +22,13 @@ const DOT: Record<StepMark, { bg: string; border: string; label: string }> = {
  * Game Review, at a glance: the one decision that mattered most and what would have happened instead, then a strip of
  * every move. The move-by-move list is folded — there for whoever wants it, out of the way for everyone else.
  * The engine replays the match exactly (src/review/review.ts), so every "would have" here is a real result.
+ *
+ * The turning point is always free: it is the heart of the learning loop (docs/LEARNING_LOOP_PLAN.md, decision 6).
+ * Only the move-by-move list is Pro after the day's free full review. `onReplayFrom`: practice matches can be replayed
+ * from the turning point (the screen decides; nothing from a replay is recorded).
  */
-export function GameReview({ review, unit }: { review: MatchReview; unit?: string }) {
-  // One free review a day (src/monetization/rules.ts): the first match reviewed today stays visible; later ones lock.
+export function GameReview({ review, unit, onReplayFrom }: { review: MatchReview; unit?: string; onReplayFrom?: (move: number) => void }) {
+  // One free full review a day (src/monetization/rules.ts): later ones keep the turning point and lock the move list.
   const access = useAccess();
   const used = useBilling((s) => s.review);
   const matchKey = `${review.unit}:${review.final}:${review.steps.map((s) => s.mark[0]).join('')}`;
@@ -31,13 +36,10 @@ export function GameReview({ review, unit }: { review: MatchReview; unit?: strin
   useEffect(() => {
     if (!locked && access.enforced && !access.pro) markReviewUsed(matchKey);
   }, [locked, access.enforced, access.pro, matchKey]);
-  if (locked) {
-    return <ProLockedCard feature="game_review" title="Game review" body="Today’s free review is used. Pro reviews every match: the turning point and every move." />;
-  }
-  return <ReviewCard review={review} unit={unit} />;
+  return <ReviewCard review={review} unit={unit} movesLocked={locked} onReplayFrom={onReplayFrom} />;
 }
 
-function ReviewCard({ review, unit }: { review: MatchReview; unit?: string }) {
+function ReviewCard({ review, unit, movesLocked, onReplayFrom }: { review: MatchReview; unit?: string; movesLocked: boolean; onReplayFrom?: (move: number) => void }) {
   const u = unit ?? review.unit;
   const key = review.key;
   return (
@@ -58,6 +60,9 @@ function ReviewCard({ review, unit }: { review: MatchReview; unit?: string }) {
             You chose <AppText variant="small" weight="semibold" color={colors.text}>{key.played}</AppText>. With{' '}
             <AppText variant="small" weight="semibold" color={colors.insight}>{key.better.label}</AppText> there, and the rest played the same, you’d have finished on {key.better.final} {u} instead of {review.final}.
           </AppText>
+          {onReplayFrom && key.n > 1 ? (
+            <Button label={`Replay from move ${key.n}`} accessibilityHint="Practice: plays the same match again from that move. Nothing is recorded." variant="secondary" compact icon={RotateCcw} iconPosition="left" onPress={() => onReplayFrom(key.n)} style={{ alignSelf: 'flex-start', marginTop: space.xs }} />
+          ) : null}
         </View>
       ) : (
         <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
@@ -74,6 +79,9 @@ function ReviewCard({ review, unit }: { review: MatchReview; unit?: string }) {
         ))}
       </View>
 
+      {movesLocked ? (
+        <ProLockedCard feature="game_review" title="Every move" body="Today’s free full review is used. Pro shows every move of every match." />
+      ) : (
       <MatchLog title="Every move" summary="What you chose, and the better choice where there was one">
         <View style={{ gap: space.xs }}>
           {review.steps.map((s) => (
@@ -103,6 +111,7 @@ function ReviewCard({ review, unit }: { review: MatchReview; unit?: string }) {
           </AppText>
         </View>
       </MatchLog>
+      )}
     </View>
   );
 }
