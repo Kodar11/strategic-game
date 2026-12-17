@@ -15,7 +15,6 @@ import {
   cardSet,
   currentStage,
   findMatch,
-  hasKeyCard,
   mergeProgress,
   replayStatus,
   thoughtMoment,
@@ -72,10 +71,10 @@ describe('Season 1 content', () => {
       }
   });
 
-  it('earns a key card from every lesson somewhere, and every intel lesson exists', () => {
+  it('links optional lessons to stages, and every intel lesson exists', () => {
     const keyLessons = new Set(season.stages.flatMap((s) => s.lessons));
     for (const s of season.stages) for (const m of s.matches) if (m.intel.lesson) assert.ok((LESSON_IDS as readonly string[]).includes(m.intel.lesson), m.id);
-    // Every lesson but the three foundations used by the Qualifiers' intel is a key card for some stage.
+    // Every lesson but the three foundations used by the Qualifiers' intel is suggested by some stage.
     assert.ok(keyLessons.size >= 18);
   });
 
@@ -147,21 +146,15 @@ describe('progression', () => {
     assert.equal(stageStatus(season, 1, p, []).unlocked, true);
   });
 
-  it('keeps the duel closed until the other matches are cleared and the key card is held', () => {
+  it('opens the duel once the other matches are cleared, with no lesson needed', () => {
     let p = clearStage(EMPTY_PROGRESS, 0);
     const arc = season.stages[1];
-    for (const m of arc.matches.filter((x) => !x.duel)) p = play(p, m.id);
-    assert.equal(stageStatus(season, 1, p, []).duelOpen, false, 'no key card yet');
-    assert.equal(stageStatus(season, 1, p, ['signaling']).duelOpen, true, 'a finished lesson is the key card');
-    const passed = { ...p, checks: { [arc.id]: { passed: true, correct: 2, total: 3, at: 1 } } };
-    assert.equal(stageStatus(season, 1, passed, []).duelOpen, true, 'so is a passed check');
-    const failed = { ...p, checks: { [arc.id]: { passed: false, correct: 1, total: 3, at: 1 } } };
-    assert.equal(stageStatus(season, 1, failed, []).duelOpen, false);
-  });
-
-  it('credits lessons finished before the Tournament existed', () => {
-    assert.equal(hasKeyCard(season.stages[2], ['evolution'], EMPTY_PROGRESS), true);
-    assert.equal(hasKeyCard(season.stages[0], [], EMPTY_PROGRESS), true, 'the Qualifiers need no key card');
+    const rest = arc.matches.filter((x) => !x.duel);
+    for (const m of rest.slice(0, -1)) p = play(p, m.id);
+    assert.equal(stageStatus(season, 1, p, []).duelOpen, false, 'one match still to clear');
+    assert.equal(stageStatus(season, 1, p, [...arc.lessons]).duelOpen, false, 'lessons never open the duel');
+    p = play(p, rest[rest.length - 1].id);
+    assert.equal(stageStatus(season, 1, p, []).duelOpen, true, 'no lesson or check needed');
   });
 
   it('reports the rival beaten and the stage cleared exactly once', () => {

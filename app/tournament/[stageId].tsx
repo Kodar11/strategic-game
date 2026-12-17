@@ -6,8 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/src/components/ui/AppText';
 import { Backdrop } from '@/src/components/ui/Backdrop';
 import { Button, IconButton } from '@/src/components/ui/Button';
-import { Badge } from '@/src/components/ui/Card';
-import { ArrowLeft, ChevronRight, CircleCheck, KeyRound, Lock, Swords } from '@/src/components/ui/icons';
+import { ArrowLeft, BookOpen, ChevronRight, CircleCheck, Lock, Swords } from '@/src/components/ui/icons';
 import { MessageScreen } from '@/src/components/ui/MessageScreen';
 import { getLesson } from '@/src/content/lessons';
 import { rivalOf } from '@/src/features/tournament/content';
@@ -22,7 +21,7 @@ import { ProLockedScreen } from '@/src/features/monetization/ProGate';
 import { FREE_MAIN_STAGES, stageLocked } from '@/src/monetization/rules';
 import { useAccess } from '@/src/monetization/store';
 
-/** One stage of the bracket: its rival, the intro scene the first time, the key card, and its matches. */
+/** One stage of the bracket: its rival, the intro scene the first time, its matches, and optional lessons on its theme. */
 export default function StageScreen() {
   const { stageId } = useLocalSearchParams<{ stageId?: string }>();
   const insets = useSafeAreaInsets();
@@ -103,8 +102,6 @@ export default function StageScreen() {
                 </AppText>
               </View>
 
-              {stage.lessons.length > 0 ? <KeyCard stageId={stage.id} held={status.keyCard} lessons={stage.lessons} rivalName={rival.name} /> : null}
-
               <View style={{ gap: space.sm }}>
                 {stage.matches.map((m) => {
                   const rec = recordOf(t.progress, m.id);
@@ -117,7 +114,7 @@ export default function StageScreen() {
                       onPress={() => router.push({ pathname: '/tournament/match/[matchId]', params: { matchId: m.id } })}
                       accessibilityRole="button"
                       accessibilityState={{ disabled: !open }}
-                      accessibilityLabel={`${m.duel ? 'Rival duel: ' : ''}${gameTitle(m)}, ${LEVEL_NAME[m.level]}. ${!open ? (status.keyCard ? 'Clear the other matches first.' : 'Needs the key card and the other matches cleared.') : done ? (rec.skipped && !rec.won ? 'Skipped.' : 'Cleared.') : 'Not cleared yet.'} ${stars(rec)} of 3 stars.`}
+                      accessibilityLabel={`${m.duel ? 'Rival duel: ' : ''}${gameTitle(m)}, ${LEVEL_NAME[m.level]}. ${!open ? (status.unlocked ? 'Clear the other matches first.' : 'This stage is still locked.') : done ? (rec.skipped && !rec.won ? 'Skipped.' : 'Cleared.') : 'Not cleared yet.'} ${stars(rec)} of 3 stars.`}
                       style={({ pressed }) => [styles.match, m.duel && { borderColor: tone.solid }, !open && { opacity: 0.55 }, pressed && { opacity: 0.85 }]}>
                       <GameIcon match={m} size={44} />
                       <View style={{ flex: 1, gap: 2 }}>
@@ -153,6 +150,8 @@ export default function StageScreen() {
               <AppText variant="caption" color={colors.textMuted}>
                 Stars: win · read the hidden style correctly · win on Hard.
               </AppText>
+
+              {stage.lessons.length > 0 ? <StageLessons lessons={stage.lessons} /> : null}
             </>
           )}
         </View>
@@ -161,38 +160,33 @@ export default function StageScreen() {
   );
 }
 
-function KeyCard({ stageId, held, lessons, rivalName }: { stageId: string; held: boolean; lessons: readonly string[]; rivalName: string }) {
+/** Optional lessons on this stage's theme. They never lock a match: the games teach on their own. */
+function StageLessons({ lessons }: { lessons: readonly string[] }) {
   return (
-    <View style={[styles.panel, { flexDirection: 'column', alignItems: 'stretch', borderColor: held ? 'rgba(74,222,128,0.35)' : 'rgba(253,186,116,0.35)' }]}>
+    <View style={[styles.panel, { flexDirection: 'column', alignItems: 'stretch' }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <KeyRound size={18} color={held ? colors.success : colors.insight} />
+        <BookOpen size={18} color={colors.textMuted} />
         <AppText variant="bodyStrong" style={{ flex: 1 }}>
-          {held ? 'Key card held' : `Earn the key card to face ${rivalName}`}
+          Want the theory?
         </AppText>
-        {held ? <Badge label="Ready" tone="success" /> : null}
       </View>
-      {held ? null : (
-        <>
-          <AppText variant="small" color={colors.textBody}>
-            Finish any one of these lessons, or pass a 3-question check.
-          </AppText>
-          <View style={{ gap: space.xs }}>
-            {lessons.map((id) => {
-              const l = getLesson(id);
-              if (!l) return null;
-              return (
-                <Pressable key={id} onPress={() => router.push({ pathname: '/lesson/[lessonId]', params: { lessonId: id } })} accessibilityRole="link" style={styles.lessonLink}>
-                  <AppText variant="small" color={colors.primaryText} style={{ flex: 1 }}>
-                    Lesson {l.number}: {l.title}
-                  </AppText>
-                  <ChevronRight size={16} color={colors.primaryText} />
-                </Pressable>
-              );
-            })}
-          </View>
-          <Button label="Take the 3-question check" variant="secondary" compact onPress={() => router.push({ pathname: '/tournament/check/[stageId]', params: { stageId } })} />
-        </>
-      )}
+      <AppText variant="small" color={colors.textBody}>
+        Optional lessons on this rival’s game. You don’t need them to play.
+      </AppText>
+      <View style={{ gap: space.xs }}>
+        {lessons.map((id) => {
+          const l = getLesson(id);
+          if (!l) return null;
+          return (
+            <Pressable key={id} onPress={() => router.push({ pathname: '/lesson/[lessonId]', params: { lessonId: id } })} accessibilityRole="link" style={styles.lessonLink}>
+              <AppText variant="small" color={colors.primaryText} style={{ flex: 1 }}>
+                Lesson {l.number}: {l.title}
+              </AppText>
+              <ChevronRight size={16} color={colors.primaryText} />
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }

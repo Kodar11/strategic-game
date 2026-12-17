@@ -20,7 +20,6 @@ const ROUTES: Readonly<Record<string, RouteSpec>> = {
   games: { screen: 'games' },
   'tournament/[stageId]': { screen: 'tournament_stage' },
   'tournament/match/[matchId]': { screen: 'tournament_match' },
-  'tournament/check/[stageId]': { screen: 'tournament_check' },
   'tournament/cards': { screen: 'tournament_cards' },
   'tournament/mind-check': { screen: 'mind_check' },
   'tournament/gauntlet': { screen: 'gauntlet' },

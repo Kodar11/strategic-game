@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowRight, CircleCheck, Clock, Lock, Play, RotateCcw, Settings, Target, Trophy } from '@/src/components/ui/icons';
+import { ArrowRight, ChevronDown, ChevronUp, CircleCheck, Clock, Lock, Play, RotateCcw, Settings, Target, Trophy } from '@/src/components/ui/icons';
 import { memo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -17,9 +17,9 @@ import { type Category, type CategoryIndex, categoryProgress, lessonCategories, 
 import { allLessons, getLesson, type LessonId, type LessonMeta, allModules, type ModuleMeta } from '@/src/content/lessons';
 import { allAssessments, type Assessment, getAssessment, moduleCheckpoint, splitAssessmentTitle } from '@/src/features/assessments/content';
 import { type AssessmentRun, finalUnlocked } from '@/src/features/assessments/scoring';
+import { lessonNotes } from '@/src/features/lessons/notes';
 import { allScenarios } from '@/src/features/scenarios';
 import { StoriesSection } from '@/src/features/stories/StoriesSection';
-import { KeyCardTag } from '@/src/features/tournament/ui/KeyCardTag';
 import { type LessonRuntime, useProgress } from '@/src/store/progress';
 import { MAX_CONTENT_WIDTH, colors, radius, shadow, space } from '@/src/theme/tokens';
 import { ProBadge } from '@/src/features/monetization/ProGate';
@@ -358,7 +358,8 @@ function SuggestedCard({ lesson, resume, firstLesson }: { lesson: LessonMeta; re
 }
 
 /**
- * Restarting a lesson lives in the lesson's own header, so each card has a single action. Memoized: Home stays mounted
+ * Restarting a lesson lives in the lesson's own header, so each card has a single action. A finished lesson also offers
+ * its notes (the final message and the points to remember), so a player can revisit the idea without replaying it. Memoized: Home stays mounted
  * under an open lesson, and each card reads its own runtime entry, so a saved step re-renders only that lesson's card.
  */
 const LessonCard = memo(function LessonCard({ lesson, done }: { lesson: LessonMeta; done: boolean }) {
@@ -366,6 +367,9 @@ const LessonCard = memo(function LessonCard({ lesson, done }: { lesson: LessonMe
   const inProgress = !!run && run.step > 0;
   const action = inProgress ? 'Resume' : done ? 'Replay' : 'Start';
   const locked = lessonLocked(useAccess(), lesson.number, done);
+  const [notesOpen, setNotesOpen] = useState(false);
+  // Notes only after finishing: before that they would give the lesson away.
+  const notes = done && !inProgress ? lessonNotes(lesson.id) : null;
 
   return (
     <View style={[styles.card, shadow.card]}>
@@ -404,11 +408,16 @@ const LessonCard = memo(function LessonCard({ lesson, done }: { lesson: LessonMe
           <AppText variant="small" color={colors.textMuted}>
             {lesson.description}
           </AppText>
-          <KeyCardTag lesson={lesson.id} />
         </View>
       </Pressable>
       <View style={styles.cardActions}>
-        <View style={{ flex: 1 }}>{inProgress ? <ResumeProgress run={run!} /> : null}</View>
+        <View style={{ flex: 1, alignItems: 'flex-start' }}>
+          {inProgress ? (
+            <ResumeProgress run={run!} />
+          ) : notes ? (
+            <Button label={notesOpen ? 'Hide notes' : 'Notes'} compact variant="ghost" icon={notesOpen ? ChevronUp : ChevronDown} iconPosition="right" onPress={() => setNotesOpen((o) => !o)} />
+          ) : null}
+        </View>
         <Button
           label={action}
           compact
@@ -418,6 +427,27 @@ const LessonCard = memo(function LessonCard({ lesson, done }: { lesson: LessonMe
           onPress={() => openLesson(lesson.id)}
         />
       </View>
+      {notes && notesOpen ? (
+        <View style={styles.notes} accessibilityLiveRegion="polite">
+          <AppText variant="overline" color={colors.textMuted}>
+            The big idea
+          </AppText>
+          <AppText variant="bodyStrong">{notes.takeaway}</AppText>
+          <AppText variant="overline" color={colors.textMuted} style={{ marginTop: space.xs }}>
+            Remember
+          </AppText>
+          {notes.remember.map((r) => (
+            <View key={r} style={{ flexDirection: 'row', gap: space.sm }}>
+              <AppText variant="small" color={colors.textMuted}>
+                •
+              </AppText>
+              <AppText variant="small" color={colors.textBody} style={{ flex: 1 }}>
+                {r}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 });
@@ -501,6 +531,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   cardBody: { paddingHorizontal: space.lg, paddingTop: space.md, gap: 6 },
+  notes: { gap: 6, marginHorizontal: space.lg, marginBottom: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.bgRaised },
   cardActions: {
     flexDirection: 'row',
     alignItems: 'center',

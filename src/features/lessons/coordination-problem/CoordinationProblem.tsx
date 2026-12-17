@@ -1,3 +1,4 @@
+import { ORIGINAL_NOTES } from '@/src/features/lessons/notes';
 import { Coffee, MessageCircle, Trees } from '@/src/components/ui/icons';
 import { type ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -403,13 +404,9 @@ export default function CoordinationProblem({ lesson }: { lesson: LessonMeta }) 
       render: () => (
         <Completion
           lesson={lesson}
-          takeaway="When many outcomes could work, success depends on shared expectations — not on finding the single best option."
+          takeaway={ORIGINAL_NOTES['coordination-problem'].takeaway}
           takeawayClip="l3.done.takeaway"
-          remember={[
-            'Ask what the other person expects you to expect.',
-            'Look for what stands out to both of you: history, convention, prominence.',
-            'A clear signal in advance is often worth more than a clever guess later.',
-          ]}
+          remember={ORIGINAL_NOTES['coordination-problem'].remember}
           recap={[...coordinationRecap({ predict1, r1, predict2, r2, message: data.message }), ...scenarioRecap(lesson.id, learning)]}
           reflection="Think of a group you belong to — friends, a team, a household. Which unwritten conventions let you coordinate without discussing it? Where did one come from?"
           nextHook="Here, being easy to predict helped you find Nina. Next, being predictable is exactly what your opponent wants."

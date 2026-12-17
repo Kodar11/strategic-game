@@ -37,6 +37,7 @@ function lessonSource(lesson: string): string {
   return readdirSync(dir)
     .filter((f) => /\.tsx?$/.test(f))
     .map((f) => readFileSync(path.join(dir, f), 'utf8'))
+    .concat(readFileSync(path.join(ROOT, 'src/features/lessons/notes.ts'), 'utf8')) // the original lessons' takeaways
     .join('\n');
 }
 

@@ -159,11 +159,6 @@ export const EVENTS = {
     privacy: 'behaviour',
     props: { season_id: 'id', stage_id: 'id', match_id: 'id' },
   },
-  tournament_check_submitted: {
-    trigger: 'A stage’s key-card check (3 questions) is submitted.',
-    privacy: 'behaviour',
-    props: { season_id: 'id', stage_id: 'id', correct: 'int', total: 'int', passed: 'bool' },
-  },
   mind_check_completed: {
     trigger: 'A Mind Check form is finished. Once per form.',
     privacy: 'behaviour',

@@ -3,14 +3,14 @@ import { type PlayStyle, type Season, type Stage, STYLES, type TournamentMatch }
 
 /**
  * The Tournament's rules, as pure functions over saved progress. Nothing here is stored that can be derived: stars,
- * unlocks, key cards, rating, title, play style and cards all come from the match records, the match history and the
+ * unlocks, rating, title, play style and cards all come from the match records, the match history and the
  * lessons the player has finished. Changing a rule changes everyone's standing consistently.
  *
  * - A match is **cleared** when it has been won once, or skipped after three losses (never a duel).
  * - Stars (up to 3): won, read the hidden opponent correctly in a win or loss, won on Hard.
  * - A stage **unlocks** when the stage before it is cleared; it is **cleared** when every match in it is.
- * - The **duel** opens once every other match in the stage is cleared and the stage's key card is held.
- * - The **key card** is held when any of the stage's lessons is finished, or its 3-question check was passed.
+ * - The **duel** opens once every other match in the stage is cleared. It never needs a lesson: games are the main way
+ *   to learn, and lessons stay optional (decided 2026-12-17, which retired the old lesson-or-check "key card").
  */
 
 export type Level = 'easy' | 'normal' | 'hard';
@@ -73,10 +73,6 @@ export const stars = (r: MatchRecord) => Number(r.won) + Number(r.read) + Number
 export const cleared = (r: MatchRecord) => r.won || r.skipped;
 export const canSkip = (m: TournamentMatch, r: MatchRecord) => !m.duel && !cleared(r) && r.losses + r.draws >= SKIP_AFTER;
 
-export function hasKeyCard(stage: Stage, completed: readonly string[], p: TournamentProgress): boolean {
-  return stage.lessons.length === 0 || stage.lessons.some((l) => completed.includes(l)) || p.checks[stage.id]?.passed === true;
-}
-
 export const stageCleared = (stage: Stage, p: TournamentProgress) => stage.matches.every((m) => cleared(recordOf(p, m.id)));
 
 export interface StageStatus {
@@ -84,7 +80,6 @@ export interface StageStatus {
   index: number;
   unlocked: boolean;
   cleared: boolean;
-  keyCard: boolean;
   duelOpen: boolean;
   stars: number;
   maxStars: number;
@@ -105,18 +100,17 @@ function isUnlocked(season: Season, stage: Stage, p: TournamentProgress): boolea
   return i <= 0 || stageCleared(main[i - 1], p);
 }
 
-export function stageStatus(season: Season, index: number, p: TournamentProgress, completed: readonly string[]): StageStatus {
+/** `_completed` (finished lessons) no longer changes a stage; it is kept so callers need not change. */
+export function stageStatus(season: Season, index: number, p: TournamentProgress, _completed: readonly string[]): StageStatus {
   const stage = season.stages[index];
   const unlocked = isUnlocked(season, stage, p);
-  const keyCard = hasKeyCard(stage, completed, p);
   const rest = stage.matches.filter((m) => !m.duel);
   return {
     stage,
     index,
     unlocked,
     cleared: unlocked && stageCleared(stage, p),
-    keyCard,
-    duelOpen: unlocked && keyCard && rest.every((m) => cleared(recordOf(p, m.id))),
+    duelOpen: unlocked && rest.every((m) => cleared(recordOf(p, m.id))),
     stars: stage.matches.reduce((n, m) => n + stars(recordOf(p, m.id)), 0),
     maxStars: stage.matches.length * 3,
     clearedCount: stage.matches.filter((m) => cleared(recordOf(p, m.id))).length,

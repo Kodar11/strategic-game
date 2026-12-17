@@ -136,15 +136,13 @@ describe('every Season 1 match, simulated on its engine', () => {
 });
 
 describe('a whole season, played through the rules', () => {
-  it('a scripted player who retries, skips when stuck and earns key cards clears Season 1', () => {
+  it('a scripted player who retries and skips when stuck clears Season 1, without any lesson', () => {
     let p: TournamentProgress = EMPTY_PROGRESS;
     let seed = 1;
-    const completed: string[] = [];
+    const completed: string[] = []; // No lessons: the Tournament is cleared by playing alone.
     for (let i = 0; i < season.stages.length; i++) {
       const stage = season.stages[i];
       assert.equal(stageStatus(season, i, p, completed).unlocked, true, `${stage.id} should be open`);
-      // The key card: the first of the stage's lessons is "finished" before the duel.
-      if (stage.lessons.length) completed.push(stage.lessons[0]);
       for (const m of stage.matches) {
         const r = resolveMatch(stage, m);
         for (let attempt = 0; !recordOf(p, m.id).won && !recordOf(p, m.id).skipped; attempt++) {

@@ -1,3 +1,4 @@
+import { ORIGINAL_NOTES } from '@/src/features/lessons/notes';
 import { ArrowLeft, ArrowRight, Dices, Repeat, Repeat2, RotateCcw } from '@/src/components/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -526,13 +527,9 @@ export default function PredictabilityTrap({ lesson }: { lesson: LessonMeta }) {
       render: () => (
         <Completion
           lesson={lesson}
-          takeaway="If an opponent can learn your pattern, your pattern becomes their advantage."
+          takeaway={ORIGINAL_NOTES['predictability-trap'].takeaway}
           takeawayClip="l4.done.takeaway"
-          remember={[
-            'Repeating and alternating are both patterns.',
-            'A mixed strategy can make your result independent of the opponent’s choice.',
-            'Short-run results are noisy; judge a strategy by its expected value.',
-          ]}
+          remember={ORIGINAL_NOTES['predictability-trap'].remember}
           recap={[...predictabilityRecap({ shots: data.shots, comparePick: lockedAnswer(data.comparePrediction), labPick: lockedAnswer(data.labPrediction) }), ...scenarioRecap(lesson.id, learning)]}
           reflection="Where could someone exploit a routine of yours — and where does the same routine help the people on your side?"
           nextHook="So far you have faced one opponent's guesses. Next, compete in a market, where every move you make shifts your rival's best reply."

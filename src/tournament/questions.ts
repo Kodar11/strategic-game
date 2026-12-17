@@ -2,7 +2,7 @@ import type { MIND_THEMES, TournamentQuestion } from './schema.ts';
 
 /**
  * Season 1's own questions, separate from the lesson checkpoints, so a player who took the checkpoints meets new
- * situations here. `key` questions earn a stage's key card (three per stage); `mind` questions make up the Mind Check
+ * situations here. `key` questions were the retired key-card checks (kept so existing season documents still validate; nothing asks them now); `mind` questions make up the Mind Check
  * (thirty, in a repeating order of the five themes, so every form gets two of each). Exactly one option is correct.
  */
 

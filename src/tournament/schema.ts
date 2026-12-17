@@ -55,7 +55,7 @@ const match = z.object({
   /** Arena games only; the engine's first variant when absent. */
   variant: z.string().optional(),
   length: z.enum(['short', 'standard', 'long']).optional(),
-  /** The rival's final match in the stage: needs the stage's key card, and every other match cleared. */
+  /** The rival's final match in the stage: opens once every other match is cleared. */
   duel: z.boolean().optional(),
   intel: z.object({
     /** How the rival plays this game. */
@@ -82,7 +82,7 @@ const stage = z.object({
   rival: id,
   /** The play style a win here counts towards. */
   style: z.enum(STYLES),
-  /** Lessons that earn this stage's key card (finishing any one of them). Empty: no key card needed. */
+  /** Optional lessons on this stage's theme: shown on the stage screen and as strategy-card hints. They never lock a match. */
   lessons: z.array(z.string()),
   /** The scene shown the first time the stage opens. */
   intro: lines,

@@ -197,7 +197,7 @@ function ExperienceSection() {
         {remindersSupported ? (
           <ToggleRow title="Reminders" body="An evening nudge for your Daily streak, and a note when a rival is waiting." value={reminders} onChange={(v) => void (v ? enableReminders() : disableReminders())} />
         ) : null}
-        <ToggleRow title="Game sounds" body="A short sound when you win, lose, beat a rival or earn a key card." value={settings.sounds} onChange={(v) => setSetting('sounds', v)} />
+        <ToggleRow title="Game sounds" body="A short sound when you win, lose, or beat a rival." value={settings.sounds} onChange={(v) => setSetting('sounds', v)} />
         {Platform.OS !== 'web' ? (
           <ToggleRow
             title="Share usage and crash data"

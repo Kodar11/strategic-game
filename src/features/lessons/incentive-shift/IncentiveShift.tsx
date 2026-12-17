@@ -1,3 +1,4 @@
+import { ORIGINAL_NOTES } from '@/src/features/lessons/notes';
 import { ChevronDown, Gavel, Gift, RotateCcw } from '@/src/components/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -518,13 +519,9 @@ export default function IncentiveShift({ lesson }: { lesson: LessonMeta }) {
       render: () => (
         <Completion
           lesson={lesson}
-          takeaway="To change what people choose, change what their choices cost and earn — then check what else changes."
+          takeaway={ORIGINAL_NOTES['incentive-shift'].takeaway}
           takeawayClip="l5.done.takeaway"
-          remember={[
-            'Find the gap that makes the unwanted choice attractive, and how big it is.',
-            'Penalties and rewards can flip the same choice at very different costs.',
-            'Every rule has side effects outside the model. Look for them before you celebrate.',
-          ]}
+          remember={ORIGINAL_NOTES['incentive-shift'].remember}
           nextHook="Next module: bargaining — what decides who gets what when two sides must agree."
           recap={[...incentiveRecap({ proposalPick, rules, detectionPick }), ...scenarioRecap(lesson.id, learning)]}
           reflection="Prediction challenge: a city starts charging for every bag of household rubbish. What do you expect most people to do — and what unwanted behaviour might the charge also create?"

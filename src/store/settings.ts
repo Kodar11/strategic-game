@@ -12,7 +12,7 @@ export interface Settings {
   haptics: boolean;
   /** Spoken narration and character voices. On for new installs. */
   narration: boolean;
-  /** Short sound cues on tournament wins, losses, rivals beaten and key cards. On for new installs. */
+  /** Short sound cues on tournament wins, losses, and rivals beaten. On for new installs. */
   sounds: boolean;
   /** The first-session welcome ("The First Read", app/onboarding.tsx) was finished or skipped here. */
   onboarded: boolean;

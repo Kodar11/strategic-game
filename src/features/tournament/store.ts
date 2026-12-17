@@ -18,7 +18,7 @@ import {
 import { useTournamentContent } from './content';
 
 /**
- * Tournament progress on this device: match records, the game history behind the rating, key-card checks, seen
+ * Tournament progress on this device: match records, the game history behind the rating, old key-card checks (retired 2026-12-17, still synced so nothing is lost), seen
  * intro scenes and Mind Check scores. Everything shown (stars, unlocks, rating, cards) is derived from it
  * (src/tournament/progress.ts). Saved locally like the Arena records and cleared with the account's other device data.
  */
@@ -31,7 +31,6 @@ interface TournamentState extends TournamentProgress {
   record: (matchId: string, game: Played) => Recorded | null;
   skip: (matchId: string) => void;
   markSeen: (stageId: string) => void;
-  saveCheck: (stageId: string, correct: number, total: number, passed: boolean) => void;
   saveMindCheck: (form: MindForm, correct: number, total: number) => void;
   /** Replace progress with a merged copy (src/features/tournament/sync.ts). */
   adopt: (p: TournamentProgress) => void;
@@ -96,14 +95,6 @@ export const useTournament = create<TournamentState>()((set, get) => ({
     const next = { ...snapshot(get()), seen: [...get().seen, stageId] };
     set(next);
     persist(next);
-  },
-  saveCheck: (stageId, correct, total, passed) => {
-    const prev = get().checks[stageId];
-    // A pass is kept: a later, worse attempt never takes the key card away.
-    const next = { ...snapshot(get()), checks: { ...get().checks, [stageId]: { passed: passed || prev?.passed === true, correct: Math.max(correct, prev?.correct ?? 0), total, at: Date.now() } } };
-    set(next);
-    persist(next);
-    track('tournament_check_submitted', { season_id: useTournamentContent.getState().season.id, stage_id: stageId, correct, total, passed });
   },
   saveMindCheck: (form, correct, total) => {
     if (get().mind.some((m) => m.form === form)) return;

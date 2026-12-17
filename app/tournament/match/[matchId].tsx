@@ -147,7 +147,7 @@ export default function MatchIntelScreen() {
               ) : null}
             </View>
           ) : (
-            <AppText color={colors.textMuted}>{status.unlocked ? `Clear the other matches and hold the key card to face ${rival.name}.` : 'This stage is still locked.'}</AppText>
+            <AppText color={colors.textMuted}>{status.unlocked ? `Clear the other matches to face ${rival.name}.` : 'This stage is still locked.'}</AppText>
           )}
         </View>
       </ScrollView>

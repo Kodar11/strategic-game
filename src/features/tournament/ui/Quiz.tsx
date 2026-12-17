@@ -9,9 +9,6 @@ import { colors, radius, space } from '@/src/theme/tokens';
 
 type Question = TournamentDoc['questions'][number];
 
-/** A stage's key-card questions, in document order. */
-export const keyQuestions = (doc: TournamentDoc, stageId: string) => doc.questions.filter((q) => q.use === 'key' && q.stage === stageId);
-
 /** The Mind Check pool, in document order (forms are taken from it by `mindForm`). */
 export const mindQuestions = (doc: TournamentDoc) => doc.questions.filter((q) => q.use === 'mind');
 

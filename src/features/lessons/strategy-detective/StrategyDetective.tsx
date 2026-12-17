@@ -1,3 +1,4 @@
+import { ORIGINAL_NOTES } from '@/src/features/lessons/notes';
 import { Minus, Plus } from '@/src/components/ui/icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -441,13 +442,9 @@ export default function StrategyDetective({ lesson }: { lesson: LessonMeta }) {
       render: () => (
         <Completion
           lesson={lesson}
-          takeaway="Your best move depends on how deeply others think — not on how deeply you can think."
+          takeaway={ORIGINAL_NOTES['strategy-detective'].takeaway}
           takeawayClip="l2.done.takeaway"
-          remember={[
-            'Model the people you are actually playing with.',
-            'Theory tells you where perfect reasoning leads; real players often stop earlier.',
-            'Thinking one step beyond the crowd usually beats thinking ten steps beyond it.',
-          ]}
+          remember={ORIGINAL_NOTES['strategy-detective'].remember}
           recap={[...detectiveRecap({ averageGuess, round1, round2 }), ...scenarioRecap(lesson.id, learning)]}
           reflection="Think of a recent choice that depended on what other people would do — a queue, a sale, a deadline. Did you assume they'd think one step ahead, or several? What would have told you which?"
           nextHook="Here, you reasoned about how others think. Next, reason about who they are — when their type is hidden from you."

@@ -1,3 +1,4 @@
+import { ORIGINAL_NOTES } from '@/src/features/lessons/notes';
 import { BadgePercent, ShieldCheck } from '@/src/components/ui/icons';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -602,13 +603,9 @@ export default function CooperationTrap({ lesson }: { lesson: LessonMeta }) {
       render: () => (
         <Completion
           lesson={lesson}
-          takeaway="When each side has a dominant strategy, individually rational choices can still leave everyone worse off."
+          takeaway={ORIGINAL_NOTES['cooperation-trap'].takeaway}
           takeawayClip="l1.done.takeaway"
-          remember={[
-            'Ask: is one choice best no matter what the other side does?',
-            'Compare the predicted outcome with what both would prefer.',
-            'Lasting cooperation usually needs changed incentives, not just promises.',
-          ]}
+          remember={ORIGINAL_NOTES['cooperation-trap'].remember}
           recap={[...cooperationRecap({
             predicted,
             reason: predicted ? data.predictReason : null,

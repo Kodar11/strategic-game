@@ -10,26 +10,24 @@ import { getLesson } from '@/src/content/lessons';
 import { GAMES } from '@/src/games/catalog';
 import { isGameId } from '@/src/games/core';
 import { useProgress } from '@/src/store/progress';
-import { findMatch, hasKeyCard } from '@/src/tournament/progress';
+import { findMatch } from '@/src/tournament/progress';
 import { colors, radius, space } from '@/src/theme/tokens';
 import { useTournamentContent } from '../content';
-import { useTournament } from '../store';
 
 /**
  * One strategy-card hint per tournament game: the idea that beats this rival, plus a pointer for this game. Held
- * when the match's lesson card is owned (the lesson is finished) or the stage's key card is. A hint never changes
+ * when the match's lesson card is owned (the lesson is finished) or any of the stage's lessons is. A hint never changes
  * the bot, the score or the stars — it only helps the player think.
  */
 export function TournamentHint({ matchId }: { matchId: string }) {
   const { doc, season } = useTournamentContent();
   const completed = useProgress((s) => s.completed);
-  const progress = useTournament();
   const [open, setOpen] = useState(false);
   const found = findMatch(season, matchId);
   if (!found) return null;
   const { stage, match } = found;
   const lesson = match.intel.lesson ? getLesson(match.intel.lesson) : undefined;
-  const owned = (!!lesson && completed.includes(lesson.id)) || (stage.lessons.length > 0 && hasKeyCard(stage, completed, progress));
+  const owned = (!!lesson && completed.includes(lesson.id)) || stage.lessons.some((l) => (completed as readonly string[]).includes(l));
   const id = match.game.id;
   const tip = isArenaId(id) ? ARENA[id].coach[ARENA[id].coach.length - 1] : isGameId(id) ? GAMES[id].concept : null;
 

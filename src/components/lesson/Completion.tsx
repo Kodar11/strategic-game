@@ -40,7 +40,7 @@ export function Completion({
 }: {
   lesson: LessonMeta;
   takeaway: string;
-  remember: string[];
+  remember: readonly string[];
   onReplay: () => void;
   /** Prof. Sen reads the takeaway when the lesson completes. */
   takeawayClip?: ClipId;

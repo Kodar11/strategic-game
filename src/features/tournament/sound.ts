@@ -14,7 +14,7 @@ const CUES = {
   defeated: { source: require('@/assets/audio/stories/meridian/sfx/crown.mp3'), ms: 2200 },
   /** A match lost. */
   loss: { source: require('@/assets/audio/stories/meridian/sfx/slip.mp3'), ms: 500 },
-  /** A key card earned. */
+  /** Something unlocked (the onboarding envelope). */
   unlock: { source: require('@/assets/audio/stories/meridian/sfx/share.mp3'), ms: 1200 },
 } as const;
 
